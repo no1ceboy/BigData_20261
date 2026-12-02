@@ -1,5 +1,7 @@
 # Ingestion Architecture: Apache Kafka & Replay Producer Specification
 
+> PeMS implementation reference. For the PORTAL target, follow the [current specifications](../README.md).
+
 Tài liệu kỹ thuật đặc tả hạ tầng hàng đợi tin nhắn (Message Broker), cấu trúc giao thức dữ liệu (Data Contract) và quy trình vận hành thành phần **Streaming Ingestion** thuộc hệ thống phân tích dữ liệu giao thông thời gian thực **FreewayPulse**.
 
 ---

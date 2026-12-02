@@ -1,0 +1,19 @@
+{
+  "observed_at_utc": "2026-12-02T15:51:57.3285071Z",
+  "pr_number": 4,
+  "pr_state": "open",
+  "pr_merged": false,
+  "head": "016b00c789d6320a07566a142ce2553d6bdf8f30",
+  "base": "a5db12ceaabdac9849bc632b8ec19db1b5b90c74",
+  "mergeable": true,
+  "workflow_runs": [
+    {
+      "head_sha": "3a3beabcdbc9742d0ba3057708e10045554bc6db",
+      "conclusion": "success",
+      "id": 40213958909,
+      "status": "completed",
+      "url": "https://github.com/no1ceboy/BigData_20261/actions/runs/40213958909",
+      "branch": "thanh_p2_p3"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+Command: python -m unittest discover -s tests -p test_phase03_*.py -v
+Scope: preparation specifications and synthetic oracle only; no production pipeline.
+
+test_index_owners_and_dependency_milestones (test_phase03_documents.PreparationDocumentsTest.test_index_owners_and_dependency_milestones) ... ok
+test_relative_file_links (test_phase03_documents.PreparationDocumentsTest.test_relative_file_links) ... ok
+test_dst_distinct_instants (test_phase03_fixtures.PreparationFixtureTest.test_dst_distinct_instants) ... ok
+test_identity_duplicate_and_conflict_counts (test_phase03_fixtures.PreparationFixtureTest.test_identity_duplicate_and_conflict_counts) ... ok
+test_manual_means_and_missing_grid (test_phase03_fixtures.PreparationFixtureTest.test_manual_means_and_missing_grid) ... ok
+test_namespace_and_synthetic_provenance (test_phase03_fixtures.PreparationFixtureTest.test_namespace_and_synthetic_provenance) ... ok
+test_complete_interval_and_arrival_required (test_phase03_timing.ForecastTimingSpecificationTest.test_complete_interval_and_arrival_required) ... ok
+test_dst_split_instants (test_phase03_timing.ForecastTimingSpecificationTest.test_dst_split_instants) ... ok
+test_future_revision_cannot_change_issued_prediction (test_phase03_timing.ForecastTimingSpecificationTest.test_future_revision_cannot_change_issued_prediction) ... ok
+test_split_contains_whole_interval_and_label_availability (test_phase03_timing.ForecastTimingSpecificationTest.test_split_contains_whole_interval_and_label_availability) ... ok
+test_target_horizon_and_missing_slot (test_phase03_timing.ForecastTimingSpecificationTest.test_target_horizon_and_missing_slot) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.067s
+
+OK

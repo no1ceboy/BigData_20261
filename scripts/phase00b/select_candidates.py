@@ -1,0 +1,12 @@
+import csv,gzip,json,collections,pathlib
+R=pathlib.Path(__file__).resolve().parents[2];p=R/'reports/phase00b/results'; q=R/'reports/phase00/results/detector-quality.csv'; allr=list(csv.DictReader((p/'candidate-detector-inventory.csv').open(encoding='utf8'))); observed={int(x['detector_id']):int(x['rows']) for x in csv.DictReader(q.open(encoding='utf8'))}; selected=[x for x in allr if int(x['detector_id']) in observed and x['ramp_namespace_same_id']=='False' and x['classification']=='portal_map_mainline_candidate']; ids={int(x['detector_id']) for x in selected}
+with (p/'i205n-lower-ambiguity-detectors.csv').open('w',newline='',encoding='utf8') as f:
+ fields=list(selected[0])+['month_rows','interpretation'];w=csv.DictWriter(f,fieldnames=fields);w.writeheader()
+ for x in selected:w.writerow({**x,'month_rows':observed[int(x['detector_id'])],'interpretation':'Candidate only: map type and no duplicate station namespace do not prove lane position.'})
+old=list(csv.DictReader((R/'reports/phase00/results/phase00b-historical-freeway_detectors.csv').open(encoding='utf8'))); d=collections.Counter(); stations=set(); total=0
+for f in sorted((R/'data/portal-i205n-2026-11').glob('2026-11-*.json.gz')):
+ with gzip.open(f,'rt',encoding='utf8') as h:
+  for x in json.load(h):
+   if x['detector_id'] not in ids:continue
+   total+=1; occ=x['occupancy'];v=x['volume'];speed=x['speed'];num=x['countreadings'];d['incomplete']+=num is not None and num<15;d['invalid_occupancy']+=occ is not None and not 0<=occ<=100;d['negative_volume']+=v is not None and v<0;d['missing_speed']+=speed is None;d['speed_over_120']+=speed is not None and speed>120
+stations={x['station_id'] for x in selected}; stats={'selected_detectors':len(selected),'station_ids':len(stations),'rows':total,'all_detectors':len(observed),'all_rows':sum(observed.values()),'records_retained_percent':round(100*total/sum(observed.values()),2),'flags':dict(d),'legacy_detector_ids':len(old),'legacy_class_counts':dict(collections.Counter(x['detectorclass'] for x in old)),'legacy_detector_id_overlap_with_observed':len({int(x['detectorid']) for x in old}&set(observed)),'selection':'portal_map_mainline_candidate AND no same numeric station ID in PORTAL ramp namespace; candidates only','caveat':'No confirmed detector class or current topological linkage. Filters may remove real mainline detectors and leave unverified candidates.'};(p/'lower-ambiguity-summary.json').write_text(json.dumps(stats,indent=2)+'\n',encoding='utf8');print(json.dumps(stats,indent=2))

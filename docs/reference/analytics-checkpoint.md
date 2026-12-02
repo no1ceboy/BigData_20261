@@ -1,5 +1,7 @@
 # Checkpoint traffic analytics (A1–A3)
 
+> PeMS implementation reference. For the PORTAL target, follow the [current specifications](../README.md).
+
 ## 1. Why this analytics step is needed
 
 Spark produces a window for each station with average speed, total flow, average occupancy, and the number of valid observations. The checkpoint also needs a short traffic label that a reviewer can reproduce from those metrics. A1 defines that rule; A2 checks it against known examples.

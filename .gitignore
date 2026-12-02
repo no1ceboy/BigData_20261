@@ -10,3 +10,28 @@ spark-warehouse/
 derby.log
 metastore_db/
 *.log
+
+# Local acquisition and runtime artifacts; preserve research reports and fixtures.
+/data/
+/pems07-1month/
+.env.*
+!.env.example
+/.venv-*/
+/venv/
+/.credentials/
+/secrets/
+/checkpoints/
+/outputs/
+/artifacts/
+/models/
+/volumes/
+/.sparkStaging/
+# Large experiment output belongs outside Git; compact evidence stays in reports.
+/reports/**/bulk/
+
+# Local research artifacts and obsolete task-package copy are not foundation source.
+/docs/tasks.rar
+/reports/phase00/*
+!/reports/phase00/README.md
+/reports/phase00b/*
+!/reports/phase00b/README.md

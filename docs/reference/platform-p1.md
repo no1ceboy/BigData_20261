@@ -1,5 +1,7 @@
 # Bàn giao P1 — Nguyễn Tất Thanh
 
+> PeMS implementation reference. For the PORTAL target, follow the [current specifications](../README.md).
+
 Phạm vi lần bàn giao này là **P1: chuẩn hóa cấu hình chạy và cấu trúc lưu trữ**. Sơn đã hoàn thành phần dữ liệu theo xác nhận của nhóm; P1 tiếp nhận bộ dữ liệu đó làm đầu vào.
 
 ## 1. P1 làm gì trong dự án?
@@ -178,7 +180,7 @@ git status --short
 git add .env.example .gitignore .dockerignore .gitattributes compose.yaml Dockerfile requirements.txt requirements-spark.txt
 git add src/freewaypulse/__init__.py src/freewaypulse/config.py src/freewaypulse/platform.py
 git add scripts/platform.cmd scripts/platform.ps1 scripts/platform.sh
-git add tests/test_config.py tests/test_platform.py docs/platform-p1.md README.md
+git add tests/test_config.py tests/test_platform.py docs/reference/platform-p1.md README.md
 git add reports/p1
 git diff --cached --stat
 git diff --cached

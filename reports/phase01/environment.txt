@@ -1,0 +1,13 @@
+Python: 3.11.7 (tags/v3.11.7:fa7a6f2, Dec  4 2023, 19:24:49) [MSC v.1937 64 bit (AMD64)]
+OS: Windows-10-10.0.19045-SP0
+Logical CPU: 4
+pytest available False
+pyspark available False
+pandas available True
+pyarrow available True
+confluent_kafka available False
+numpy available True
+matplotlib available True
+java path C:\Program Files\Common Files\Oracle\Java\javapath\java.EXE
+docker path C:\Program Files\Docker\Docker\resources\bin\docker.EXE
+kubectl path C:\Program Files\Docker\Docker\resources\bin\kubectl.EXE

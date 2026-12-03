@@ -37,7 +37,7 @@ No external team checklist was edited. Apply these changes when the lead approve
 | E02 | Add feature-preparation scaling, actual query-plan verification and explicit bucketing/state limitations |
 | R01–R05 | Use current coverage matrix, both objectives, weather/source limitations and all eleven evidenced lessons |
 
-F01 still needs renewed lead review of the exact candidate after these additions. D01→A02 is an early component gate; D03 remains the final-data gate. Fixture development and the existing November development dataset can proceed without waiting for broader acquisition. A documented weather exclusion permits the traffic-only feature freeze.
+F01 is approved by the lead on the published integration branch; its pull request review remains separate. D01→A02 is an early component gate; D03 remains the final-data gate. Fixture development and the existing November development dataset can proceed without waiting for broader acquisition. A documented weather exclusion permits the traffic-only feature freeze.
 
 ## Validation and limits
 

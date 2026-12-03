@@ -1,17 +1,11 @@
-# Proposed PR — not submitted
+# Integration pull request
 
-> Publication update, 3 December 2026: the project lead explicitly requested “push code”, authorizing a commit and push of this combined branch and specification update. Pending/uncommitted statements below describe the earlier review snapshot. This does not claim new runtime verification or authorize merging into main.
+Title: **Integrate checkpoint implementation and finalize PORTAL specifications**
 
-> Update, 3 December 2026: the candidate now includes the [final specification update](specification-update-handoff.md). Earlier results below remain historical; renewed review must include current weather/ML v2 contracts and the new validation log. No approval, merge or publication is implied.
+Base: `main`. Head: `feat/portal-integration`.
 
-Title: **Integrate the PeMS checkpoint with the PORTAL foundation and finalize shared contracts**
+The PORTAL preparation and PeMS checkpoint were developed separately. This branch combines the existing replay/demo/verification code with the project foundation, resolves the README conflict, and preserves the team's 27 task assignments. It defines deterministic revision and prediction identity, publication precedence, weather feasibility and the speed/onset ML specifications.
 
-Base: `main`. Head: `feat/portal-integration` (currently local, uncommitted integration candidate).
+Validation: 46 lightweight configuration, contract, timing, task and specification tests passed. An earlier run passed 27 PR #4 offline demo/verification tests. Full Kafka/Spark integration was not rerun on this combined commit; MongoDB concurrency and deployment remain implementation work. See [F01 approval](f01-approval.md) and [validation results](../reports/specification-update/validation.txt).
 
-The PeMS checkpoint implementation and PORTAL preparation were on separate branches, and their README changes conflicted. This change combines PR #4's replay/demo/verification work with the published PORTAL specifications and 27 task briefs, retaining both the new project overview and the earlier runnable checkpoint instructions.
-
-It resolves the remaining shared-interface ambiguities: exact-decimal canonical revision hashing; separate identities for issued and retrospective predictions; and atomic revision allocation with immutable manifests, conditional publication and pending-correction handling. Synthetic specification tests and affected task briefs are updated. No new architecture or production PORTAL pipeline is implemented.
-
-Validation: 62 local tests passed (35 stdlib preparation/contract/configuration/analytics checks and 27 PR #4 offline demo/verification tests); see `reports/F01/` and `docs/f01-approval.md` for actual outcomes and limitations. Full Kafka/Spark integration was not rerun; old CI is identified by its original source SHA. Database concurrency is specified and assigned to P01, not claimed as tested by a reference model.
-
-Review the two parent SHAs, README/reference consolidation, contract byte vectors and task interface changes. This candidate contains PR #4's commits; coordinate that PR's disposition after review. Do not automatically merge. Raw PORTAL data, local source-derived research artifacts and credentials remain excluded from publication.
+The branch includes the work from PR #4. Reviewers should coordinate its disposition after reviewing this integration; the presence of a PR does not mean the new PORTAL pipeline has been implemented.

@@ -2,11 +2,11 @@
 
 Updated 3 December 2026: Son's shared PC is the primary candidate; Linux cloud VMs are fallback. Reported 32 GB RAM is not acceptance. See [deployment strategy](deployment-strategy.md).
 
-Task briefs specify implementation work; F01 is ready for renewed lead review and other tasks remain **Not started** unless separately evidenced. Existing verified PeMS functionality is reused rather than assigned for reimplementation. Dependencies are acceptance gates. Each task file is the coding-agent handoff.
+Task briefs specify implementation work; F01 is complete on the published integration branch and other tasks remain **Not started** unless separately evidenced. Existing verified PeMS functionality is reused rather than assigned for reimplementation. Dependencies are acceptance gates. Each task file is the coding-agent handoff.
 
 | Task ID | Phase | Owner | Task title | Specification | Dependencies | Expected deliverable | Acceptance criteria | Initial status |
 |---|---|---|---|---|---|---|---|---|
-| [F01](tasks/F01.md) | 1 | Project Lead | Approve integration base and contract | [development.md](development.md), [data-contract.md](data-contract.md) | Start: none; accept: none | Approved decision record | No unresolved identity or precedence rule; reviewed tests attached | Ready for lead review |
+| [F01](tasks/F01.md) | 1 | Project Lead | Approve integration base and contract | [development.md](development.md), [data-contract.md](data-contract.md) | Start: none; accept: none | Approved decision record | No unresolved identity or precedence rule; reviewed tests attached | Complete |
 | [F03](tasks/F03.md) | 1 | Le Anh Son | Verify shared PC and access readiness | [deployment strategy](deployment-strategy.md) | Start: none; accept: none | Hardware/storage/network inventory and availability/access plan | Gate 1 evidenced; unknowns explicit; coordinate with Thanh | Not started |
 | [F02](tasks/F02.md) | 1 | Nguyen Tat Thanh | Verify component environments | [architecture.md](architecture.md), [development.md](development.md) | Start: F01; accept: F01,F03 | Reproducible images/configurations and component setup | Fresh shared environment runs connector, HDFS write/read, Mongo upsert and GraphFrames tiny graph | Not started |
 | [D01](tasks/D01.md) | 1 | Le Anh Son | Version metadata and acquisition conditions | [data-contract.md](data-contract.md), [project-scope.md](project-scope.md) | Start: F01; accept: F01 | Versioned metadata, eligibility and early weather decision | Colliding station IDs remain distinct; ambiguous joins produce null station; no unsupported coverage claim | Not started |

@@ -9,12 +9,16 @@ Use the current specifications below for implementation. Earlier investigations 
 | [Project scope](project-scope.md) | Why the project exists, what must be delivered, and what is optional |
 | [Architecture](architecture.md) | How components interact and who owns them |
 | [Data contract](data-contract.md) | Exact records, identifiers, schemas and serving interfaces |
+| [Weather contract](weather-contract.md) | Source, fields, timing, feasibility and fallback |
+| [ML feature contract](ml-feature-contract.md) | Exact features, speed/onset labels, models and evaluation |
+| [Implementation handoff](implementation-handoff.md) | Artifact paths, configuration and planned commands |
+| [Requirements coverage](requirements-coverage.md) | Each professor item, owner, correctness check and evidence |
 | [Analytics design](analytics-design.md) | Quality rules, congestion methods and 15-minute forecasting |
 | [Deployment strategy](deployment-strategy.md) | Shared-PC acceptance, cloud portability and recovery |
 | [Experiment plan](experiment-plan.md) | How to prove correctness, measure improvements and cover the rubric |
 | [Integration acceptance](integration-acceptance.md) | Expected behavior of the first small end-to-end pipeline |
 
-Read the [final preparation review](phase03-final-review.md) for resolved corrections, evidence and the publication/implementation handoff.
+Read the [latest specification handoff](specification-update-handoff.md) and the earlier [final preparation review](phase03-final-review.md) for resolved corrections, evidence and the publication/implementation handoff.
 
 ## Working on the project
 

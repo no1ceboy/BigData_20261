@@ -2,24 +2,9 @@
 
 ## Start from a reviewed base
 
-On 2 December 2026 main and origin/main are `a5db12c`; PR #4 is open, mergeable, head `016b00c`. Main is an ancestor of the integration head. There are no tracked local edits predating preparation, but substantial untracked Phase 00/01 research and raw data must remain intact. The branch adds 25 changed paths including producer configuration, finite streaming, verifier, tests and runbook. Its changed paths do not overlap the pre-existing local Phase 00/01 paths. `.gitignore` changes here hide raw files from staging; they do not delete them or untrack previously tracked files.
+The `feat/portal-integration` branch combines published foundation `03dbe4724e8541f5a56dc581d159467eacf056c4` with PR #4 head `016b00c789d6320a07566a142ce2553d6bdf8f30`. See [F01 approval record](f01-approval.md) for resolved conflicts, contract rules and actual checks. The lead authorized committing and pushing the combined branch on 3 December 2026. This publication completes the prepared local merge; merging into main remains a separate step. Do not use the previous foundation SHA as though it contained PR #4.
 
-Recommended base: review PR #4 and adopt its tested integration work, preserving the PeMS demo as a reference. Reuse station selection/configuration, delivery reporting, finite orchestration and verifier structure. Adapt its clean-data assumptions, PeMS schema, complete-mode overwrite snapshots and station-centric identities; do not reuse them as PORTAL correctness or exactly-once proof. CI evidence is at `3a3beab`, not automatically every future commit. See Phase 01 for tests and limitations.
-
-The local worktree now also contains documentation moves and final corrections. Combining it with PR #4 may require resolving README and old docs/kafka.md changes into docs/reference/kafka.md; earlier non-overlap findings applied to Phase 00/01 research only. Use the publication sequence in [final review](phase03-final-review.md) for the foundation. The isolated merge below is a separate integration-review option, not a way to copy the local preparation automatically.
-
-No merge/checkout/commit/push was performed in preparation. The following are proposed commands for lead approval, not commands to run now. A worktree avoids moving the current research tree:
-
-```powershell
-git fetch origin
-git worktree add -b feat/portal-foundation ../FreewayPulse-integration origin/main
-git -C ../FreewayPulse-integration merge --no-ff --no-commit origin/thanh_p2_p3
-# Inspect diff, tests and conflicts. Stop before committing; --no-commit leaves a pending merge.
-git -C ../FreewayPulse-integration diff --cached --stat
-# If the review is rejected, git -C ../FreewayPulse-integration merge --abort
-```
-
-Lead must choose this local reviewed merge OR GitHub PR merge, not both. A merge commit/push remains a separate approved action. After approved base and publication of preparation files, each member uses `git switch -c feat/<task-id>-<short-title> <approved-base-commit>`. Branch names must be professional; no automatic branch creation in this phase. Recheck upstream refs and collisions before executing proposed commands. Preparation files are currently local and must be deliberately reviewed/staged/published before teammates can use them.
+After fetching the published branch, record `git rev-parse origin/feat/portal-integration` and use that exact commit as the shared task-branch base. Members create `feat/<task-id>-<short-title>` from that exact published commit. The PeMS checkpoint remains a reference; passing its tests does not establish PORTAL compatibility. No paid services, raw acquisition or team tracker changes are authorized by this review.
 
 ## One workflow
 

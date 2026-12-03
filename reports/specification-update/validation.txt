@@ -1,0 +1,68 @@
+3 December 2026 - lightweight specification validation
+Python 3.11; sys.path includes repository src and tests.
+Modules: test_config,test_platform,test_traffic_state,test_phase03_documents,test_phase03_fixtures,test_phase03_timing,test_f01_contract,test_specification_v2
+Initial runner omitted src: 3 import errors; corrected runner path without code/dependency changes.
+No runtime services/models or bulk downloads launched.
+
+test_bad_limits_fail_before_creating_outputs (test_config.RuntimeConfigurationTest.test_bad_limits_fail_before_creating_outputs) ... ok
+test_dotenv_rejects_invalid_names_and_unclosed_quotes (test_config.RuntimeConfigurationTest.test_dotenv_rejects_invalid_names_and_unclosed_quotes) ... ok
+test_dotenv_reports_line_number_for_malformed_input (test_config.RuntimeConfigurationTest.test_dotenv_reports_line_number_for_malformed_input) ... ok
+test_process_overrides_dotenv_and_paths_do_not_depend_on_shell_directory (test_config.RuntimeConfigurationTest.test_process_overrides_dotenv_and_paths_do_not_depend_on_shell_directory) ... ok
+test_source_storage_overlap_is_rejected (test_config.RuntimeConfigurationTest.test_source_storage_overlap_is_rejected) ... ok
+test_config_entrypoint_does_not_create_a_run (test_platform.PlatformP1Test.test_config_entrypoint_does_not_create_a_run) ... ok
+test_config_runs_without_site_packages_from_another_directory (test_platform.PlatformP1Test.test_config_runs_without_site_packages_from_another_directory) ... ok
+test_default_check_never_calls_docker_or_creates_output (test_platform.PlatformP1Test.test_default_check_never_calls_docker_or_creates_output) ... ok
+test_missing_source_is_reported_without_regenerating_data (test_platform.PlatformP1Test.test_missing_source_is_reported_without_regenerating_data) ... ok
+test_optional_docker_readiness_fails_clearly_if_docker_is_absent (test_platform.PlatformP1Test.test_optional_docker_readiness_fails_clearly_if_docker_is_absent) ... ok
+test_run_paths_have_separate_checkpoints_and_prevent_path_traversal (test_platform.PlatformP1Test.test_run_paths_have_separate_checkpoints_and_prevent_path_traversal) ... ok
+test_storage_initialization_is_repeatable_and_preserves_existing_source_and_sample (test_platform.PlatformP1Test.test_storage_initialization_is_repeatable_and_preserves_existing_source_and_sample) ... ok
+test_unsafe_storage_is_rejected_before_creating_directories (test_platform.PlatformP1Test.test_unsafe_storage_is_rejected_before_creating_directories) ... ok
+test_custom_thresholds_are_used (test_traffic_state.TrafficStateTests.test_custom_thresholds_are_used) ... ok
+test_empty_or_invalid_windows_are_not_classified (test_traffic_state.TrafficStateTests.test_empty_or_invalid_windows_are_not_classified) ... ok
+test_speed_thresholds_have_explicit_boundary_behavior (test_traffic_state.TrafficStateTests.test_speed_thresholds_have_explicit_boundary_behavior) ... ok
+test_thresholds_load_from_shared_environment (test_traffic_state.TrafficStateTests.test_thresholds_load_from_shared_environment) ... ok
+test_thresholds_must_be_in_strict_order (test_traffic_state.TrafficStateTests.test_thresholds_must_be_in_strict_order) ... ok
+test_index_owners_and_dependency_milestones (test_phase03_documents.PreparationDocumentsTest.test_index_owners_and_dependency_milestones) ... ok
+test_relative_file_links (test_phase03_documents.PreparationDocumentsTest.test_relative_file_links) ... ok
+test_dst_distinct_instants (test_phase03_fixtures.PreparationFixtureTest.test_dst_distinct_instants) ... ok
+test_identity_duplicate_and_conflict_counts (test_phase03_fixtures.PreparationFixtureTest.test_identity_duplicate_and_conflict_counts) ... ok
+test_manual_means_and_missing_grid (test_phase03_fixtures.PreparationFixtureTest.test_manual_means_and_missing_grid) ... ok
+test_namespace_and_synthetic_provenance (test_phase03_fixtures.PreparationFixtureTest.test_namespace_and_synthetic_provenance) ... ok
+test_complete_interval_and_arrival_required (test_phase03_timing.ForecastTimingSpecificationTest.test_complete_interval_and_arrival_required) ... ok
+test_dst_split_instants (test_phase03_timing.ForecastTimingSpecificationTest.test_dst_split_instants) ... ok
+test_future_revision_cannot_change_issued_prediction (test_phase03_timing.ForecastTimingSpecificationTest.test_future_revision_cannot_change_issued_prediction) ... ok
+test_split_contains_whole_interval_and_label_availability (test_phase03_timing.ForecastTimingSpecificationTest.test_split_contains_whole_interval_and_label_availability) ... ok
+test_target_horizon_and_missing_slot (test_phase03_timing.ForecastTimingSpecificationTest.test_target_horizon_and_missing_slot) ... ok
+test_canonical_bytes_and_hashes (test_f01_contract.F01ContractTest.test_canonical_bytes_and_hashes) ... ok
+test_malformed_and_ambiguous_inputs_rejected (test_f01_contract.F01ContractTest.test_malformed_and_ambiguous_inputs_rejected) ... ok
+test_prediction_scopes_and_retry_semantics (test_f01_contract.F01ContractTest.test_prediction_scopes_and_retry_semantics) ... ok
+test_publication_order_and_equal_revision_conflict (test_f01_contract.F01ContractTest.test_publication_order_and_equal_revision_conflict) ... ok
+test_racing_run_bindings_reuse_winner_and_allow_gaps (test_f01_contract.F01ContractTest.test_racing_run_bindings_reuse_winner_and_allow_gaps) ... ok
+test_unicode_and_arrays_preserve_source_distinctions (test_f01_contract.F01ContractTest.test_unicode_and_arrays_preserve_source_distinctions) ... ok
+test_all_task_briefs_have_thirteen_concrete_sections (test_specification_v2.SpecificationV2Test.test_all_task_briefs_have_thirteen_concrete_sections) ... ok
+test_asof_fixture_schedule_matches_frozen_batch_snapshot (test_specification_v2.SpecificationV2Test.test_asof_fixture_schedule_matches_frozen_batch_snapshot) ... ok
+test_current_rubric_has_owner_check_evidence_and_eleven_lessons (test_specification_v2.SpecificationV2Test.test_current_rubric_has_owner_check_evidence_and_eleven_lessons) ... ok
+test_exact_grid_features_preserve_gaps (test_specification_v2.SpecificationV2Test.test_exact_grid_features_preserve_gaps) ... ok
+test_objective_bounds_and_label_availability_split_purge (test_specification_v2.SpecificationV2Test.test_objective_bounds_and_label_availability_split_purge) ... ok
+test_onset_known_labels_and_unknown_targets (test_specification_v2.SpecificationV2Test.test_onset_known_labels_and_unknown_targets) ... ok
+test_prediction_v2_semantic_identity_and_rerun (test_specification_v2.SpecificationV2Test.test_prediction_v2_semantic_identity_and_rerun) ... ok
+test_training_history_excludes_own_future_and_validation_labels (test_specification_v2.SpecificationV2Test.test_training_history_excludes_own_future_and_validation_labels) ... ok
+test_weather_asof_excludes_future_publication_arrival_and_decision (test_specification_v2.SpecificationV2Test.test_weather_asof_excludes_future_publication_arrival_and_decision) ... ok
+test_weather_missing_stale_boundary_and_traffic_row_preservation (test_specification_v2.SpecificationV2Test.test_weather_missing_stale_boundary_and_traffic_row_preservation) ... ok
+test_weather_units_trace_and_missing (test_specification_v2.SpecificationV2Test.test_weather_units_trace_and_missing) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 0.879s
+
+OK
+
+Reproduce from repository root (PowerShell):
+$env:PYTHONPATH = "src;tests"
+python -m unittest -v test_config test_platform test_traffic_state test_phase03_documents test_phase03_fixtures test_phase03_timing test_f01_contract test_specification_v2
+
+Git checks: staged and unstaged diff --check passed; git ls-files -u empty.
+Branch: feat/portal-integration
+HEAD: 03dbe4724e8541f5a56dc581d159467eacf056c4
+MERGE_HEAD: 016b00c789d6320a07566a142ce2553d6bdf8f30
+No additional production source changes (unstaged src diff empty). Existing staged PR4/F01 candidate preserved. No commits/push/merge.
+Earlier PR4 27-test run is historical and was not rerun for this specification-only update.

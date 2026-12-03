@@ -9,3 +9,7 @@ The grid check is deliberately bounded to detector 9002 from 08:00 inclusive to 
 Use data-contract.md to derive complete canonical records including hashes; expected.json specifies critical field values rather than pretending to be output from an implemented adapter. The stdlib consistency tests verify fixture arithmetic and identity only. Future component and integration tasks must compare actual outputs with this oracle.
 
 The separate timeline also tests a label interval ending exactly at a split boundary, one crossing it, delayed target availability beyond a training cutoff, future revisions excluded from past issuance, and DST boundary conversions. It is an acceptance oracle, not production inference.
+
+`f01_identity.json` freezes canonical byte/hash examples, rejection cases and publication-order cases. `test_f01_contract.py` is an executable specification oracle; it does not implement production ingestion or prove MongoDB concurrency safety. P01 must run actual database race/failure tests.
+
+`ml_weather_v2.json` contains hand-specified synthetic weather timing/units, exact-grid gap features, onset labels and v2 prediction payloads. `tests/test_specification_v2.py` checks specification oracles only, not production Spark/model/MongoDB behavior. Existing F01 vectors remain unchanged.

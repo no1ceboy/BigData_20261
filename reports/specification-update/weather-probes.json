@@ -1,0 +1,393 @@
+[
+  {
+    "url": "https://mesonet.agron.iastate.edu/geojson/network.py?network=OR_ASOS",
+    "retrieved_at_utc": "2026-12-03T08:21:36.110800+00:00",
+    "status": 200,
+    "bytes": 28170,
+    "seconds": 3.01,
+    "sha256": "ee11e1f267a909927c2bc583d91dfaecc41b3c411c58c5be884f6bac3f4c3ad8",
+    "stations": [
+      {
+        "type": "Feature",
+        "id": "HIO",
+        "properties": {
+          "elevation": 60.0,
+          "sname": "Portland - Hillsboro",
+          "time_domain": "(1972-Now)",
+          "archive_begin": "1972-12-31",
+          "archive_end": null,
+          "state": "OR",
+          "country": "US",
+          "climate_site": "OR2997",
+          "wfo": "PQR",
+          "tzname": "America/Los_Angeles",
+          "ncdc81": "USW00094261",
+          "ncei91": "USW00094261",
+          "ugc_county": "ORC067",
+          "ugc_zone": "ORZ109",
+          "county": "Washington",
+          "sid": "HIO",
+          "network": "OR_ASOS",
+          "online": true,
+          "synop": null,
+          "attributes": {
+            "HASTAF": "1",
+            "GHCNH_ID": "USW00094261",
+            "HAS_PHOUR": "1",
+            "HAS1MIN": "1",
+            "METAR_RESET_MINUTE": "53"
+          }
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -122.9557,
+            45.5476
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "PDX",
+        "properties": {
+          "elevation": 12.0,
+          "sname": "PORTLAND INTL ARPT",
+          "time_domain": "(1936-Now)",
+          "archive_begin": "1936-05-01",
+          "archive_end": null,
+          "state": "OR",
+          "country": "US",
+          "climate_site": "OR6751",
+          "wfo": "PQR",
+          "tzname": "America/Los_Angeles",
+          "ncdc81": "USW00024229",
+          "ncei91": "USW00024229",
+          "ugc_county": "ORC051",
+          "ugc_zone": "ORZ006",
+          "county": "Multnomah",
+          "sid": "PDX",
+          "network": "OR_ASOS",
+          "online": true,
+          "synop": 24229,
+          "attributes": {
+            "HAS1MIN": "1",
+            "METAR_RESET_MINUTE": "53",
+            "HASTAF": "1",
+            "HAS_PHOUR": "1",
+            "GHCNH_ID": "USW00024229"
+          }
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -122.6003,
+            45.5908
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "TTD",
+        "properties": {
+          "elevation": -0.15002128,
+          "sname": "Portland - Troutdale",
+          "time_domain": "(1948-Now)",
+          "archive_begin": "1948-01-01",
+          "archive_end": null,
+          "state": "OR",
+          "country": "US",
+          "climate_site": "OR8634",
+          "wfo": "PQR",
+          "tzname": "America/Los_Angeles",
+          "ncdc81": "USW00024242",
+          "ncei91": "USW00024242",
+          "ugc_county": "ORC051",
+          "ugc_zone": "ORZ604",
+          "county": "Multnomah",
+          "sid": "TTD",
+          "network": "OR_ASOS",
+          "online": true,
+          "synop": null,
+          "attributes": {
+            "GHCNH_ID": "USW00024242",
+            "HASTAF": "1",
+            "METAR_RESET_MINUTE": "53",
+            "HAS1MIN": "1",
+            "HAS_PHOUR": "1"
+          }
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -122.4098,
+            45.551
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=PDX&station=TTD&station=HIO&data=tmpf&data=sknt&data=vsby&data=p01i&data=wxcodes&sts=2026-06-15T00%3A00%3A00Z&ets=2026-06-15T06%3A00%3A00Z&tz=UTC&format=onlycomma&latlon=yes&missing=M&trace=0.0001&report_type=3&report_type=4",
+    "retrieved_at_utc": "2026-12-03T08:21:40.248624+00:00",
+    "status": 200,
+    "bytes": 939,
+    "seconds": 1.42,
+    "sha256": "108ead53c5caf53a0838ad612d5ca556d1bda6e0e7d04f880ee87adfcd32b58e",
+    "columns": [
+      "station",
+      "valid",
+      "lon",
+      "lat",
+      "tmpf",
+      "sknt",
+      "vsby",
+      "p01i",
+      "wxcodes"
+    ],
+    "row_count": 14,
+    "stations": {
+      "PDX": {
+        "rows": 6,
+        "first": {
+          "station": "PDX",
+          "valid": "2026-06-15 00:53",
+          "lon": "-122.6003",
+          "lat": "45.5908",
+          "tmpf": "93.00",
+          "sknt": "6.00",
+          "vsby": "10.00",
+          "p01i": "0.00",
+          "wxcodes": "M"
+        },
+        "last_valid": "2026-06-15 05:53",
+        "missing": {
+          "tmpf": 0,
+          "sknt": 0,
+          "vsby": 0,
+          "p01i": 0,
+          "wxcodes": 6
+        }
+      },
+      "TTD": {
+        "rows": 6,
+        "first": {
+          "station": "TTD",
+          "valid": "2026-06-15 00:53",
+          "lon": "-122.4098",
+          "lat": "45.5510",
+          "tmpf": "93.00",
+          "sknt": "9.00",
+          "vsby": "10.00",
+          "p01i": "0.0001",
+          "wxcodes": "-RA"
+        },
+        "last_valid": "2026-06-15 05:53",
+        "missing": {
+          "tmpf": 0,
+          "sknt": 0,
+          "vsby": 0,
+          "p01i": 0,
+          "wxcodes": 5
+        }
+      },
+      "HIO": {
+        "rows": 2,
+        "first": {
+          "station": "HIO",
+          "valid": "2026-06-15 00:53",
+          "lon": "-122.9557",
+          "lat": "45.5476",
+          "tmpf": "91.40",
+          "sknt": "10.00",
+          "vsby": "10.00",
+          "p01i": "0.00",
+          "wxcodes": "M"
+        },
+        "last_valid": "2026-06-15 02:53",
+        "missing": {
+          "tmpf": 0,
+          "sknt": 0,
+          "vsby": 0,
+          "p01i": 0,
+          "wxcodes": 2
+        }
+      }
+    }
+  },
+  {
+    "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=PDX&station=TTD&station=HIO&data=tmpf&data=sknt&data=vsby&data=p01i&data=wxcodes&sts=2026-09-15T00%3A00%3A00Z&ets=2026-09-15T06%3A00%3A00Z&tz=UTC&format=onlycomma&latlon=yes&missing=M&trace=0.0001&report_type=3&report_type=4",
+    "retrieved_at_utc": "2026-12-03T08:21:42.780438+00:00",
+    "status": 200,
+    "bytes": 1184,
+    "seconds": 1.27,
+    "sha256": "b2d44404b71e396e86778d82056bd6411b1f1e7124d3963c726b473ef0848eb5",
+    "columns": [
+      "station",
+      "valid",
+      "lon",
+      "lat",
+      "tmpf",
+      "sknt",
+      "vsby",
+      "p01i",
+      "wxcodes"
+    ],
+    "row_count": 18,
+    "stations": {
+      "PDX": {
+        "rows": 6,
+        "first": {
+          "station": "PDX",
+          "valid": "2026-09-15 00:53",
+          "lon": "-122.6003",
+          "lat": "45.5908",
+          "tmpf": "67.00",
+          "sknt": "5.00",
+          "vsby": "10.00",
+          "p01i": "0.00",
+          "wxcodes": "M"
+        },
+        "last_valid": "2026-09-15 05:53",
+        "missing": {
+          "tmpf": 0,
+          "sknt": 0,
+          "vsby": 0,
+          "p01i": 0,
+          "wxcodes": 6
+        }
+      },
+      "TTD": {
+        "rows": 6,
+        "first": {
+          "station": "TTD",
+          "valid": "2026-09-15 00:53",
+          "lon": "-122.4098",
+          "lat": "45.5510",
+          "tmpf": "69.00",
+          "sknt": "4.00",
+          "vsby": "10.00",
+          "p01i": "0.00",
+          "wxcodes": "M"
+        },
+        "last_valid": "2026-09-15 05:53",
+        "missing": {
+          "tmpf": 0,
+          "sknt": 0,
+          "vsby": 0,
+          "p01i": 0,
+          "wxcodes": 6
+        }
+      },
+      "HIO": {
+        "rows": 6,
+        "first": {
+          "station": "HIO",
+          "valid": "2026-09-15 00:53",
+          "lon": "-122.9557",
+          "lat": "45.5476",
+          "tmpf": "68.00",
+          "sknt": "7.00",
+          "vsby": "10.00",
+          "p01i": "0.00",
+          "wxcodes": "M"
+        },
+        "last_valid": "2026-09-15 05:53",
+        "missing": {
+          "tmpf": 0,
+          "sknt": 0,
+          "vsby": 0,
+          "p01i": 0,
+          "wxcodes": 6
+        }
+      }
+    }
+  },
+  {
+    "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=PDX&station=TTD&station=HIO&data=tmpf&data=sknt&data=vsby&data=p01i&data=wxcodes&sts=2026-11-24T00%3A00%3A00Z&ets=2026-11-24T06%3A00%3A00Z&tz=UTC&format=onlycomma&latlon=yes&missing=M&trace=0.0001&report_type=3&report_type=4",
+    "retrieved_at_utc": "2026-12-03T08:21:45.163237+00:00",
+    "status": 200,
+    "bytes": 1208,
+    "seconds": 3.3,
+    "sha256": "488149b1d18c42c829d043dfc6cec604e85174409cd39c832ba5bddfdc1f3fb5",
+    "columns": [
+      "station",
+      "valid",
+      "lon",
+      "lat",
+      "tmpf",
+      "sknt",
+      "vsby",
+      "p01i",
+      "wxcodes"
+    ],
+    "row_count": 18,
+    "stations": {
+      "PDX": {
+        "rows": 6,
+        "first": {
+          "station": "PDX",
+          "valid": "2026-11-24 00:53",
+          "lon": "-122.6003",
+          "lat": "45.5908",
+          "tmpf": "47.00",
+          "sknt": "19.00",
+          "vsby": "10.00",
+          "p01i": "0.00",
+          "wxcodes": "M"
+        },
+        "last_valid": "2026-11-24 05:53",
+        "missing": {
+          "tmpf": 0,
+          "sknt": 0,
+          "vsby": 0,
+          "p01i": 0,
+          "wxcodes": 5
+        }
+      },
+      "TTD": {
+        "rows": 6,
+        "first": {
+          "station": "TTD",
+          "valid": "2026-11-24 00:53",
+          "lon": "-122.4098",
+          "lat": "45.5510",
+          "tmpf": "46.00",
+          "sknt": "23.00",
+          "vsby": "10.00",
+          "p01i": "0.00",
+          "wxcodes": "M"
+        },
+        "last_valid": "2026-11-24 05:53",
+        "missing": {
+          "tmpf": 0,
+          "sknt": 0,
+          "vsby": 0,
+          "p01i": 0,
+          "wxcodes": 6
+        }
+      },
+      "HIO": {
+        "rows": 6,
+        "first": {
+          "station": "HIO",
+          "valid": "2026-11-24 00:53",
+          "lon": "-122.9557",
+          "lat": "45.5476",
+          "tmpf": "48.00",
+          "sknt": "8.00",
+          "vsby": "10.00",
+          "p01i": "0.00",
+          "wxcodes": "M"
+        },
+        "last_valid": "2026-11-24 05:53",
+        "missing": {
+          "tmpf": 0,
+          "sknt": 0,
+          "vsby": 0,
+          "p01i": 0,
+          "wxcodes": 3
+        }
+      }
+    }
+  }
+]

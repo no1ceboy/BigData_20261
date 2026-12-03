@@ -38,3 +38,15 @@ data/               Local datasets; excluded from new Git staging
 Start development with the [lightweight test commands](docs/development.md#one-workflow). No full Docker stack is required to read the specifications or work on isolated components. Existing PeMS setup instructions are in the [reference guide](docs/reference/README.md).
 
 Raw data, credentials, checkpoints and large generated outputs stay out of new commits. Keep useful research evidence, and stage files deliberately. Deployment and experiment claims must be supported by recorded results.
+
+## Existing PeMS integrated checkpoint
+
+PR #4's finite replay implementation is included in this local integration candidate. From the repository root, with Python 3.11 and Docker Compose using Linux containers:
+
+```powershell
+.\scripts\demo.cmd run --run-id checkpoint-01
+```
+
+Linux/macOS: `bash scripts/demo.sh run --run-id checkpoint-01`. The default selects 100 stations over seven days, writes outputs under `data/runs/checkpoint-01/`, verifies events/metrics/labels and restarts the checkpoint. Use a new run ID for a new demo. Host orchestration uses the standard library; producer and Spark dependencies run in the worker image. See the [checkpoint runbook](docs/checkpoint-runbook.md) and [recorded evidence](reports/checkpoint/README.md).
+
+The earlier [CI run](https://github.com/no1ceboy/BigData_20261/actions/runs/40213958909) at commit `3a3beab` recorded 201,600 events, 268,800 summary rows and 66 passing tests. That evidence predates this combined candidate; it is not a new PORTAL or combined-branch runtime verification. The PORTAL specifications and 27 task briefs remain the implementation target; A3/final acceptance is separate.

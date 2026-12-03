@@ -7,7 +7,8 @@ Streaming gives prompt provisional results, while batch recomputes history after
 ```mermaid
 flowchart LR
   P[PORTAL JSON and metadata] --> R[Immutable HDFS raw zone]
-  R --> K[Replay to Kafka]
+  W[IEM weather CSV and station metadata] --> R
+  R --> K[Traffic replay to Kafka]
   K --> S[Spark streaming validation and inference]
   R --> B[Spark batch correction and ML training]
   S --> V[Versioned Parquet results]
@@ -55,3 +56,9 @@ Preserve malformed records with reason/provenance; retry transient delivery fail
 ## Final preparation corrections
 
 Canonical transport fields are created by I01; S01 validates them and adds metadata/quality/usable silver fields, as specified in data-contract.md. A02's one as-of builder is shared by batch and streaming; issued forecasts use only information available at issuance. Aggregate correction may rewrite history but never mutate issued predictions. P01 atomically applies aggregate layer/revision precedence, detects equal-revision conflicts and publishes tombstones for removed keys. Predictions use immutable keys rather than batch-wins publication. Dataset versions and decision manifests isolate reproducible runs; D03 supplies approved final acquisition without blocking fixture/November development.
+
+## Planned weather and analytical interfaces
+
+[Weather contract](weather-contract.md) specifies IEM source semantics, Son's early feasibility decision, canonical weather storage and effective-dated station mapping. Weather ingestion is a secondary batch source into the same HDFS system. S02 normalizes and joins it; S03 uses the same A02 as-of function over a bounded weather archive, filtering every issuance by observation/availability/arrival time. This does not require another service or weather Kafka topic. Traffic continues when weather is missing, stale or excluded.
+
+[ML feature contract](ml-feature-contract.md) defines speed forecasting and onset warning, both with Spark MLlib and shared batch/stream features. Tuan supplies Spark transforms, Son supplies source/quality/mapping evidence, and the lead owns labels, feature freeze and model evaluation. Thanh schedules batch training separately from streaming; Long displays model objective, provenance, warning probability and weather fallback. [Implementation handoff](implementation-handoff.md) defines artifact locations, configuration and planned execution interfaces. [Requirements coverage](requirements-coverage.md) maps each required technique to a real use case and evidence.

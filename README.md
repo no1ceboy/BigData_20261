@@ -1,74 +1,52 @@
-# BigData_20261 - Caltrans PeMS District 7 Traffic Dataset
+# FreewayPulse
 
-## FreewayPulse — P1 của Nguyễn Tất Thanh
+Freeway traffic monitoring, sensor-data quality analysis, persistent congestion detection, and speed forecasting 15 minutes ahead.
 
-Phần Data của Sơn đã hoàn thành theo xác nhận của nhóm. Phạm vi bàn giao hiện tại là **P1: chuẩn hóa runtime, biến môi trường, đường dẫn lưu trữ và quy ước chạy chung**. [Tài liệu P1 và danh sách file cần commit](docs/platform-p1.md).
+The project is moving from a PeMS checkpoint implementation to PORTAL data and a Lambda architecture. **The PORTAL system is specified, not yet implemented end to end.** Existing PeMS code and its checkpoint evidence remain available as a reference.
 
-Các lệnh P1 chỉ cần Python 3.11 và thư viện chuẩn, chạy được khi chưa có Docker/Kafka/Spark. Trên Windows, wrapper ưu tiên `.venv/Scripts/python.exe` nếu có; Linux/macOS ưu tiên `.venv/bin/python`. Có thể tạo venv bằng `uv venv --python 3.11 .venv`.
+## Start here
 
-```powershell
-.\scripts\platform.cmd config
-.\scripts\platform.cmd check
-.\scripts\platform.cmd init-storage
-```
+| You need to… | Read |
+|---|---|
+| Understand the project and final deliverables | [Project scope](docs/project-scope.md) |
+| Find your assigned work | [Task index](docs/task-index.md) |
+| Implement a task with Codex | [Agent instructions](AGENTS.md) → [development workflow](docs/development.md) → assigned task |
+| Understand component interfaces | [Architecture](docs/architecture.md) and [data contract](docs/data-contract.md) |
+| Prepare the shared PC and classroom demo | [Deployment strategy](docs/deployment-strategy.md) |
+| Find any specification or earlier investigation | [Documentation guide](docs/README.md) |
 
-Linux/macOS dùng `bash scripts/platform.sh` với cùng action. `config` hiển thị cấu hình và layout; `check` kiểm tra runtime Python, sự hiện diện của nguồn và đường dẫn; `init-storage` tạo thư mục sample/run nếu chưa có, giữ nguyên dữ liệu hiện có. `.env.example` chứa giá trị dùng chung; sao chép thành `.env` khi cần tùy chỉnh.
+## Data and deployment
 
-Dockerfile/Compose chuẩn hóa môi trường container để nhóm dùng sau. Chỉ cần Docker engine khi build/chạy container; Kafka/Spark thật được dùng khi tích hợp P2 và demo P3. [Bằng chứng kiểm tra P1](reports/p1/validation.json).
+Development data: PORTAL, I-205 north, November 2026; 569,940 detector-time records across 72 observed detectors and 23 associated station IDs. These are detector measurements, not automatically station aggregates. Preserve source values and provenance; unresolved volume units and road connectivity limit the analyses we can claim.
 
----
+Target stack: Python, Kafka, PySpark, HDFS/Parquet, MongoDB, Spark MLlib, GraphFrames and Streamlit. Primary deployment candidate: Sơn's shared PC with reported 32 GB RAM. Hardware, networking and workload feasibility still need verification. Linux cloud VMs are the fallback; individual laptops use lightweight component configurations. Classroom presentation uses secure remote access.
 
-Dữ liệu giao thông 1 tuần thu thập từ hệ thống **Caltrans PeMS** (District 7 - Los Angeles & Ventura, California) phục vụ cho môn học Big Data.
-
----
-
-## 1. Thông tin bộ dữ liệu (Dataset Overview)
-
-- **Khu vực**: Caltrans District 7 (Los Angeles & Ventura County)
-- **Khoảng thời gian**: `2026-10-14T00:00:00` đến `2026-10-20T23:55:00` (1 tuần trọn vẹn)
-- **Độ phân giải thời gian**: 5 phút / chu kỳ (`--granularity 5min`)
-- **Loại làn đường**: Làn chính (`--lane-type ML` - Mainline)
-- **Tổng số trạm cảm biến**: 1,933 trạm
-
----
-
-## 2. Cấu trúc thư mục
+## Repository map
 
 ```text
-data/d07-1week-mainline/
-├── processed/
-│   ├── observations.csv.gz     # Bảng dữ liệu chuỗi thời gian chính (lưu lượng, tốc độ, mật độ)
-│   ├── stations.csv            # Danh sách thông tin chi tiết các trạm (tên, tọa độ, số làn)
-│   ├── edges.csv               # Cấu trúc đồ thị không gian nối các trạm kế cận
-│   └── detectors.geojson       # Tọa độ các điểm trạm định dạng GeoJSON
-├── network/
-│   └── map.html                # Bản đồ tương tác trực quan mạng lưới đường và các trạm
-├── filtered/
-│   └── station_5min.csv.gz     # Bảng dữ liệu gốc 5 phút đã lọc
-├── metadata/
-│   └── d07_text_meta_2026_08_25.txt  # File siêu dữ liệu cấu hình trạm từ PeMS
-└── manifest.json               # Manifest ghi lại chi tiết quá trình tải
+src/freewaypulse/    Existing application code
+tests/              Unit tests and small synthetic fixtures
+docs/               Current specifications, workflow and task index
+  tasks/            One implementation brief per task ID
+  reference/        Existing PeMS component documentation
+  archive/          Dated dataset investigations, audits and handoffs
+reports/            Reproducible evidence and compact results
+scripts/            Runtime wrappers and retained research scripts
+data/               Local datasets; excluded from new Git staging
 ```
 
----
+Start development with the [lightweight test commands](docs/development.md#one-workflow). No full Docker stack is required to read the specifications or work on isolated components. Existing PeMS setup instructions are in the [reference guide](docs/reference/README.md).
 
-## 3. Từ điển dữ liệu (`observations.csv.gz`)
+Raw data, credentials, checkpoints and large generated outputs stay out of new commits. Keep useful research evidence, and stage files deliberately. Deployment and experiment claims must be supported by recorded results.
 
-| Cột | Ý nghĩa | Đơn vị / Định dạng |
-|---|---|---|
-| `timestamp` | Thời điểm ghi nhận | ISO 8601 (Giờ địa phương California) |
-| `station_id` | Mã định danh trạm cảm biến | Số nguyên (Integer) |
-| `speed_mph` | Vận tốc trung bình dòng xe | mph (dặm / giờ) |
-| `flow_veh_5min` | Lưu lượng phương tiện | Số xe / 5 phút |
-| `occupancy_fraction` | Tỷ lệ chiếm dụng mặt đường | Giá trị từ `0.0` đến `1.0` |
-| `observed_percent` | Tỷ lệ dữ liệu đo thực tế | Tỷ lệ % (`0` là nội suy) |
-| `latitude`, `longitude` | Tọa độ địa lý của trạm | Độ WGS84 |
-| `freeway` | Tuyến cao tốc | Số tuyến (VD: 5, 10, 105, 405...) |
-| `direction` | Hướng di chuyển | `N`, `S`, `E`, `W` |
-| `lane_type` | Loại làn | `ML` (Mainline) |
+## Existing PeMS integrated checkpoint
 
----
+PR #4's finite replay implementation is included in this local integration candidate. From the repository root, with Python 3.11 and Docker Compose using Linux containers:
 
-## 4. Trực quan hóa
+```powershell
+.\scripts\demo.cmd run --run-id checkpoint-01
+```
 
-Bạn có thể mở trực tiếp file `data/d07-1week-mainline/network/map.html` bằng trình duyệt web bất kỳ (Chrome, Edge) để xem bản đồ tương tác hiển thị vị trí các trạm cảm biến trên mạng lưới cao tốc Los Angeles.
+Linux/macOS: `bash scripts/demo.sh run --run-id checkpoint-01`. The default selects 100 stations over seven days, writes outputs under `data/runs/checkpoint-01/`, verifies events/metrics/labels and restarts the checkpoint. Use a new run ID for a new demo. Host orchestration uses the standard library; producer and Spark dependencies run in the worker image. See the [checkpoint runbook](docs/checkpoint-runbook.md) and [recorded evidence](reports/checkpoint/README.md).
+
+The earlier [CI run](https://github.com/no1ceboy/BigData_20261/actions/runs/40213958909) at commit `3a3beab` recorded 201,600 events, 268,800 summary rows and 66 passing tests. That evidence predates this combined candidate; it is not a new PORTAL or combined-branch runtime verification. The PORTAL specifications and 27 task briefs remain the implementation target; A3/final acceptance is separate.

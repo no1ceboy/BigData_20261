@@ -1,5 +1,7 @@
 # Đặc tả Kỹ thuật Spark Structured Streaming (Nguyễn Tuấn Minh)
 
+> PeMS implementation reference. For the PORTAL target, follow the [current specifications](../README.md).
+
 Tài liệu kỹ thuật đặc tả kiến trúc luồng xử lý dữ liệu thời gian thực **Spark Structured Streaming Engine** (nhiệm vụ S1, S2, S3, S4) thuộc hệ thống **FreewayPulse**.
 
 ---

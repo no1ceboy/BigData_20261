@@ -1,6 +1,6 @@
 """
 Schema definitions for FreewayPulse Streaming Ingestion and Aggregations.
-Strictly conforms to the Data Contracts defined in docs/kafka.md and BigData_Checklist.xlsx.
+Strictly conforms to the Data Contracts defined in docs/reference/kafka.md and BigData_Checklist.xlsx.
 """
 
 from pyspark.sql.types import (

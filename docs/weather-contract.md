@@ -1,0 +1,54 @@
+# Weather source, feasibility and shared contract
+
+Weather is a planned second source, assessed before final features are frozen. It provides regional context, not a measurement of pavement or every freeway segment. Son owns source validation/acquisition; Tuan Minh implements shared Spark normalization and joins; Thanh stores/publishes results; the lead approves the feature decision.
+
+## Evidence and decision
+
+Phase 00's NWS KPDX probe joined only the first 100 observations, not a complete historical period. It does not establish June–November coverage. Candidate historical source: Iowa Environmental Mesonet (IEM) ASOS/METAR archive. [Archive documentation](https://mesonet.agron.iastate.edu/info/datasets/metar.html) describes its sources and historical processing; no historic publication time is provided by the selected export. [IEM usage policy](https://mesonet.agron.iastate.edu/disclaimer.php) permits lawful reuse and requests attribution; record access date and disclaimer, and recheck before redistribution.
+
+Bounded checks on 3 December 2026: one station metadata request and three six-hour requests for PDX, TTD and HIO, on June 15, September 15 and November 24. HTTP 200 in all four requests; 14, 18 and 18 observation rows respectively (50 total). June HIO has only two rows, while PDX/TTD have six each. This establishes endpoint/field availability at sampled dates, not six-month completeness. URLs, response hashes, counts and field missingness: [probe evidence](../reports/specification-update/weather-probes.json). PDX corresponds to KPDX in the earlier NWS source; namespaces must remain separate.
+
+**Decision: CONDITIONAL GO for implementation and expanded bounded feasibility, not final weather inclusion.** Before A02 feature freeze/A03 final training, D01/D03 deliver a signed weather decision: approved stations/fields or lead-approved exclusion with measured reasons. Existing traffic work proceeds meanwhile.
+
+Proposed measurable gates, frozen before wider checks: valid metadata coordinates and reviewed mapping for every weather-eligible traffic location; >=90% issuance-time weather match coverage per accepted corridor/month at age <=120 minutes; >=95% nonmissing temperature/wind/visibility within matched observations; >=80% nonmissing precipitation if that feature is retained; no future-time joins and no unresolved duplicate selection. Use at least two nonadjacent 24-hour slices per month/station for the next bounded pilot (include varied weather); report gaps and sample limits, then verify full approved data coverage after acquisition. Conditions codes have no arbitrary completeness gate because absence reporting is ambiguous. Failure permits a reduced station/field set or documented traffic-only fallback approved by the lead; never fabricate coverage. D01 is the early feasibility gate, D03 the final manifest gate.
+
+## Reproducible acquisition
+
+Verified [GET interface](https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?help=): `https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py`. Parameters: repeated `station=PDX&station=TTD&station=HIO`, repeated `data=tmpf&data=sknt&data=vsby&data=p01i&data=wxcodes`, `sts=2026-06-15T00:00:00Z`, `ets=2026-06-15T06:00:00Z`, `tz=UTC`, `format=onlycomma`, `latlon=yes`, `missing=M`, `trace=0.0001`, `report_type=3&report_type=4`. Full traffic scope is June–November 2026 local dates; approved weather extraction includes a preceding two-hour context buffer and source UTC boundaries from the split manifest. This interface returns CSV, not JSON: retain original bytes, then produce canonical JSONL/Parquet. Do not disguise converted JSON as the original response.
+
+Metadata endpoint actually checked: `https://mesonet.agron.iastate.edu/geojson/network.py?network=OR_ASOS`. Feature `id`/properties.sid identify station; geometry.coordinates are longitude/latitude; properties include sname, archive_begin/end, elevation and tzname. PDX (-122.6003,45.5908), TTD (-122.4098,45.5510), HIO (-122.9557,45.5476) are candidates, not automatic corridor assignments. Current coordinates do not prove unchanged historical siting.
+
+D03 implements station/day chunks, one request at a time at <=1/second, max 3 retries with 2/4/8-second delays plus Retry-After for 429/503. Stop and record persistent failures; obey provider limits, do not bypass them. Stage to `.partial`, validate format/time/station/count/hash, then atomic rename and journal completion. Resume verifies checksums of completed chunks; differing bytes create a new acquisition version, never overwrite. Identical records deduplicate by observation/revision identity. Preserve raw responses and all extra fields. Bulk acquisition still requires approved scope/storage; this update performed no bulk download.
+
+## Field mapping and validity
+
+[Export definitions](https://mesonet.agron.iastate.edu/request/download.phtml) are authoritative for original units. Strings `M`, blank and `null` map to null with a missing flag, never numeric zero. Preserve every source string separately in raw data.
+
+| Source field | Canonical field/type | Original → normalized unit and rule | Interval / checks |
+|---|---|---|---|
+| station | weather_station_key:string | `iem:OR_ASOS:<station>` | Nonempty; match metadata |
+| valid | observed_at_utc:timestamp | Parse export's requested UTC | Observation timestamp; report interval for most fields not established; never assign five-minute resolution |
+| tmpf | temperature_c:double? | Fahrenheit → (F-32)*5/9 | Near-observation measurement; exact averaging support unverified; <-90 or >60 C suspicious project screen, exclude usable field |
+| sknt | wind_mps:double? | knots → *0.5144444444 | Reported wind, exact averaging interval unverified here; negative invalid, >100 m/s suspicious |
+| vsby | visibility_m:double? | statute miles → *1609.344 | Reported visibility, not road visibility; negative invalid, >100000 m suspicious; preserve possible report caps |
+| p01i | precipitation_report_mm:double?, precipitation_trace:boolean | inches → *25.4; export 0.0001 is trace sentinel: numeric feature null, trace=true | Accumulation since previous hourly reset, not universally exact preceding 60 minutes. Negative invalid; do not sum overlapping reports or assign a five-minute rain rate |
+| wxcodes | condition_codes:array<string>?, conditions_missing:boolean | Space-separated present-weather codes retained unchanged | Near-observation conditions; missing does not mean clear weather |
+| lon, lat | longitude,latitude:double | degrees | Validate [-180,180],[-90,90], consistency with metadata |
+
+The [precipitation timing note](https://mesonet.agron.iastate.edu/ASOS/precipnote.phtml) documents imperfect reset/report timing. `measurement_start_utc` stays null unless independently known; `measurement_end_utc=observed_at_utc` is an approximate report endpoint with `interval_basis=source_report`. Exclude daily summaries, future totals and retrospectively reconstructed rolling precipitation from predictive features.
+
+## Canonical schema, storage and mapping
+
+Weather row adds `schema_version=1`, `weather_event_id=<weather_station_key>|<observed_at_utc>`, `revision_id=<event_id>|<hash>`, `payload_sha256`, `source=iem_asos`, `dataset_version`, all fields above, `source_published_at_utc:timestamp?`, `available_at_utc`, `availability_basis=assumed_observation_plus_15min`, `retrieved_at_utc`, `raw_ref`, `quality_flags:array<string>`, `metadata_version`. Hash the original CSV row represented as a string-valued JSON object under F01 portal-json-v1; include all columns, preserve M/trace. Same station/time different payloads are conflicts excluded until resolved; never choose by latest retrieval as if it were publication order.
+
+No verified publication instant: assume available at observation +15 minutes, test 5/15/30-minute sensitivity. This is conservative simulation, not a guaranteed latency upper bound. Use later known arrival/decision times when available. Historical source corrections remain a disclosed limitation. Reject a verified publication before the supported measurement endpoint. Weather feature age is issuance minus observation; >120 minutes is stale.
+
+Under the configured dataset root `FREEWAYPULSE_ROOT/<dataset_version>` (local temporary filesystem or HDFS): `raw/weather/source=iem_asos/station=<id>/date=<UTC-date>/<acquisition_id>.csv`, `metadata/weather/<version>/stations.json`, `metadata/weather/<version>/traffic-weather-map.parquet`, `silver/weather/observed_date=<date>/run_id=<run>/`, and `manifests/weather/<version>.json`. Canonical staging is JSONL, processed storage Parquet. Traffic raw paths are unchanged. Credentials and host paths remain configuration, not code.
+
+Mapping schema: `detector_key, weather_station_key?, distance_km?, valid_from_utc, valid_to_utc?, mapping_version, mapping_status, evidence_ref`. Son computes distances from declared traffic coordinates to candidate stations using haversine (Earth radius 6371 km), ranks by distance then station key, and proposes nearest within 50 km; lead reviews terrain/corridor relevance. No coordinates or uncertain geometry => unmapped. PDX/TTD are plausible Portland/I-205/I-84 context; I-5 extent and distant I-84 segments require actual map coverage. HIO is a comparison candidate, not a substitute solely to improve completeness. Freeze mapping before evaluation; never select stations based on target prediction accuracy. Airport context does not establish local roadway weather.
+
+## Spark as-of interface and fallback
+
+S02/S03 call the same feature transform: join issuance rows to effective-dated mapping (broadcast small validated metadata), then left-join weather by station with observed_at <= issuance AND available_at <= issuance AND actual/simulated arrival <= issuance. Resolve revisions as-of issuance; choose greatest observed_at among eligible rows. Equal-time conflicts remain unavailable. Keep all traffic issuance rows. Mark `weather_missing` if no selected record, `weather_stale` if latest eligible record age >120 minutes, and per-field missing flags; stale values become null features while context time remains visible. Do not use the nearest time in either direction. For hourly weather, one eligible observation may serve several traffic ticks; this is reuse of context, not new measured data.
+
+Son delivers manifest/metadata/mapping/coverage and access instructions to Tuan Minh and Thanh; lead receives feasibility/exposure report. Thanh stores Parquet plus optional selected context fields alongside prediction/traffic documents in the existing MongoDB collections. Long shows observation time, age, source, regional-context caveat and missing/stale status. Weather does not gate core traffic ingestion or serving. Traffic-only models remain deployable; weather model feature versions are separate and record weather manifest/mapping/availability versions.

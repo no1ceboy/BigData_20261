@@ -1,0 +1,3 @@
+Branch resolved station_limit: 1 dataset directory: example rate: 5000
+Fixture STATION_LIMIT=1; output stations: [1]
+Kafka package is a stub: broker was not contacted

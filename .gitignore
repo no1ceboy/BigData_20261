@@ -30,6 +30,7 @@ metastore_db/
 /reports/**/bulk/
 # F02 generated full traces stay local or in CI artifacts; publish the reviewed summary.
 /reports/F02/f02-*/
+/reports/P01/runs/
 
 # Local research artifacts and obsolete task-package copy are not foundation source.
 /docs/tasks.rar

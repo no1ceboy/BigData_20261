@@ -60,7 +60,7 @@ These commands are **planned**, not runnable production commands today. Every ne
 | A02 | `spark-submit <features-job.py> --config <features.json>` | Feature/weather versions, 300-second ticks, availability-v1, split/exposure, objectives |
 | A03 | `spark-submit <train-job.py> --config <training.json>`; separate inference smoke | Model grid/seed 2026, split, features, forecast/onset objective |
 | A04 | `spark-submit <graph-job.py> --config <graph.json>` | Namespace, verified effective-date edges, provenance, known paths |
-| P01 | `python -m freewaypulse.storage.publish --config <publish.json>` | Completed manifest, HDFS/Mongo endpoints, dataset/layer/revision/generation |
+| P01 | Implemented `python -m freewaypulse.storage.publish --config <publish.json>`; real acceptance: `python scripts/p01.py`; [API/runbook](storage-p01.md) | Completed manifest, external HDFS/Mongo settings, dataset/layer/revision/generation; bounded owner-supplied gold |
 | P02 | `kubectl kustomize deployment/overlays/<dev or shared-pc or cloud>`; approved host applies it | Same image digests, endpoints/secrets, resources, persistent volumes |
 | P03 | Written backup/restore and scoped failure drill | Backup hashes, target/time, recovery namespace, alert/access settings |
 | E01 | `python -m freewaypulse.experiments.quality --config <experiment.json>` | E01/E02 inputs, seed 2026, defects, methods, independent truth |

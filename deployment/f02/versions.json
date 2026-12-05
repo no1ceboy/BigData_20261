@@ -1,0 +1,13 @@
+{
+  "python": "3.11.14",
+  "spark": "3.5.7",
+  "scala_binary": "2.12",
+  "java_major": "17",
+  "graphframes": "0.12.3",
+  "images": {
+    "base": "python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d",
+    "kafka": "apache/kafka:3.9.1@sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed",
+    "hdfs": "apache/hadoop:3.4.1@sha256:69ffa97339aff768c4e6120c3fb27aa04c121402b1c8158408a5fb5be586a30e",
+    "mongo": "mongo:8.0.17@sha256:9814652e33f0cf8b9fddea8b46dfc9d8e19b130dcfdd7b510ca58bb0d40c8b71"
+  }
+}

@@ -28,6 +28,8 @@ metastore_db/
 /.sparkStaging/
 # Large experiment output belongs outside Git; compact evidence stays in reports.
 /reports/**/bulk/
+# F02 generated full traces stay local or in CI artifacts; publish the reviewed summary.
+/reports/F02/f02-*/
 
 # Local research artifacts and obsolete task-package copy are not foundation source.
 /docs/tasks.rar

@@ -1,0 +1,5 @@
+# Separate integration image; lightweight fixtures remain stdlib-only.
+-r requirements-spark.txt
+pymongo==4.10.1
+streamlit==1.68.0
+graphframes-py==0.12.3

@@ -45,7 +45,7 @@ These commands are **planned**, not runnable production commands today. Every ne
 | Task | Planned command or procedure | Required configuration |
 |---|---|---|
 | F01 | Existing `python -m unittest discover -s tests -p "test_phase03_*.py"`; review both parents and candidate diff | Base/merge SHAs, diff hash, contract versions, review decision |
-| F02 | Build pinned images; connector/HDFS/MongoDB/GraphFrames smoke tests inside them | Image digests, Python/JVM/Scala/connector versions, dev/deploy profiles |
+| F02 | Implemented component harness: `python scripts/f02.py --config deployment/f02/dev.json`; see [F02 environment](f02-environment.md). Local success is not shared-PC acceptance. | Image digests, Python/JVM/Scala/connector versions, dev/deploy profiles; F03 for shared-PC acceptance |
 | F03 | Read-only OS inventory and authenticated network test on Son's host | CPU/core/RAM/OS/disk/free bytes, bandwidth/latency, NAT, availability |
 | D01 | `python -m freewaypulse.data.metadata --config <metadata.json>`; `python -m freewaypulse.data.weather --config <weather-pilot.json> --probe` | Source manifests, approved pilot bounds, metadata version, weather gates |
 | D02 | `spark-submit <quality-job.py> --config <quality.json>` | Active membership, quality-v1, carry-forward age 300 seconds, seed 2026 |

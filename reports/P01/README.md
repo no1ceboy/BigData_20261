@@ -4,6 +4,13 @@ Owner: Nguyễn Tất Thanh. Scope: F01 storage/publication protocol, built on
 the verified F02 environment. **Implementation and local acceptance passed.**
 See the [runbook and API](../../docs/storage-p01.md).
 
+**Fresh-checkout CI passed:** [GitHub Actions run47543878411](https://github.com/no1ceboy/BigData_20261/actions/runs/47543878411)
+verified implementation commit `e650d03ed66790bdaac5ac19ef267b0342f3dfed` on Ubuntu:
+8 identity tests,12 real storage groups, public CLI replay and1 persistent-volume
+recreation test all passed. [ci.json](ci.json) records exact source/image identities
+and downloaded artifact report hashes. Later evidence-only commits do not change
+the implementation that this run tested.
+
 Final local run: `p01-local-20261205-e`, source base `4443ff5bb3b3bff56720998c17de9af7d232f960` plus
 the exact working source hashes recorded in [manifest.json](manifest.json).
 These are actual Linux-container HDFS/MongoDB checks, not oracle-only evidence.

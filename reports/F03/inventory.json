@@ -1,0 +1,81 @@
+{
+  "task_id": "F03",
+  "owner": "Le Anh Son",
+  "measured_at_utc": "2026-12-06T16:00:24Z",
+  "read_only_inventory": true,
+  "os": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "release": "11",
+    "version": "10.0.26300",
+    "architecture": "AMD64"
+  },
+  "cpu": {
+    "model": "Intel(R) Core(TM) i5-14400F",
+    "physical_cores": 10,
+    "logical_processors": 16,
+    "virtualization_firmware_enabled": false
+  },
+  "memory": {
+    "total_ram_gb": 31.82,
+    "available_ram_gb": 2.86,
+    "memory_load_percent": 90,
+    "unit": "GiB",
+    "measured_at_utc": "2026-12-06T16:00:24Z"
+  },
+  "storage": {
+    "physical_disks": {
+      "MediaType": "SSD",
+      "BusType": "NVMe",
+      "Size": 1000204886016
+    },
+    "logical_drives": {
+      "C:": {
+        "total_gb": 438.24,
+        "used_gb": 428.88,
+        "free_gb": 9.36
+      },
+      "D:": {
+        "total_gb": 156.28,
+        "used_gb": 33.92,
+        "free_gb": 122.36
+      },
+      "E:": {
+        "total_gb": 98.26,
+        "used_gb": 85.77,
+        "free_gb": 12.49
+      }
+    },
+    "unit": "GiB",
+    "measured_at_utc": "2026-12-06T16:00:24Z"
+  },
+  "runtime_tools": {
+    "python": "3.14.4",
+    "docker_cli": "Docker version 29.5.3, build d1c06ef",
+    "docker_daemon": "unavailable: Command '['docker', 'info', '--format', '{{.ServerVersion}}']' timed out after 12 seconds",
+    "kubectl_client": "unavailable: Command '['kubectl', 'version', '--client']' timed out after 12 seconds",
+    "wsl_distros": [
+      "Ubuntu",
+      "docker-desktop"
+    ],
+    "java": "java version \"23.0.1\" 2024-10-15"
+  },
+  "bounded_network_probes": {
+    "portal_highwaymetadata": {
+      "url": "https://new.portal.its.pdx.edu/highways/api/highwaymetadata?format=json",
+      "status": 200,
+      "bytes": 10266,
+      "latency_seconds": 3.787
+    },
+    "iem_or_asos_geojson": {
+      "url": "https://mesonet.agron.iastate.edu/geojson/network.py?network=OR_ASOS",
+      "status": 200,
+      "bytes": 28170,
+      "latency_seconds": 2.695
+    }
+  },
+  "unresolved_constraints": [
+    "No public static IP or direct inbound NAT/port-forwarding configured yet; remote classroom/team access requires an authenticated tunnel (e.g., Tailscale/WireGuard/Cloudflare Access) agreed with Nguyen Tat Thanh before exposing Streamlit.",
+    "RAM capacity alone does not establish deployment acceptance; Thanh must execute F02/P02 measured Kubernetes/Spark/Kafka/HDFS/MongoDB workload trials.",
+    "Windows host uses Docker Desktop / WSL2; container memory limits (.wslconfig) and persistent volume paths must be verified with Thanh during F02/P02."
+  ]
+}

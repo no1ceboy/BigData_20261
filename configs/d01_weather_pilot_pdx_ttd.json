@@ -1,0 +1,33 @@
+{
+  "mode": "local",
+  "root_dir": "${FREEWAYPULSE_ROOT}",
+  "dataset_version": "portal-2026-jun-nov",
+  "metadata_version": "d01-v2",
+  "weather_version": "d01-weather-pdx-ttd-v2",
+  "reports_dir": "reports/D01/v2",
+  "decision_filename": "weather-decision-pdx-ttd.json",
+  "results_filename": "results-pdx-ttd.json",
+  "manifest_filename": "manifest-pdx-ttd.json",
+  "candidate_stations": ["PDX", "TTD"],
+  "expected_corridors": ["I-205 NB", "I-5 NB", "I-84 EB"],
+  "expected_months": ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"],
+  "max_distance_km": 50.0,
+  "preceding_buffer_hours": 2,
+  "inputs": {
+    "stations_geojson": "${FREEWAYPULSE_ROOT}/portal-2026-jun-nov/raw/weather/source=iem_asos/or_asos_stations.geojson"
+  },
+  "pilot_slices": [
+    {"start_utc": "2026-06-05T00:00:00Z", "end_utc": "2026-06-06T00:00:00Z", "stations": ["PDX", "TTD"], "csv_path": "${FREEWAYPULSE_ROOT}/portal-2026-jun-nov/raw/weather/source=iem_asos/station=PDX_TTD_HIO/date=2026-06-05/pilot-d01-weather-v1.csv"},
+    {"start_utc": "2026-06-20T00:00:00Z", "end_utc": "2026-06-21T00:00:00Z", "stations": ["PDX", "TTD"], "csv_path": "${FREEWAYPULSE_ROOT}/portal-2026-jun-nov/raw/weather/source=iem_asos/station=PDX_TTD_HIO/date=2026-06-20/pilot-d01-weather-v1.csv"},
+    {"start_utc": "2026-07-05T00:00:00Z", "end_utc": "2026-07-06T00:00:00Z", "stations": ["PDX", "TTD"], "csv_path": "${FREEWAYPULSE_ROOT}/portal-2026-jun-nov/raw/weather/source=iem_asos/station=PDX_TTD_HIO/date=2026-07-05/pilot-d01-weather-v1.csv"},
+    {"start_utc": "2026-07-20T00:00:00Z", "end_utc": "2026-07-21T00:00:00Z", "stations": ["PDX", "TTD"], "csv_path": "${FREEWAYPULSE_ROOT}/portal-2026-jun-nov/raw/weather/source=iem_asos/station=PDX_TTD_HIO/date=2026-07-20/pilot-d01-weather-v1.csv"},
+    {"start_utc": "2026-08-05T00:00:00Z", "end_utc": "2026-08-06T00:00:00Z", "stations": ["PDX", "TTD"], "csv_path": "${FREEWAYPULSE_ROOT}/portal-2026-jun-nov/raw/weather/source=iem_asos/station=PDX_TTD_HIO/date=2026-08-05/pilot-d01-weather-v1.csv"},
+    {"start_utc": "2026-08-20T00:00:00Z", "end_utc": "2026-08-21T00:00:00Z", "stations": ["PDX", "TTD"], "csv_path": "${FREEWAYPULSE_ROOT}/portal-2026-jun-nov/raw/weather/source=iem_asos/station=PDX_TTD_HIO/date=2026-08-20/pilot-d01-weather-v1.csv"},
+    {"start_utc": "2026-09-05T00:00:00Z", "end_utc": "2026-09-06T00:00:00Z", "stations": ["PDX", "TTD"], "csv_path": "${FREEWAYPULSE_ROOT}/portal-2026-jun-nov/raw/weather/source=iem_asos/station=PDX_TTD_HIO/date=2026-09-05/pilot-d01-weather-v1.csv"},
+    {"start_utc": "2026-09-20T00:00:00Z", "end_utc": "2026-09-21T00:00:00Z", "stations": ["PDX", "TTD"], "csv_path": "${FREEWAYPULSE_ROOT}/portal-2026-jun-nov/raw/weather/source=iem_asos/station=PDX_TTD_HIO/date=2026-09-20/pilot-d01-weather-v1.csv"},
+    {"start_utc": "2026-10-05T00:00:00Z", "end_utc": "2026-10-06T00:00:00Z", "stations": ["PDX", "TTD"], "csv_path": "${FREEWAYPULSE_ROOT}/portal-2026-jun-nov/raw/weather/source=iem_asos/station=PDX_TTD_HIO/date=2026-10-05/pilot-d01-weather-v1.csv"},
+    {"start_utc": "2026-10-20T00:00:00Z", "end_utc": "2026-10-21T00:00:00Z", "stations": ["PDX", "TTD"], "csv_path": "${FREEWAYPULSE_ROOT}/portal-2026-jun-nov/raw/weather/source=iem_asos/station=PDX_TTD_HIO/date=2026-10-20/pilot-d01-weather-v1.csv"},
+    {"start_utc": "2026-11-05T00:00:00Z", "end_utc": "2026-11-06T00:00:00Z", "stations": ["PDX", "TTD"], "csv_path": "${FREEWAYPULSE_ROOT}/portal-2026-jun-nov/raw/weather/source=iem_asos/station=PDX_TTD_HIO/date=2026-11-05/pilot-d01-weather-v1.csv"},
+    {"start_utc": "2026-11-20T00:00:00Z", "end_utc": "2026-11-21T00:00:00Z", "stations": ["PDX", "TTD"], "csv_path": "${FREEWAYPULSE_ROOT}/portal-2026-jun-nov/raw/weather/source=iem_asos/station=PDX_TTD_HIO/date=2026-11-20/pilot-d01-weather-v1.csv"}
+  ]
+}

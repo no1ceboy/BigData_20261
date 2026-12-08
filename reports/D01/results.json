@@ -1,0 +1,71 @@
+{
+  "task_id": "D01",
+  "checks": [
+    {
+      "check_id": "G1_valid_metadata_and_mapping",
+      "expected": "true",
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check_id": "G2_issuance_coverage_ge_90pct",
+      "expected": 0.9,
+      "actual": 0.5,
+      "passed": false
+    },
+    {
+      "check_id": "G3_core_fields_ge_95pct",
+      "expected": 0.95,
+      "actual": {
+        "temperature_c": 1.0,
+        "wind_mps": 0.9933,
+        "visibility_m": 0.9887
+      },
+      "passed": true
+    },
+    {
+      "check_id": "G4_precip_ge_80pct",
+      "expected": 0.8,
+      "actual": 1.0,
+      "passed": true
+    },
+    {
+      "check_id": "G5_no_future_or_unresolved_conflicts",
+      "expected": "true",
+      "actual": true,
+      "passed": true
+    }
+  ],
+  "metrics": [
+    {
+      "name": "min_corridor_month_weather_coverage",
+      "value": 0.5,
+      "unit": "ratio",
+      "sample_count": 9356
+    },
+    {
+      "name": "temperature_nonmissing_rate",
+      "value": 1.0,
+      "unit": "ratio",
+      "sample_count": 9356
+    },
+    {
+      "name": "wind_nonmissing_rate",
+      "value": 0.9933,
+      "unit": "ratio",
+      "sample_count": 9356
+    },
+    {
+      "name": "visibility_nonmissing_rate",
+      "value": 0.9887,
+      "unit": "ratio",
+      "sample_count": 9356
+    },
+    {
+      "name": "precipitation_nonmissing_rate",
+      "value": 1.0,
+      "unit": "ratio",
+      "sample_count": 9356
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "task_id": "F03",
+  "status": "preliminary_pending_reproducibility_and_signoff",
+  "checks": [
+    {
+      "check_id": "F03_read_only_inventory_collected",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check_id": "F03_outbound_data_sources_reachable",
+      "expected": "HTTP 200 for PORTAL and IEM ASOS",
+      "actual": "PORTAL=200 (3.787s), IEM=200 (2.695s)",
+      "passed": true
+    },
+    {
+      "check_id": "F03_system_drive_free_space_ge_30gb",
+      "expected": ">= 30 GiB on C:",
+      "actual": "9.36 GiB free on C: (122.36 GiB free on D:)",
+      "passed": false
+    },
+    {
+      "check_id": "F03_docker_daemon_running_at_probe",
+      "expected": "docker info responds",
+      "actual": "timed out (Docker Desktop not running)",
+      "passed": false
+    },
+    {
+      "check_id": "F03_reproducible_command_and_provenance",
+      "expected": "checked-in command, runtime git_sha, and SHA-256 config_hash",
+      "actual": "missing (one-off scratch script)",
+      "passed": false
+    },
+    {
+      "check_id": "F03_remote_access_and_capacity_signoff",
+      "expected": "Thanh confirms tunnel, uptime, and capacity trial readiness",
+      "actual": "pending",
+      "passed": false
+    }
+  ],
+  "metrics": [
+    {"name": "cpu_physical_cores", "value": 10, "unit": "cores", "sample_count": 1},
+    {"name": "cpu_logical_processors", "value": 16, "unit": "threads", "sample_count": 1},
+    {"name": "total_ram", "value": 31.82, "unit": "GiB", "sample_count": 1},
+    {"name": "available_ram_at_snapshot", "value": 2.86, "unit": "GiB", "sample_count": 1},
+    {"name": "drive_c_free", "value": 9.36, "unit": "GiB", "sample_count": 1},
+    {"name": "drive_d_free", "value": 122.36, "unit": "GiB", "sample_count": 1},
+    {"name": "drive_e_free", "value": 12.49, "unit": "GiB", "sample_count": 1},
+    {"name": "portal_https_latency", "value": 3.787, "unit": "seconds", "sample_count": 1},
+    {"name": "iem_https_latency", "value": 2.695, "unit": "seconds", "sample_count": 1}
+  ]
+}

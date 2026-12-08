@@ -1,0 +1,16 @@
+{
+  "mode": "local",
+  "effective_from_utc": "2026-06-01T00:00:00Z",
+  "effective_to_utc": "2026-12-01T00:00:00Z",
+  "target_highway_ids": [1, 3, 7],
+  "root_dir": "${FREEWAYPULSE_ROOT}",
+  "dataset_version": "portal-2026-jun-nov",
+  "metadata_version": "d01-v2",
+  "reports_dir": "reports/D01/v2",
+  "inputs": {
+    "highways": "${FREEWAYPULSE_ROOT}/portal-2026-jun-nov/raw/metadata/version=d01-v1/highways.json",
+    "stations": "${FREEWAYPULSE_ROOT}/portal-2026-jun-nov/raw/metadata/version=d01-v1/stations.json",
+    "detectors": "${FREEWAYPULSE_ROOT}/portal-2026-jun-nov/raw/metadata/version=d01-v1/detectors.json",
+    "stationlist": "${FREEWAYPULSE_ROOT}/portal-2026-jun-nov/raw/metadata/version=d01-v1/stationlist.json"
+  }
+}

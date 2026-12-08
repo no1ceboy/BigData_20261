@@ -1,0 +1,8 @@
+{
+  "profile": "development",
+  "limits": {"kafka": "768m", "hdfs": "1536m", "mongo": "768m", "worker": "3g"},
+  "spark_master": "local[2]",
+  "spark_driver_memory": "1g",
+  "shuffle_partitions": 2,
+  "timeout_seconds": 600
+}

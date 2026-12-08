@@ -1,0 +1,33 @@
+{
+  "approval": {
+    "approved": false,
+    "approved_by": "",
+    "approved_at_utc": null,
+    "provider_basis": "PENDING_LEAD_AND_PROVIDER_REVIEW",
+    "storage_budget_gb": 0
+  },
+  "root_dir": "${FREEWAYPULSE_ROOT}",
+  "dataset_version": "portal-2026-jun-nov-v1",
+  "acquisition_id": "d03-final-2026-jun-nov",
+  "metadata_version": "d01-v2",
+  "weather_decision": "pending_lead_decision",
+  "reports_dir": "reports/D03",
+  "start_date": "2026-06-01",
+  "end_date": "2026-11-30",
+  "resolution": "00:05:00",
+  "min_request_interval_seconds": 1.1,
+  "timeout_seconds": 30,
+  "max_retries": 3,
+  "weather_preceding_buffer_hours": 2,
+  "corridors": [
+    {"name": "I205N", "highway_id": 3},
+    {"name": "I5N", "highway_id": 1},
+    {"name": "I84E", "highway_id": 7}
+  ],
+  "weather_stations": ["PDX", "TTD"],
+  "splits": {
+    "train": {"start_utc": "2026-06-01T00:00:00Z", "end_utc_exclusive": "2026-10-01T00:00:00Z"},
+    "validation": {"start_utc": "2026-10-01T00:00:00Z", "end_utc_exclusive": "2026-11-01T00:00:00Z"},
+    "test": {"start_utc": "2026-11-01T00:00:00Z", "end_utc_exclusive": "2026-12-01T00:00:00Z"}
+  }
+}

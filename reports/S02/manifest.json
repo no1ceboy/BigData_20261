@@ -1,0 +1,34 @@
+{
+  "task_id": "S02",
+  "run_id": "s02-portal-v1-fixture",
+  "git_sha": "6779204d5eb5c3214ea6f2659ee0b6626784bffc",
+  "command": "python -m freewaypulse.batch.job --config configs/s02_batch_fixture.json",
+  "started_at_utc": "2026-12-22T08:26:18Z",
+  "environment": {
+    "python_version": "3.11.4",
+    "platform": "win32",
+    "spark_master": "local[2]"
+  },
+  "input_hashes": {
+    "input_path": "1ad21fe8d412dfb78f24361509a1faec765350ca1ac36dfb041ee7ab831822fc",
+    "metadata_path": "df293485ba4410ce64bc633471901172979a9c5995cee8c1d8216c90534660d1"
+  },
+  "config_hash": "5a44ba67835519871b2d8971aa78f30da932d68efa0e687607d41fb2ba09fb8e",
+  "seed": null,
+  "status": "passed",
+  "input_generation": 1,
+  "output_refs": [
+    "ROOT/portal-v1-fixture/gold/traffic_windows/event_date=2026-11-01/run_id=s02-portal-v1-fixture/traffic_windows.parquet",
+    "ROOT/portal-v1-fixture/gold/traffic_windows/event_date=2026-11-02/run_id=s02-portal-v1-fixture/traffic_windows.parquet",
+    "ROOT/portal-v1-fixture/gold/quality_windows/event_date=2026-11-01/run_id=s02-portal-v1-fixture/quality_windows.parquet",
+    "ROOT/portal-v1-fixture/gold/quality_windows/event_date=2026-11-02/run_id=s02-portal-v1-fixture/quality_windows.parquet",
+    "results.json",
+    "spark-plans.txt",
+    "discrepancy-table.json",
+    "diagnostic-weighted-speed.json"
+  ],
+  "limitations": [
+    "Fixture-level S02 evidence uses synthetic portal_v1 fixtures on Spark local[2]; live HDFS/MongoDB publication via P01 and full-scale D03 runs belong to integrated acceptance (I02/P02/E02).",
+    "D01 weather feasibility currently recommends traffic-only fallback pending lead approval; causal weather join is verified on ml_weather_v2.json fixtures and defaults safely to traffic-only when weather is unavailable."
+  ]
+}

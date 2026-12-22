@@ -1435,11 +1435,11 @@ def _run_validation_spark(
                 "kafka_arrived_at_utc",
                 "processed_at_utc",
             ):
-                if row.get(ts_col) is not None and row[ts_col].tzinfo is None:
-                    row[ts_col] = row[ts_col].replace(tzinfo=timezone.utc)
+                if row.get(ts_col) is not None:
+                    row[ts_col] = row[ts_col].astimezone(timezone.utc)
         for q in quarantine_rows:
-            if q.get("observed_at_utc") is not None and q["observed_at_utc"].tzinfo is None:
-                q["observed_at_utc"] = q["observed_at_utc"].replace(tzinfo=timezone.utc)
+            if q.get("observed_at_utc") is not None:
+                q["observed_at_utc"] = q["observed_at_utc"].astimezone(timezone.utc)
 
         unique_events = len({r["event_id"] for r in silver_rows})
         conflict_events_unresolved = len(

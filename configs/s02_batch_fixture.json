@@ -1,0 +1,16 @@
+{
+  "root_dir": "${FREEWAYPULSE_ROOT}",
+  "dataset_version": "portal-v1-fixture",
+  "run_id": "s02-portal-v1-fixture",
+  "revision": 1,
+  "input_generation": 1,
+  "start_date_utc": "2026-11-01T00:00:00Z",
+  "end_date_utc": "2026-11-03T00:00:00Z",
+  "join_strategy": "broadcast",
+  "input_mode": "raw",
+  "input_path": "tests/fixtures/portal_v1/cases.json",
+  "metadata_path": "tests/fixtures/portal_v1/metadata.json",
+  "reports_dir": "reports/S02",
+  "spark_master": "local[2]",
+  "shuffle_partitions": 2
+}

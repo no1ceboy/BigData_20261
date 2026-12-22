@@ -1,0 +1,29 @@
+{
+  "task_id": "S01",
+  "run_id": "s01-portal-v1-fixture",
+  "git_sha": "c5843240950bd7aa6fb033dc0f6ac83206d0d4f1",
+  "command": "python -m freewaypulse.streaming.portal_validation --config configs/s01_validation_fixture.json --engine spark",
+  "started_at_utc": "2026-12-22T07:52:57Z",
+  "environment": {
+    "python_version": "3.11.4",
+    "platform": "win32",
+    "engine": "spark"
+  },
+  "input_hashes": {
+    "input_path": "1ad21fe8d412dfb78f24361509a1faec765350ca1ac36dfb041ee7ab831822fc",
+    "metadata_path": "df293485ba4410ce64bc633471901172979a9c5995cee8c1d8216c90534660d1"
+  },
+  "config_hash": "94d99867f7a3c351320685616ba018f753be3686073dc187af0f76ca878eb4d0",
+  "seed": null,
+  "status": "passed",
+  "output_refs": [
+    "ROOT/portal-v1-fixture/silver/event_date=2026-11-01/run_id=s01-portal-v1-fixture/silver.parquet",
+    "ROOT/portal-v1-fixture/silver/event_date=2026-11-02/run_id=s01-portal-v1-fixture/silver.parquet",
+    "ROOT/portal-v1-fixture/quarantine/run_id=s01-portal-v1-fixture/quarantine.parquet",
+    "results.json"
+  ],
+  "limitations": [
+    "Fixture-level S01 acceptance uses synthetic portal_v1 fixtures; full integrated acceptance requires D01 final metadata Parquet and I02 end-to-end slice.",
+    "Streaming conflict detection emits distinct revisions and requires S03 pending-correction markers plus batch S02 reconciliation."
+  ]
+}

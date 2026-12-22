@@ -1,0 +1,13 @@
+{
+  "dataset_version": "portal-v1-fixture",
+  "run_id": "s03-portal-v1-fixture",
+  "topic": "freewaypulse.portal.events.v1",
+  "watermark_seconds": 600,
+  "trigger_interval_seconds": 5,
+  "feature_context_seconds": 3600,
+  "input_path": "tests/fixtures/portal_v1/cases.json",
+  "metadata_path": "tests/fixtures/portal_v1/metadata.json",
+  "weather_manifest": null,
+  "model_manifest": null,
+  "reports_dir": "reports/S03"
+}

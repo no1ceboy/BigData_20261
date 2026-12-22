@@ -28,6 +28,12 @@ from freewaypulse.streaming.portal_validation import (
     validate_portal_batch_records,
     validate_raw_portal_row,
 )
+from freewaypulse.streaming.portal_streaming import (
+    BoundedPortalStreamProcessor,
+    build_portal_kafka_source,
+    build_portal_window_agg_stream_df,
+    to_p01_traffic_window,
+)
 from freewaypulse.streaming.transforms import (
     parse_kafka_stream,
     validate_records,

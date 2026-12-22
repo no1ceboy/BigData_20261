@@ -1,0 +1,87 @@
+{
+  "task_id": "S03",
+  "run_id": "s03-portal-v1-fixture",
+  "dataset_version": "portal-v1-fixture",
+  "effective_config": {
+    "dataset_version": "portal-v1-fixture",
+    "run_id": "s03-portal-v1-fixture",
+    "topic": "freewaypulse.portal.events.v1",
+    "watermark_seconds": 600,
+    "trigger_interval_seconds": 5,
+    "feature_context_seconds": 3600,
+    "input_path": "cases.json",
+    "metadata_path": "metadata.json",
+    "weather_manifest": null,
+    "model_manifest": null,
+    "fail_on_data_loss": true
+  },
+  "mode_emitted_counts": {
+    "append": 4,
+    "update": 9,
+    "complete": 18
+  },
+  "checks": [
+    {
+      "check_id": "S03_archive_before_stateful_preserves_all_rows",
+      "expected": 20,
+      "actual": 20,
+      "passed": true
+    },
+    {
+      "check_id": "S03_exact_duplicate_dropped",
+      "expected": 1,
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "check_id": "S03_pending_conflict_tracked",
+      "expected": ">= 1",
+      "actual": 7,
+      "passed": true
+    },
+    {
+      "check_id": "S03_restart_matches_uninterrupted",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check_id": "S03_bounded_state_eviction_on_clock_advance",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check_id": "S03_p01_provisional_gold_schema_valid",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    }
+  ],
+  "metrics": [
+    {
+      "name": "archived_rows",
+      "value": 20,
+      "unit": "rows",
+      "sample_count": 20
+    },
+    {
+      "name": "duplicate_revisions_dropped",
+      "value": 1,
+      "unit": "rows",
+      "sample_count": 20
+    },
+    {
+      "name": "dropped_late_rows",
+      "value": 6,
+      "unit": "rows",
+      "sample_count": 20
+    },
+    {
+      "name": "post_eviction_active_detectors",
+      "value": 1,
+      "unit": "detectors",
+      "sample_count": 1
+    }
+  ]
+}

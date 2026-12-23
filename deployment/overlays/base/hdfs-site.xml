@@ -1,0 +1,10 @@
+<configuration>
+  <property><name>dfs.namenode.rpc-bind-host</name><value>0.0.0.0</value></property>
+  <property><name>dfs.namenode.name.dir</name><value>/var/lib/hdfs/name</value></property>
+  <property><name>dfs.datanode.data.dir</name><value>/var/lib/hdfs/data</value></property>
+  <property><name>dfs.datanode.hostname</name><value>freewaypulse-hdfs</value></property>
+  <property><name>dfs.client.use.datanode.hostname</name><value>true</value></property>
+  <property><name>dfs.replication</name><value>1</value></property>
+  <property><name>dfs.permissions.enabled</name><value>false</value></property>
+  <property><name>dfs.namenode.safemode.min.datanodes</name><value>1</value></property>
+</configuration>

@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: freewaypulse-cloud
+resources:
+  - namespace.yaml
+  - ../base
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: freewaypulse
+      environment: cloud
+# Use the cloud cluster's default dynamic StorageClass, or select one before first apply.
+# Replace the worker image with the measured build's registry digest before apply.
+patches:
+  - target:
+      kind: StatefulSet
+      name: freewaypulse-hdfs
+    patch: |-
+      - op: replace
+        path: /spec/volumeClaimTemplates/0/spec/resources/requests/storage
+        value: 20Gi

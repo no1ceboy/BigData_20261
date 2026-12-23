@@ -1,0 +1,24 @@
+{
+  "mongodump_hdfs_export_seconds": 2.099,
+  "restore_seconds": 10.276,
+  "mongo_rows_restored": 2,
+  "mongo_indexes_restored": 2,
+  "backup_sha256": {
+    "mongo.archive.gz": "911915bf42d350a2c6cf4fc97796afc0aec1765acbc765d0ba48aac27f3ee200",
+    "fixture.ndjson": "c4afd6f1d8cd7f4833585108415399b3312713be436ad04c959f35788ffe06a1"
+  },
+  "restored_hdfs_sha256": "c4afd6f1d8cd7f4833585108415399b3312713be436ad04c959f35788ffe06a1",
+  "unauthenticated_read_denied": true,
+  "pod_replacements": {
+    "mongo": {
+      "old_uid": "7bc34dd3-a7d6-4825-8161-36f4238d20ed",
+      "new_uid": "0683668a-9de8-4418-b0ed-3061a1c545cb",
+      "ready_seconds": 2.836
+    },
+    "hdfs": {
+      "old_uid": "2bb9bd44-5132-4385-a3a4-9569192a9621",
+      "new_uid": "f1e34425-4c82-471c-b0f5-3adfef32a223",
+      "ready_seconds": 58.125
+    }
+  }
+}

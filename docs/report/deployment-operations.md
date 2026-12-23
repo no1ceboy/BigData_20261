@@ -1,5 +1,7 @@
 # R04 — Deployment, Storage, and Operations Report
 
+This is the 23 December integration snapshot. See [current R04 operations evidence](operations.md) for the later deployment layout, synthetic recovery drills and outstanding acceptance gates.
+
 ## 1. Storage, Publication & Reconciliation (`P01`, `E03`)
 - Raw JSON, silver/gold Parquet, and model artifacts follow `/freewaypulse/v1/<dataset_id>/` (`src/freewaypulse/storage/`).
 - Concurrent publication uses atomic revision counters and `(layer_rank, revision)` precedence (`batch=1 > stream=0`).

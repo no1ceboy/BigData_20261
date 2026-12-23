@@ -1,0 +1,63 @@
+{
+  "task_id": "F02",
+  "run_id": "f02-ops-local-02",
+  "git_base_sha": "3dd2fd8d67aeaa545c3cc5855f13627c27c51105",
+  "environment": {
+    "os": "Windows",
+    "machine": "AMD64",
+    "host_python": "3.11.17",
+    "profile": "development",
+    "target": "local development; Son PC not tested"
+  },
+  "command": [
+    "python",
+    "scripts/f02.py",
+    "--config",
+    "dev.json",
+    "--run-id",
+    "f02-ops-local-02"
+  ],
+  "status": "component_checks_passed_acceptance_pending",
+  "checks": [
+    {
+      "id": "compatible_spark_jvm_scala",
+      "passed": true
+    },
+    {
+      "id": "mismatched_version_rejected",
+      "passed": true
+    },
+    {
+      "id": "spark_kafka_streaming_roundtrip",
+      "passed": true
+    },
+    {
+      "id": "hdfs_parquet_roundtrip_null_preserved",
+      "passed": true
+    },
+    {
+      "id": "graphframes_synthetic_directed_graph",
+      "passed": true
+    },
+    {
+      "id": "mongo_retry_conditional_update_schema_auth",
+      "passed": true
+    },
+    {
+      "id": "streamlit_headless_health",
+      "passed": true
+    },
+    {
+      "id": "hdfs_server_version",
+      "passed": true
+    },
+    {
+      "id": "kafka_broker_tools_version",
+      "passed": true
+    }
+  ],
+  "host_runner_sha256": "666e5c17d0a1816261ed7ecfc9f57f273e2177b6d891ef4b76322e302f819018",
+  "limitations": [
+    "Local Docker Desktop run; GitHub Ubuntu and shared-PC acceptance are pending."
+  ]
+}

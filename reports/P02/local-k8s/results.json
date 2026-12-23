@@ -1,0 +1,93 @@
+{
+  "captured_at_utc": "2026-12-23T15:49:25.422329+00:00",
+  "git_base_sha": "3dd2fd8d67aeaa545c3cc5855f13627c27c51105",
+  "server_version": "v1.37.0",
+  "scope": "one-node Kubernetes in Docker Desktop on Thanh laptop; kind v0.33.0; synthetic smoke",
+  "profiles": {
+    "dev": {
+      "render_sha256": "1c2613143b8721a94220ec4fe94988624e25c2d11b386b19e251d0ab010fae88",
+      "images": [
+        "freewaypulse-worker:ops",
+        "apache/hadoop:3.4.1@sha256:69ffa97339aff768c4e6120c3fb27aa04c121402b1c8158408a5fb5be586a30e",
+        "apache/kafka:3.9.1@sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed",
+        "mongo:8.0.17@sha256:9814652e33f0cf8b9fddea8b46dfc9d8e19b130dcfdd7b510ca58bb0d40c8b71"
+      ],
+      "server_dry_run_resources": 11
+    },
+    "shared-pc": {
+      "render_sha256": "274210471b15cf17447531c5e610fb960825b01ba1669abdb1f5689ccab0460f",
+      "images": [
+        "freewaypulse-worker:ops",
+        "apache/hadoop:3.4.1@sha256:69ffa97339aff768c4e6120c3fb27aa04c121402b1c8158408a5fb5be586a30e",
+        "apache/kafka:3.9.1@sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed",
+        "mongo:8.0.17@sha256:9814652e33f0cf8b9fddea8b46dfc9d8e19b130dcfdd7b510ca58bb0d40c8b71"
+      ],
+      "server_dry_run_resources": 11
+    },
+    "cloud": {
+      "render_sha256": "5626071947ef5cdbeecb83b27fe9d38eb299843510117f1de86a1b2e9089f255",
+      "images": [
+        "freewaypulse-worker:ops",
+        "apache/hadoop:3.4.1@sha256:69ffa97339aff768c4e6120c3fb27aa04c121402b1c8158408a5fb5be586a30e",
+        "apache/kafka:3.9.1@sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed",
+        "mongo:8.0.17@sha256:9814652e33f0cf8b9fddea8b46dfc9d8e19b130dcfdd7b510ca58bb0d40c8b71"
+      ],
+      "server_dry_run_resources": 11
+    }
+  },
+  "ready_dev_pods": [
+    {
+      "app": "freewaypulse-dashboard",
+      "ready": true,
+      "imageID": "docker.io/library/import-2026-12-23@sha256:8b25ab933b837d239fb2a9620f6df267409ca512312803ff5a5595e70342977c"
+    },
+    {
+      "app": "freewaypulse-hdfs",
+      "ready": true,
+      "imageID": "docker.io/apache/hadoop@sha256:69ffa97339aff768c4e6120c3fb27aa04c121402b1c8158408a5fb5be586a30e"
+    },
+    {
+      "app": "freewaypulse-kafka",
+      "ready": true,
+      "imageID": "docker.io/apache/kafka@sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed"
+    },
+    {
+      "app": "freewaypulse-mongo",
+      "ready": true,
+      "imageID": "docker.io/library/mongo@sha256:9814652e33f0cf8b9fddea8b46dfc9d8e19b130dcfdd7b510ca58bb0d40c8b71"
+    }
+  ],
+  "dev_claims": [
+    {
+      "name": "storage-freewaypulse-hdfs-0",
+      "status": "Bound",
+      "capacity": "5Gi",
+      "storage_class": "standard"
+    },
+    {
+      "name": "storage-freewaypulse-kafka-0",
+      "status": "Bound",
+      "capacity": "2Gi",
+      "storage_class": "standard"
+    },
+    {
+      "name": "storage-freewaypulse-mongo-0",
+      "status": "Bound",
+      "capacity": "2Gi",
+      "storage_class": "standard"
+    }
+  ],
+  "streamlit_service_health": "ok",
+  "dashboard_reader_job": "Complete",
+  "kafka_roundtrip": {
+    "topic": "freewaypulse.ops.p02trial",
+    "expected": 2,
+    "exact_received": 2,
+    "producer_acks": "all"
+  },
+  "limits": [
+    "No shared-PC, cloud deployment, remote-access or representative workload acceptance.",
+    "Worker image built locally; configure the same registry digest before shared-PC/cloud deployment.",
+    "Service checks do not establish PORTAL I02 end-to-end correctness."
+  ]
+}

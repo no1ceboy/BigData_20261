@@ -1,0 +1,49 @@
+{
+  "task_id": "E03",
+  "run_id": "locale03d",
+  "git_base_sha": "3dd2fd8d67aeaa545c3cc5855f13627c27c51105",
+  "drill_script_sha256": "0089e7b37928a8e37dab6cd88c722c89db8dc9516b758d3ed3702a8a85998f37",
+  "publisher_script_sha256": "a0a9beacbd17349a4d2799c5c9eac53ecbbf4472283d5ba2974ea41f75bf817b",
+  "started_at_utc": "2026-12-23T15:48:25.481422+00:00",
+  "context": "kind-fp-ops-thanh",
+  "namespace": "freewaypulse-dev",
+  "kubectl_version": {
+    "clientVersion": {
+      "major": "1",
+      "minor": "36",
+      "gitVersion": "v1.36.1",
+      "gitCommit": "756939600b9a7180fc2df6550a4585b638875e67",
+      "gitTreeState": "clean",
+      "buildDate": "2026-10-22T11:08:16Z",
+      "goVersion": "go1.27.3",
+      "compiler": "gc",
+      "platform": "windows/amd64"
+    },
+    "kustomizeVersion": "v5.8.1",
+    "serverVersion": {
+      "major": "1",
+      "minor": "37",
+      "emulationMajor": "1",
+      "emulationMinor": "37",
+      "minCompatibilityMajor": "1",
+      "minCompatibilityMinor": "36",
+      "gitVersion": "v1.37.0",
+      "gitCommit": "f54c212e3a2f75d674b717a9b29052b20b60aefc",
+      "gitTreeState": "clean",
+      "buildDate": "2026-08-26T10:44:25Z",
+      "goVersion": "go1.26.6",
+      "compiler": "gc",
+      "platform": "linux/amd64"
+    }
+  },
+  "output_refs": [
+    "results.json"
+  ],
+  "limitations": [
+    "Synthetic and single-namespace component drill.",
+    "P03 tests file/index restore, pod replacement and MongoDB authorization.",
+    "E03 tests a publisher process exit and P01 replay; Kafka offsets, throughput and host failure are outside this run."
+  ],
+  "status": "component_passed",
+  "completed_at_utc": "2026-12-23T15:49:06.767320+00:00"
+}

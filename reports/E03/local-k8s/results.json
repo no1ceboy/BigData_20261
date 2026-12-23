@@ -1,0 +1,71 @@
+{
+  "failed_pod_uid": "d4df1a07-7633-4be7-87c2-6953af5504f1",
+  "retry_pod_uid": "d11b21d9-0ab7-4ab7-953d-faf2df87308f",
+  "image_id": "docker.io/library/import-2026-12-23@sha256:8b25ab933b837d239fb2a9620f6df267409ca512312803ff5a5595e70342977c",
+  "exit_code_before_restart": 42,
+  "first_exit_utc": "2026-12-23T15:48:44Z",
+  "second_start_utc": "2026-12-23T15:48:54Z",
+  "job_retry_pods": 1,
+  "job_elapsed_seconds": 41.182,
+  "fault": {
+    "fault": "publication_worker_exit",
+    "committed_batch_rows": 1
+  },
+  "expected": [
+    {
+      "entity_key": "synthetic:detector:0",
+      "mean_speed_mph": 48.0,
+      "layer": "batch"
+    },
+    {
+      "entity_key": "synthetic:detector:1",
+      "mean_speed_mph": 48.0,
+      "layer": "batch"
+    },
+    {
+      "entity_key": "synthetic:detector:2",
+      "mean_speed_mph": 48.0,
+      "layer": "batch"
+    }
+  ],
+  "baseline": [
+    {
+      "entity_key": "synthetic:detector:0",
+      "layer": "batch",
+      "mean_speed_mph": 48.0
+    },
+    {
+      "entity_key": "synthetic:detector:1",
+      "layer": "batch",
+      "mean_speed_mph": 48.0
+    },
+    {
+      "entity_key": "synthetic:detector:2",
+      "layer": "batch",
+      "mean_speed_mph": 48.0
+    }
+  ],
+  "recovered": [
+    {
+      "entity_key": "synthetic:detector:0",
+      "layer": "batch",
+      "mean_speed_mph": 48.0
+    },
+    {
+      "entity_key": "synthetic:detector:1",
+      "layer": "batch",
+      "mean_speed_mph": 48.0
+    },
+    {
+      "entity_key": "synthetic:detector:2",
+      "layer": "batch",
+      "mean_speed_mph": 48.0
+    }
+  ],
+  "stale_stream_outcomes": [
+    "stale",
+    "stale",
+    "stale"
+  ],
+  "duplicates": 0
+}

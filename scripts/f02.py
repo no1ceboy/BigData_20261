@@ -169,7 +169,11 @@ def main(argv=None):
             checks.append(row)
         results["checks"] = checks
         results["status"] = "passed" if all(c["passed"] for c in checks) else "failed"
-        (out / "results.json").write_text(json.dumps(results, indent=2) + "\n")
+        # The host owns the report directory, but the container may own results.json.
+        # Replacing the directory entry works without reopening that file for writing.
+        combined_report = out / "results.host.json"
+        combined_report.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+        combined_report.replace(out / "results.json")
         if not all(c["passed"] for c in checks):
             raise RuntimeError("Service version differs from the pinned stack")
         manifest["status"] = "component_checks_passed_acceptance_pending"

@@ -1,0 +1,44 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: freewaypulse-dashboard-reader
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 90
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      containers:
+        - name: mongo
+          image: mongo:8.0.17@sha256:9814652e33f0cf8b9fddea8b46dfc9d8e19b130dcfdd7b510ca58bb0d40c8b71
+          envFrom:
+            - secretRef:
+                name: freewaypulse-serving
+          env:
+            - name: ADMIN_USER
+              valueFrom: {secretKeyRef: {name: freewaypulse-mongo-admin, key: username}}
+            - name: ADMIN_PASSWORD
+              valueFrom: {secretKeyRef: {name: freewaypulse-mongo-admin, key: password}}
+          command: [sh, -ec]
+          args:
+            - |
+              mongosh --quiet --host freewaypulse-mongo --username "$ADMIN_USER" --password "$ADMIN_PASSWORD" --authenticationDatabase admin --eval '
+                const target = db.getSiblingDB("freewaypulse");
+                const user = process.env.reader_username;
+                const password = process.env.reader_password;
+                if (!user || !password || user === process.env.ADMIN_USER) quit(2);
+                const settings = {pwd: password, roles: [{role: "read", db: target.getName()}]};
+                if (target.getUser(user)) target.updateUser(user, settings);
+                else target.createUser({user, ...settings});
+                '
+              mongosh --quiet --nodb --eval '
+                const target = connect(process.env.MONGODB_URI);
+                target.traffic_windows.findOne();
+                try {
+                  target.ops_reader_access_check.insertOne({_id: "unexpected-write"});
+                  quit(2);
+                } catch (error) {
+                  quit(error.code === 13 ? 0 : 3);
+                }
+                '

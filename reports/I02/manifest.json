@@ -1,0 +1,11 @@
+{
+  "task_id": "I02",
+  "run_id": "i02-20261223T035847Z",
+  "status": "complete",
+  "output_refs": [
+    "C:\\LONG\\Project\\Big Data Project\\BigData_20261\\reports\\I02\\results.json"
+  ],
+  "limitations": [
+    "Executed against in-memory Kafka/MongoDB test doubles when live services are not attached."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "task_id": "E03",
+  "dataset_id": "e03-synthetic",
+  "passed": true,
+  "outcomes": {
+    "stream_insert": "inserted",
+    "batch_supersedes": "replaced",
+    "stale_stream_rejected": "stale",
+    "restart_retry": "retry",
+    "equal_revision_conflict": "conflict"
+  },
+  "final_mean_speed_mph": 48.0,
+  "limitations": [
+    "In-memory reconciliation check; live cluster load/crash drill requires deployed K8s services (P02/P03)."
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "task_id": "A03",
+  "split_policy": "chronological_train_Jun-Sep_val_Oct_test_Nov_2025",
+  "train_rows": 2626863,
+  "val_rows": 716942,
+  "test_rows": 637387,
+  "speed_15m": {
+    "persistence-baseline": {
+      "mae": 3.8709,
+      "rmse": 7.2194
+    },
+    "speed-lr": {
+      "mae": 3.4634,
+      "rmse": 6.3481
+    },
+    "speed-gbt": {
+      "mae": 3.5943,
+      "rmse": 6.4282
+    }
+  },
+  "onset_15m": {
+    "onset-lr": {
+      "pr_auc": 0.8683
+    },
+    "onset-gbt": {
+      "pr_auc": 0.8789
+    }
+  }
+}

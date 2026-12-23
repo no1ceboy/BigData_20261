@@ -31,7 +31,7 @@ def load_dashboard_config(config_path: Optional[Path] = None) -> Dict[str, Any]:
     """Load externalized dashboard configuration from JSON and environment variables."""
     raw: Dict[str, Any] = {}
     if config_path is not None:
-        raw = json.loads(config_path.read_text(encoding="utf-8"))
+        raw = json.loads(config_path.read_text(encoding="utf-8-sig"))
         if not isinstance(raw, dict):
             raise ValueError("Dashboard config must be a JSON object")
 
@@ -159,62 +159,89 @@ def render_dashboard(repo: DashboardRepository, cfg: Dict[str, Any]) -> None:  #
         raise RuntimeError("streamlit is required to render the dashboard UI")
 
     st.set_page_config(page_title="FreewayPulse Dashboard", layout="wide")
-    st.title("FreewayPulse — Historical Replay & Serving Dashboard")
+    st.title("FreewayPulse — Traffic Monitoring & 15-Min Prediction")
+    st.caption(
+        "End-to-end Lambda pipeline: PORTAL Historical Replay → Kafka → Spark Batch & Streaming → MongoDB → Dashboard. "
+        "Missing sensor values are shown as 'unavailable' (never replaced with 0)."
+    )
 
     dataset_id = st.sidebar.text_input("Dataset Version", value=cfg["dataset_version"])
     eval_run = st.sidebar.text_input("Evaluation Run ID (blank = issued)", value=cfg.get("evaluation_run_id") or "")
     eval_run_id = eval_run.strip() or None
     page_limit = st.sidebar.slider("Page Limit", min_value=10, max_value=cfg["page_limit"], value=min(200, cfg["page_limit"]))
 
-    status_docs = repo.system_status(dataset_id, limit=page_limit)
+    try:
+        status_docs = repo.system_status(dataset_id, limit=page_limit)
+    except Exception as exc:
+        st.error(f"Không kết nối được tới MongoDB ({cfg['mongodb_database']}): {exc}")
+        st.info("Hãy chắc chắn MongoDB đang chạy ở MONGODB_URI (ví dụ: `docker run -d --name freewaypulse-mongo -p 27017:27017 mongo:7`).")
+        return
+
     replay_times = [d.get("replay_event_time_utc") for d in serialize_for_export(status_docs) if d.get("replay_event_time_utc")]
-    replay_clock = max(replay_times) if replay_times else "unavailable"
-    wall_clock = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    replay_clock = max(replay_times).replace("T", " ").replace("Z", " UTC") if replay_times else "unavailable"
+    wall_clock = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    scope_label = f"evaluation:{eval_run_id}" if eval_run_id else "issued (live replay)"
 
     col1, col2, col3 = st.columns(3)
-    col1.metric("Replay Clock (UTC)", replay_clock)
-    col2.metric("Wall Clock (UTC)", wall_clock)
-    col3.metric("Forecast Scope", f"evaluation:{eval_run_id}" if eval_run_id else "issued")
+    with col1:
+        st.info(f"**Replay Clock (Data Time)**\n\n`{replay_clock}`")
+    with col2:
+        st.info(f"**Wall Clock (System Time)**\n\n`{wall_clock}`")
+    with col3:
+        st.info(f"**Forecast Scope**\n\n`{scope_label}`")
 
     tabs = st.tabs([
         "1. Conditions",
-        "2. History",
-        "3. Quality",
-        "4. Speed Forecasts",
-        "5. Onset Warnings",
+        "2. History & Chart",
+        "3. Data Quality",
+        "4. Speed Forecast (15m)",
+        "5. Onset Warning (15m)",
         "6. System Health",
     ])
 
     with tabs[0]:
-        st.subheader("Current Replay Conditions")
+        st.subheader("Current Replay Conditions (5-minute station windows)")
+        st.caption("Shows latest station speed, traffic state, Lambda layer (stream vs batch), and pending_correction when conflicting revisions exist.")
         cond_docs = repo.current_conditions(dataset_id, limit=page_limit)
         st.dataframe(build_condition_rows(cond_docs), use_container_width=True)
 
     with tabs[1]:
-        st.subheader("Historical Trends")
-        entity_key = st.text_input("Entity Key", value="portal:freeway:1")
+        st.subheader("Historical Speed Trend")
+        st.caption("Speed (mph) over UTC windows for a selected station. Gaps stay blank instead of 0.")
+        entity_key = st.text_input("Entity Key", value="portal:freeway:42")
         start_iso = st.text_input("Start UTC (ISO)", value="2026-11-02T00:00:00Z")
         end_iso = st.text_input("End UTC (ISO)", value="2026-11-03T00:00:00Z")
         hist_docs = repo.history(dataset_id, entity_key, start_iso, end_iso, limit=page_limit)
+        chart_rows = [
+            {"window_start_utc": d.get("window_start_utc"), "mean_speed_mph": d.get("mean_speed_mph")}
+            for d in serialize_for_export(hist_docs)
+            if d.get("mean_speed_mph") is not None
+        ]
+        if chart_rows:
+            st.line_chart(chart_rows, x="window_start_utc", y="mean_speed_mph")
         st.dataframe(build_condition_rows(hist_docs), use_container_width=True)
 
     with tabs[2]:
         st.subheader("Data Quality & Coverage")
+        st.caption("Tracks expected vs received records, invalid occupancy, incomplete readings, and conflicting events.")
         qual_docs = repo.quality(dataset_id, limit=page_limit)
         st.dataframe(build_quality_rows(qual_docs), use_container_width=True)
 
     with tabs[3]:
         st.subheader("15-Minute Speed Forecasts (speed_15m)")
+        st.caption("Predicted speed (mph) 15 minutes after issuance. Shows traffic-only weather fallback and 'unevaluated' before ground truth arrives.")
         speed_docs = repo.predictions(dataset_id, objective="speed_15m", evaluation_run_id=eval_run_id, limit=page_limit)
         st.dataframe(build_speed_forecast_rows(speed_docs), use_container_width=True)
 
     with tabs[4]:
         st.subheader("15-Minute Congestion Onset Warnings (onset_15m)")
+        st.caption("Probability (%) that speed drops below 40 mph within the next 15 minutes; warning=True when probability >= threshold.")
         onset_docs = repo.predictions(dataset_id, objective="onset_15m", evaluation_run_id=eval_run_id, limit=page_limit)
         st.dataframe(build_onset_warning_rows(onset_docs), use_container_width=True)
 
     with tabs[5]:
         st.subheader("System Health & Lag")
+        st.caption("Health of Kafka, Spark Streaming, and MongoDB. Unmeasured lag is displayed as 'unavailable', never 0.")
         st.dataframe(build_system_health_rows(status_docs), use_container_width=True)
 
 

@@ -1,0 +1,31 @@
+{
+  "task_id": "E02",
+  "generated_at_utc": "2026-12-23T05:35:23Z",
+  "broadcast_join": {
+    "rows": 4040480,
+    "seconds": 9.1361
+  },
+  "sort_merge_join": {
+    "rows": 4040480,
+    "seconds": 11.2478
+  },
+  "multi_join_3way": {
+    "supported": true,
+    "rows": 4040480,
+    "seconds": 8.6338
+  },
+  "cache_benchmark": {
+    "cold_seconds": 23.1534,
+    "warm_seconds": 0.8632
+  },
+  "partition_pruning_and_compression": {
+    "supported": true,
+    "target_date": "2025-06-01",
+    "pruned_rows": 21331,
+    "seconds": 0.3974,
+    "raw_json_mb": 847.66,
+    "parquet_snappy_mb": 27.05,
+    "compression_ratio": 31.34,
+    "has_partition_filters": true
+  }
+}

@@ -561,7 +561,7 @@ def _resolve_path(path_value: str) -> Path:
 
 
 def load_config(config_path: Path) -> Dict[str, Any]:
-    raw = json.loads(config_path.read_text(encoding="utf-8"))
+    raw = json.loads(config_path.read_text(encoding="utf-8-sig"))
     if not isinstance(raw, dict):
         raise ValueError("Config must be a JSON object")
     required = ["input_path", "bootstrap_servers"]

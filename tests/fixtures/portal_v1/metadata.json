@@ -1,0 +1,42 @@
+{
+  "synthetic": true,
+  "metadata_version": "synthetic-v1",
+  "effective_from_utc": "2026-11-01T00:00:00Z",
+  "effective_to_utc": "2026-12-01T00:00:00Z",
+  "detectors": [
+    {
+      "detector_key": "portal:detector:9001",
+      "station_key": "portal:freeway:42",
+      "expected_readings": 15,
+      "classification_status": "synthetic"
+    },
+    {
+      "detector_key": "portal:detector:9002",
+      "station_key": "portal:freeway:42",
+      "expected_readings": 15,
+      "classification_status": "synthetic"
+    },
+    {
+      "detector_key": "portal:detector:9003",
+      "station_key": "portal:ramp:42",
+      "expected_readings": 15,
+      "classification_status": "synthetic"
+    },
+    {
+      "detector_key": "portal:detector:9004",
+      "station_key": "portal:freeway:43",
+      "expected_readings": null,
+      "classification_status": "synthetic"
+    },
+    {
+      "detector_key": "portal:detector:9999",
+      "station_key": null,
+      "expected_readings": null,
+      "classification_status": "uncertain",
+      "candidates": [
+        "portal:freeway:44",
+        "portal:ramp:44"
+      ]
+    }
+  ]
+}

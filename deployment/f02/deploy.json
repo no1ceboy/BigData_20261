@@ -1,0 +1,8 @@
+{
+  "profile": "deployment-component-trial",
+  "limits": {"kafka": "1g", "hdfs": "2g", "mongo": "1g", "worker": "4g"},
+  "spark_master": "local[2]",
+  "spark_driver_memory": "1536m",
+  "shuffle_partitions": 4,
+  "timeout_seconds": 600
+}

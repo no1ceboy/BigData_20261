@@ -1,0 +1,29 @@
+{
+  "task_id": "F03",
+  "run_id": "f03-host-inventory-2026-12-06",
+  "git_sha": "unrecorded_at_run_time",
+  "command": "UNREPRODUCIBLE_ONE_OFF_SCRATCH_SCRIPT (not checked into repository; rerun via checked-in inventory command required)",
+  "started_at_utc": "2026-12-06T16:00:24Z",
+  "completed_at_utc": "2026-12-06T16:00:51Z",
+  "environment": {
+    "python_version": "3.14.4",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "input_hashes": {},
+  "config_hash": null,
+  "seed": null,
+  "status": "preliminary_pending_reproducibility_and_signoff",
+  "output_refs": [
+    "reports/F03/inventory.json",
+    "reports/F03/availability-access-plan.md",
+    "reports/F03/results.json"
+  ],
+  "limitations": [
+    "PRELIMINARY ONLY — F03 is NOT closed or accepted.",
+    "Missing reproducibility evidence: inventory.json was produced by an external scratch script without a checked-in CLI command, runtime git_sha, or SHA-256 config_hash.",
+    "Read-only inventory only; no OS, disk, firewall, or Docker configuration was mutated.",
+    "Docker Desktop was stopped during snapshot; F02/P02 container trials require starting Docker Desktop and moving persistent volumes to drive D: (122.36 GiB free) because C: has only 9.36 GiB free.",
+    "Available RAM was 2.86 GiB (90% load) under active desktop usage; dedicated trial/training slots must close background apps and verify .wslconfig limits.",
+    "Pending access and capacity sign-off from Nguyen Tat Thanh: bandwidth/NAT/firewall checks and authenticated remote-access tunnel have not yet been verified."
+  ]
+}

@@ -1,0 +1,38 @@
+# F01 — integration and contract review
+
+> Historical findings. The local combined candidate resolves the three open questions; see [approval record](f01-approval.md). This earlier snapshot is retained, not the current blocker list.
+
+Review snapshot: 3 December 2026. This record supports the project lead's decision and independent PR review; it does not claim F01 acceptance or a successful integrated PORTAL run.
+
+## Recommended base
+
+For parallel, fixture-driven PORTAL development, use foundation commit `03dbe4724e8541f5a56dc581d159467eacf056c4` on `feat/portal-foundation` as the common starting point. It is already published; it does not include PR #4. Merge and review the foundation through the normal team process. Do not describe this as a combined integration base or tell members PR #4 features are present in it. Reassess the SHA if it changes.
+
+PR #4 head `016b00c789d6320a07566a142ce2553d6bdf8f30` targets main `a5db12ceaabdac9849bc632b8ec19db1b5b90c74`. It supplies configurable station selection, finite Kafka/Spark replay, verifier and checkpoint demo. The documented [CI run](https://github.com/no1ceboy/BigData_20261/actions/runs/40213958909) succeeded for implementation commit `3a3beabcdbc9742d0ba3057708e10045554bc6db`, not the later head SHA; it demonstrates PeMS finite replay and a restart, not PORTAL compatibility or atomic failure recovery. Current PR head reports no status checks. Main/PR mergeability is not the same as mergeability with the foundation branch.
+
+A read-only `git merge-tree --write-tree origin/feat/portal-foundation origin/thanh_p2_p3` reports a content conflict in `README.md` and auto-merges the modified Kafka reference into `docs/reference/kafka.md`. When integrating later, preserve the foundation's current PORTAL introduction, incorporate the checkpoint runbook links and inspect the auto-merged Kafka reference. Retest integration and validate links. Do not merge automatically. PR #4 still assumes PeMS `observed_percent` and station/local-clock IDs, reads selected rows into memory, and its continuous stream sets `failOnDataLoss=false`; the finite path uses true. Complete-mode snapshot overwrite does not establish crash-atomic serving. Reuse its PeMS demo and verified station-selection/configuration logic, not those assumptions for PORTAL.
+
+## Candidate implementation decisions
+
+- Detector identity: source-qualified detector + UTC interval start + resolution; preserve offset, raw value and source provenance. Numeric station IDs require verified namespace/membership. Keep unresolved volume raw and do not fabricate observed percentages.
+- Quality-v1: occupancy outside 0–100 invalid; negative speed invalid; speed above 120 mph suspicious; incomplete readings depend on a verified expected count. Preserve raw values and distinguish invalid from suspicious. Speed boundaries 20/40/55 mph and station coverage >=0.5 are provisional operating rules for an evaluation, not proven traffic truth. Mark estimates, do not use them as measured targets, and compare the quality policies experimentally.
+- Time: source intervals complete before use; assumed availability is interval end + 5 minutes when publication is unknown. Forecast target starts 15 minutes after issuance. Keep this as a documented simulation assumption, not an observed provider guarantee.
+- Revisions: identical payload hashes deduplicate; differing revisions are retained and excluded until resolved. For traffic/quality aggregate keys, complete batch output outranks stream, including tombstones; retry conflict handling is per key. Issued predictions remain immutable. Batch whole-run reads use the completed Parquet manifest, not a MongoDB snapshot assumption. These are proposed policies; runtime behavior has not been verified.
+
+## Open contract details before F01 acceptance
+
+1. **Deterministic revision identity:** the contract says sorted compact JSON while also saying preserve parsed numeric representations. JSON numbers such as `1`, `1.0`, and `1e0`, negative zero, duplicate keys and Unicode normalization can be parsed/serialized differently. Decide a concrete canonicalization and duplicate-key policy, with cross-implementation test vectors, before I01/S01 finalize interoperability. A changed source `id` also currently changes payload hash even when measurements match; explicitly decide whether this is a revision or delivery metadata.
+2. **Prediction rerun identity:** prediction IDs omit `run_id` while the contract promises a new model/run evaluation namespace. Decide whether reruns use a separate collection/namespace or include a run identifier; specify retry payload comparison excluding nondeterministic generated timestamps. Add fixture vectors.
+3. **Revision/manifest publication:** define who allocates monotonically increasing revisions across concurrent or retried writers, and how a completed run is authorized before a conditional upsert. The ordering rule is present; allocation and collision handling need a concrete testable protocol. Also define whether unresolved corrections invalidate an already published aggregate immediately or only after batch correction and how dashboard pending state is surfaced.
+
+For review, a practical resolution is: (1) adopt a named canonical JSON algorithm with explicit number/Unicode constraints and test vectors, preserve a separate hash of original bytes, and treat the source row ID as provenance excluded from the measurement revision hash; (2) put `evaluation_run_id` in a separate retrospective collection/key while keeping issued prediction IDs stable, and define an immutable semantic payload that excludes emission timestamps from retry equality; (3) allocate a unique monotonic revision per aggregate key/layer using an atomic counter or equivalent transaction, bind it to a completed immutable manifest, and immediately flag previously published aggregates as pending when a conflict or late correction is detected, without asserting that the old value has already been corrected. This is a concrete proposal for the affected owners to review, not an implemented protocol or a change to the approved interface. The chosen canonical JSON scheme and exact counter transaction still need a versioned specification and test vectors before acceptance.
+
+These details affect shared interfaces. They are review findings, not permission to silently alter the shared contract. Component owners may work with existing fixtures and interfaces, but cross-component acceptance must wait for an agreed versioned resolution. Other limitations—provider rights, volume units, road graph and PC capacity—are separate implementation gates and do not require inventing answers now.
+
+## Verification
+
+On this Windows host, `python -m unittest discover -s tests -p 'test_phase03_*.py' -v` passed 11 checks. The existing config, platform and traffic-state suites passed 5, 8 and 5 checks respectively: **29 local tests total**. These check Python fixtures/configuration and do not execute Spark, Kafka, HDFS, MongoDB or a PORTAL end-to-end pipeline. Merge-tree inspection did not alter the working tree; PR #4 was not merged. See [F01 task](tasks/F01.md) for the acceptance requirements and [task index](task-index.md) for parallel work.
+
+## Review and acceptance
+
+The lead's request initiated this review; it is not an independent review of the resulting PR. F01 remains **in progress** until the shared-identity/precedence details above are resolved in the contract with the affected owners, the final foundation PR is reviewed and the team records its accepted base SHA. The existing foundation branch is usable for isolated work now; merging PR #4 and task acceptance remain separate decisions.

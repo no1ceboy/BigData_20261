@@ -1,0 +1,80 @@
+{
+  "task_id": "P01",
+  "ci_run_id": 47543878411,
+  "url": "https://github.com/no1ceboy/BigData_20261/actions/runs/47543878411",
+  "conclusion": "success",
+  "source_commit": "e650d03ed66790bdaac5ac19ef267b0342f3dfed",
+  "environment": "fresh Ubuntu GitHub runner; Linux containers",
+  "artifact": "p01-evidence",
+  "execution_run_id": "p01-ci-47543878411-1",
+  "started_at_utc": "2026-12-05T16:45:51.861703+00:00",
+  "finished_at_utc": "2026-12-05T16:49:25.752488+00:00",
+  "identity_tests": {
+    "passed": 8,
+    "source": "Exact identities and validation workflow step"
+  },
+  "storage_integration": {
+    "passed": 12,
+    "failed": 0,
+    "errors": 0
+  },
+  "persistent_volume_recreation": {
+    "passed": 1,
+    "failed": 0,
+    "errors": 0
+  },
+  "public_cli": {
+    "task_id": "P01",
+    "run_id": "persisted",
+    "status": "passed",
+    "config_sha256": "f56b6e527aa59cd46200a2fddefe4ba41e01859ccab7adbf75be8639aec5bcc2",
+    "outcomes": [
+      {
+        "key": "synthetic-p01-ci-47543878411-1-z_persist_snapshot|synthetic:detector:1|2026-11-01T08:00:00Z|300|quality-v1",
+        "outcome": "retry"
+      }
+    ],
+    "limitations": [
+      "Per-key publication; no cross-document transaction."
+    ]
+  },
+  "images": {
+    "worker": {
+      "id": "sha256:bde5aed5a7b8eab0605e22e70c4f8af22498ac41a6d54eac190c37385d9dbda1",
+      "repo_digests": [
+        "freewaypulse-p01@sha256:bde5aed5a7b8eab0605e22e70c4f8af22498ac41a6d54eac190c37385d9dbda1"
+      ],
+      "bytes": 754261871
+    },
+    "hdfs": {
+      "id": "sha256:69ffa97339aff768c4e6120c3fb27aa04c121402b1c8158408a5fb5be586a30e",
+      "repo_digests": [
+        "apache/hadoop@sha256:69ffa97339aff768c4e6120c3fb27aa04c121402b1c8158408a5fb5be586a30e"
+      ],
+      "bytes": 1188868446
+    },
+    "mongo": {
+      "id": "sha256:9814652e33f0cf8b9fddea8b46dfc9d8e19b130dcfdd7b510ca58bb0d40c8b71",
+      "repo_digests": [
+        "mongo@sha256:9814652e33f0cf8b9fddea8b46dfc9d8e19b130dcfdd7b510ca58bb0d40c8b71"
+      ],
+      "bytes": 302418030
+    }
+  },
+  "original_report_sha256": {
+    "manifest.json": "5c32ba4ffb8f112232fce65ed0e10279e63710f72643beec58aefe2c1c4e5c52",
+    "results-full.json": "9397872b8261779f65eea0cb35bfb7a6d8342abcb03248ebc0b519619fcdd820",
+    "results-restore.json": "1585ab18509ff4c96f58346de52b15cdd0b5b292461a7e6588bac87bf8f9e200",
+    "results-cli.json": "3f2c36fae92d6de12bd3d72ff4de296be7a8c4fd2559219dd3963238c4e8a122",
+    "images.json": "a904e3bf65c9f3268a103ce1c9ae3f494a6b3a19428bc232cbf21888a0020baf",
+    "resources.json": "57950c515be111d37b4ac3d179fc4f0dad44749588dac89467affb7af8aa56e4"
+  },
+  "limitations": [
+    "No Son-PC/Kubernetes/final-data acceptance or physical-host HA claim.",
+    "Single-document publication; no atomic transaction spanning HDFS and MongoDB.",
+    "Bounded gold runs default10000 rows; large inputs must be split explicitly.",
+    "Persistent-volume recreation test is not an off-host backup or disaster recovery.",
+    "Writer audit counters are separate operations; crash can omit an audit increment.",
+    "No new ML models or actual weather/PORTAL observations are acquired."
+  ]
+}

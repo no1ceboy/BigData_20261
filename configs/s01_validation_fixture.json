@@ -1,0 +1,9 @@
+{
+  "root_dir": "${FREEWAYPULSE_ROOT}",
+  "dataset_version": "portal-v1-fixture",
+  "run_id": "s01-portal-v1-fixture",
+  "input_mode": "raw",
+  "input_path": "tests/fixtures/portal_v1/cases.json",
+  "metadata_path": "tests/fixtures/portal_v1/metadata.json",
+  "reports_dir": "reports/S01"
+}

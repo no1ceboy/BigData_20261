@@ -1,0 +1,86 @@
+[
+  {
+    "station_key": null,
+    "event_time_utc": "2026-11-02T08:00:00Z",
+    "included_count": 0,
+    "excluded_count": 2,
+    "diagnostic_weighted_speed_mph": null
+  },
+  {
+    "station_key": "portal:freeway:42",
+    "event_time_utc": "2026-11-01T08:30:00Z",
+    "included_count": 1,
+    "excluded_count": 0,
+    "diagnostic_weighted_speed_mph": 40.0
+  },
+  {
+    "station_key": "portal:freeway:42",
+    "event_time_utc": "2026-11-01T09:30:00Z",
+    "included_count": 1,
+    "excluded_count": 0,
+    "diagnostic_weighted_speed_mph": 45.0
+  },
+  {
+    "station_key": "portal:freeway:42",
+    "event_time_utc": "2026-11-02T08:00:00Z",
+    "included_count": 2,
+    "excluded_count": 0,
+    "diagnostic_weighted_speed_mph": 45.0
+  },
+  {
+    "station_key": "portal:freeway:42",
+    "event_time_utc": "2026-11-02T08:05:00Z",
+    "included_count": 1,
+    "excluded_count": 1,
+    "diagnostic_weighted_speed_mph": 40.0
+  },
+  {
+    "station_key": "portal:freeway:42",
+    "event_time_utc": "2026-11-02T08:10:00Z",
+    "included_count": 2,
+    "excluded_count": 0,
+    "diagnostic_weighted_speed_mph": 43.63636363636363
+  },
+  {
+    "station_key": "portal:freeway:42",
+    "event_time_utc": "2026-11-02T08:15:00Z",
+    "included_count": 1,
+    "excluded_count": 0,
+    "diagnostic_weighted_speed_mph": 55.0
+  },
+  {
+    "station_key": "portal:freeway:42",
+    "event_time_utc": "2026-11-02T08:20:00Z",
+    "included_count": 1,
+    "excluded_count": 1,
+    "diagnostic_weighted_speed_mph": 60.0
+  },
+  {
+    "station_key": "portal:freeway:42",
+    "event_time_utc": "2026-11-02T08:25:00Z",
+    "included_count": 0,
+    "excluded_count": 3,
+    "diagnostic_weighted_speed_mph": null
+  },
+  {
+    "station_key": "portal:freeway:43",
+    "event_time_utc": "2026-11-02T08:00:00Z",
+    "included_count": 0,
+    "excluded_count": 1,
+    "diagnostic_weighted_speed_mph": null
+  },
+  {
+    "station_key": "portal:freeway:43",
+    "event_time_utc": "2026-11-02T08:05:00Z",
+    "included_count": 0,
+    "excluded_count": 1,
+    "diagnostic_weighted_speed_mph": null
+  },
+  {
+    "station_key": "portal:ramp:42",
+    "event_time_utc": "2026-11-02T08:00:00Z",
+    "included_count": 1,
+    "excluded_count": 0,
+    "diagnostic_weighted_speed_mph": 20.0
+  }
+]

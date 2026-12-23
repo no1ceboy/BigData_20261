@@ -1,0 +1,57 @@
+services:
+  hdfs:
+    image: ${F02_HDFS_IMAGE:?pinned image required}
+    hostname: hdfs
+    user: "0:0"
+    mem_limit: 2g
+    environment:
+      HADOOP_HEAPSIZE_MAX: "512"
+      HADOOP_CONF_DIR: /tmp/f02-conf
+    volumes:
+      - ../f02/hdfs.sh:/p01-hdfs.sh:ro
+      - ./hdfs-init.sh:/p01-init.sh:ro
+      - hdfs-data:/tmp/f02-hdfs
+    entrypoint: [sh, /p01-init.sh]
+    healthcheck:
+      test: [CMD-SHELL, "runuser -u hadoop -- hdfs dfsadmin -report | grep -q 'Live datanodes (1)'"]
+      interval: 5s
+      timeout: 10s
+      retries: 40
+  mongo:
+    image: ${F02_MONGO_IMAGE:?pinned image required}
+    mem_limit: 768m
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${F02_MONGO_USER:?user required}
+      MONGO_INITDB_ROOT_PASSWORD: ${F02_MONGO_PASSWORD:?password required}
+    command: [mongod, --wiredTigerCacheSizeGB, "0.25", --bind_ip_all]
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: [CMD-SHELL, "mongosh --quiet --eval 'quit(db.adminCommand({ping:1}).ok ? 0 : 1)'"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+  worker:
+    image: ${F02_WORKER_IMAGE:?image required}
+    mem_limit: 4g
+    init: true
+    environment:
+      MONGODB_URI: ${P01_MONGODB_URI:?runtime secret required}
+      MONGODB_DATABASE: ${P01_DATABASE:?database required}
+      DATASET_VERSION: ${P01_DATASET:?synthetic dataset required}
+      FREEWAYPULSE_ROOT: hdfs://hdfs:9000/freewaypulse/v1
+      P01_REPORT_DIR: /evidence
+      P01_BASE_SHA: ${P01_BASE_SHA:?base SHA required}
+      F02_MONGO_PASSWORD: ${F02_MONGO_PASSWORD:?runtime secret required}
+      SPARK_LOCAL_IP: 0.0.0.0
+      PYSPARK_SUBMIT_ARGS: --driver-memory 1536m pyspark-shell
+    volumes:
+      - ../../tests:/acceptance:ro
+      - ${P01_REPORT_DIR:?reports required}:/evidence
+    command: [python, /acceptance/storage_acceptance.py, --phase, full]
+    depends_on:
+      hdfs: {condition: service_healthy}
+      mongo: {condition: service_healthy}
+volumes:
+  hdfs-data:
+  mongo-data:

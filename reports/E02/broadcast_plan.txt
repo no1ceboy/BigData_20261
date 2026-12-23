@@ -1,0 +1,8 @@
+AdaptiveSparkPlan isFinalPlan=false
++- Project [detector_key#32, countreadings#8L, delay#9, detector_id#10L, id#11L, occupancy#12, resolution#13, speed#14, starttime#15, traveltime#16, vht#17, vmt#18, volume#19L, event_date#47, station_key#63, expected_readings#71L]
+   +- BroadcastHashJoin [detector_key#32], [detector_key#62], LeftOuter, BuildRight, false
+      :- Project [countreadings#8L, delay#9, detector_id#10L, id#11L, occupancy#12, resolution#13, speed#14, starttime#15, traveltime#16, vht#17, vmt#18, volume#19L, concat(portal:detector:, cast(detector_id#10L as string)) AS detector_key#32, substring(starttime#15, 1, 10) AS event_date#47]
+      :  +- FileScan json [countreadings#8L,delay#9,detector_id#10L,id#11L,occupancy#12,resolution#13,speed#14,starttime#15,traveltime#16,vht#17,vmt#18,volume#19L] Batched: false, DataFilters: [], Format: JSON, Location: InMemoryFileIndex(1 paths)[file:/workspace/data/runs/portal_staged.jsonl], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<countreadings:bigint,delay:double,detector_id:bigint,id:bigint,occupancy:double,resolution...
+      +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=149]
+         +- Filter isnotnull(detector_key#62)
+            +- FileScan parquet [detector_key#62,station_key#63,expected_readings#71L] Batched: true, DataFilters: [isnotnull(detector_key#62)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/workspace/data/portal/portal_d01_root/portal-2026-jun-nov/metada..., PartitionFilters: [], PushedFilters: [IsNotNull(detector_key)], ReadSchema: struct<detector_key:string,station_key:string,expected_readings:bigint>

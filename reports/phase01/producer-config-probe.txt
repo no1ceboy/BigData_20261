@@ -1,0 +1,5 @@
+Shared config station_limit: 1 dataset_dir: example rate: 5000
+Producer fallback Settings instance: None
+Producer resolved: {'bootstrap': '127.0.0.1:29092', 'topic': 'traffic-events', 'data_path': 'data/d07-1week-mainline/processed/observations.csv.gz', 'rate': 1000, 'limit': 0}
+Fixture STATION_LIMIT=1; output stations: [1, 2, 3]
+Kafka package is a stub: broker was not contacted

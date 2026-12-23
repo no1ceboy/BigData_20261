@@ -1,0 +1,48 @@
+{
+  "task_id": "D01",
+  "run_id": "d01-weather-d01-weather-v2",
+  "git_sha": "98ce1a0bad1eb0200ec5a83805ec9e666e9fc245",
+  "command": "src\\freewaypulse\\data\\weather.py --config configs/d01_weather_pilot_3stations.json --probe",
+  "started_at_utc": "2026-12-07T07:32:43Z",
+  "completed_at_utc": "2026-12-07T07:32:58Z",
+  "environment": {
+    "python_version": "3.14.4",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "input_hashes": {
+    "iem_or_asos_geojson": "720d0fe132883f0abf4c9346badfab71c57efbcf76a36abc16accd9df91adfc6",
+    "detectors.parquet": "c89ba42da49c1dc3ecbf41f1ca7bcce57391a598c476ca213053978223e1b33b",
+    "stations.parquet": "c131127dc80f4b1f61cf59158b9607101e4e85ea3f691251f0b8091bcab9b75b",
+    "slice_0": "b46626388a8e08d66451cb02558d5cff186aff0708a43bd3175f63cc21801e5b",
+    "slice_1": "20499b187120fcbd5fdeff5a4db0070c9056d984c25bd37d4d18a71e34a0187b",
+    "slice_2": "db5cab520916f6968e9ef1434c64afb6711fc4bf05ea4080e62d529cf63fd83e",
+    "slice_3": "5c16ce7ccf138fde91567dbecae483f5fe230cd9aa814c293216a6a79b600e92",
+    "slice_4": "07d4f0eb7c61539d7507c7eec192f33b77ceccf9ad6a84625362cbfab6647dc8",
+    "slice_5": "041c78577bc0c763c83f32e0d0be844b4a53a09aadd039ead8e93f40f4fdb36c",
+    "slice_6": "b5cf0223ddaf6fd0148c1fc25b15963db217cde918715bcf290aa63f636ba2ed",
+    "slice_7": "c4682606ce34847473de2322e6abbd3861465f55019c8a2ef8881f9a032af882",
+    "slice_8": "cd4c66b1155a44a184357a93cc5e359313854955c7cef6db8f34efbc67b4c015",
+    "slice_9": "d61d20170e34534752b1c0ab22ecbda7958b155768e6f97d4fff3675e5b331c5",
+    "slice_10": "ece63c5b651a9f6c533ab2f84b2fda2968f8b1d7b0dc0964b7eefa01c40c7698",
+    "slice_11": "f7ebc49d6a9fad431ded809ecf8b12fd69fb7dc7174247bdf2fa1cb956d409be"
+  },
+  "config_hash": "5b8af936ffdfcf16d77a1c553585360016bcb97926862bfc4d6bebaeaa8e2451",
+  "seed": null,
+  "status": "failed_acceptance_gates",
+  "output_refs": [
+    "\\portal-2026-jun-nov\\metadata\\weather\\d01-weather-v2\\stations.json",
+    "\\portal-2026-jun-nov\\metadata\\weather\\d01-weather-v2\\traffic-weather-map.parquet",
+    "\\portal-2026-jun-nov\\manifests\\weather\\d01-weather-v2.json",
+    "reports\\D01\\v2\\weather-decision.json",
+    "reports\\D01\\v2\\results.json"
+  ],
+  "limitations": [
+    "Bounded pilot covers sampled 24-hour slices (2 nonadjacent days per month), not full 6-month continuous acquisition; full coverage must be re-verified after D03 approval.",
+    "IEM ASOS export provides no historical publication timestamp; availability_at_utc uses conservative assumption observed_at + 15 minutes (5/15/30-min sensitivity reported; known publication timestamps are preserved when supplied).",
+    "Airport stations provide regional atmospheric context, not local pavement/roadway measurements; mapping requires lead review for corridor/terrain relevance.",
+    "Detectors with null/unverified EPSG:4326 station membership remain unmapped (weather_station_key=null) and are never treated as implicitly eligible or automatic weather matches.",
+    "The weather contract does not settle whether the G2 denominator is mapped weather-eligible detectors or all corridor detectors including unmapped; both calculations are reported and final acceptance requires lead agreement.",
+    "Automatic traffic-only fallback recommendation is NOT an approved decision until signed by the project lead.",
+    "IEM usage policy (https://mesonet.agron.iastate.edu/disclaimer.php) permits lawful reuse with attribution; recheck before redistribution."
+  ]
+}

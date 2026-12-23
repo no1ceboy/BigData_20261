@@ -1,0 +1,336 @@
+{
+  "task_id": "S01",
+  "run_id": "s01-portal-v1-fixture",
+  "engine": "spark",
+  "dataset_version": "portal-v1-fixture",
+  "metadata_version": "synthetic-v1",
+  "policy_version": "quality-v1",
+  "availability_policy_version": "availability-v1",
+  "input_manifest_ref": "cases.json",
+  "decision_manifest_ref": null,
+  "effective_config": {
+    "engine": "spark",
+    "dataset_version": "portal-v1-fixture",
+    "run_id": "s01-portal-v1-fixture",
+    "input_mode": "raw",
+    "input_path": "cases.json",
+    "metadata_path": "metadata.json",
+    "decisions_path": null,
+    "policy_version": "quality-v1",
+    "availability_policy_version": "availability-v1"
+  },
+  "stats": {
+    "input_valid_rows": 20,
+    "exact_duplicate_rows": 1,
+    "unique_revisions": 19,
+    "unique_logical_events": 18,
+    "unresolved_conflict_events": 1,
+    "resolved_conflict_events": 0,
+    "trusted_analytics_rows": 17,
+    "total_input_rows": 20,
+    "quarantined_rows": 0
+  },
+  "quarantine_reason_counts": {},
+  "quality_flag_counts": {
+    "volume_units_unresolved": 19,
+    "missing_speed": 1,
+    "negative_volume": 1,
+    "conflicting_revision": 2,
+    "invalid_occupancy": 1,
+    "incomplete_readings": 1,
+    "suspicious_speed_high": 1,
+    "invalid_speed_negative": 1,
+    "unknown_expected_readings": 4,
+    "invalid_countreadings": 1,
+    "unknown_metadata": 1,
+    "ambiguous_metadata": 1
+  },
+  "silver_schema": [
+    {
+      "name": "schema_version",
+      "type": "int",
+      "nullable": false
+    },
+    {
+      "name": "event_id",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "revision_id",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "payload_sha256",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "source_record_id",
+      "type": "string",
+      "nullable": true
+    },
+    {
+      "name": "detector_key",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "station_key",
+      "type": "string",
+      "nullable": true
+    },
+    {
+      "name": "event_time_utc",
+      "type": "timestamp",
+      "nullable": false
+    },
+    {
+      "name": "interval_end_utc",
+      "type": "timestamp",
+      "nullable": false
+    },
+    {
+      "name": "source_published_at_utc",
+      "type": "timestamp",
+      "nullable": true
+    },
+    {
+      "name": "available_at_utc",
+      "type": "timestamp",
+      "nullable": false
+    },
+    {
+      "name": "availability_basis",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "availability_policy_version",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "original_starttime",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "original_offset_minutes",
+      "type": "int",
+      "nullable": false
+    },
+    {
+      "name": "resolution_seconds",
+      "type": "int",
+      "nullable": false
+    },
+    {
+      "name": "speed_mph",
+      "type": "double",
+      "nullable": true
+    },
+    {
+      "name": "occupancy_pct",
+      "type": "double",
+      "nullable": true
+    },
+    {
+      "name": "volume_raw",
+      "type": "double",
+      "nullable": true
+    },
+    {
+      "name": "volume_unit",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "countreadings",
+      "type": "bigint",
+      "nullable": true
+    },
+    {
+      "name": "expected_readings",
+      "type": "bigint",
+      "nullable": true
+    },
+    {
+      "name": "metadata_version",
+      "type": "string",
+      "nullable": true
+    },
+    {
+      "name": "quality_flags",
+      "type": "array<string>",
+      "nullable": false
+    },
+    {
+      "name": "usable_speed_mph",
+      "type": "double",
+      "nullable": true
+    },
+    {
+      "name": "usable_occupancy_pct",
+      "type": "double",
+      "nullable": true
+    },
+    {
+      "name": "policy_version",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "ingested_at_utc",
+      "type": "timestamp",
+      "nullable": false
+    },
+    {
+      "name": "raw_ref",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "trusted_analytics_eligible",
+      "type": "boolean",
+      "nullable": false
+    },
+    {
+      "name": "resolution_decision_id",
+      "type": "string",
+      "nullable": true
+    },
+    {
+      "name": "resolution_decided_at_utc",
+      "type": "timestamp",
+      "nullable": true
+    },
+    {
+      "name": "resolution_reason",
+      "type": "string",
+      "nullable": true
+    },
+    {
+      "name": "kafka_arrived_at_utc",
+      "type": "timestamp",
+      "nullable": true
+    },
+    {
+      "name": "processed_at_utc",
+      "type": "timestamp",
+      "nullable": false
+    }
+  ],
+  "quarantine_schema": [
+    {
+      "name": "raw_ref",
+      "type": "string",
+      "nullable": true
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "observed_at_utc",
+      "type": "timestamp",
+      "nullable": false
+    },
+    {
+      "name": "raw_payload",
+      "type": "string",
+      "nullable": true
+    }
+  ],
+  "rejected_transport_examples": [
+    {
+      "case": "missing_utc_offset",
+      "raw_ref": "handoff://s01-probe#missing_utc_offset",
+      "reason": "missing_utc_offset:starttime",
+      "sample_payload": "{\"id\":1,\"detector_id\":9001,\"starttime\":\"2026-11-02T00:00:00\",\"resolution\":\"00:05:00\",\"speed\":60}"
+    },
+    {
+      "case": "unsupported_resolution",
+      "raw_ref": "handoff://s01-probe#unsupported_resolution",
+      "reason": "unsupported_resolution:'00:15:00'",
+      "sample_payload": "{\"id\":2,\"detector_id\":9001,\"starttime\":\"2026-11-02T00:00:00-08:00\",\"resolution\":\"00:15:00\",\"speed\":60}"
+    },
+    {
+      "case": "nonfinite_speed",
+      "raw_ref": "handoff://s01-probe#nonfinite_speed",
+      "reason": "nonfinite_json_constant:NaN",
+      "sample_payload": "{\"id\":3,\"detector_id\":9001,\"starttime\":\"2026-11-02T00:00:00-08:00\",\"resolution\":\"00:05:00\",\"speed\":NaN}"
+    },
+    {
+      "case": "duplicate_json_key",
+      "raw_ref": "handoff://s01-probe#duplicate_json_key",
+      "reason": "duplicate_object_key:id",
+      "sample_payload": "{\"id\":4,\"id\":5,\"detector_id\":9001,\"starttime\":\"2026-11-02T00:00:00-08:00\",\"resolution\":\"00:05:00\",\"speed\":60}"
+    },
+    {
+      "case": "publication_before_interval_end",
+      "raw_ref": "handoff://s01-probe#publication_before_interval_end",
+      "reason": "publication_before_interval_end",
+      "sample_payload": "{\"id\":6,\"detector_id\":9001,\"starttime\":\"2026-11-02T00:00:00-08:00\",\"resolution\":\"00:05:00\",\"speed\":60,\"source_published_at_utc\":\"2026-11-02T08:02:00Z\"}"
+    }
+  ],
+  "checks": [
+    {
+      "check_id": "S01_raw_values_preserved_and_typed",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check_id": "S01_schema_version_v1",
+      "expected": 1,
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "check_id": "S01_quality_flags_sorted_unique",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check_id": "S01_unresolved_conflicts_excluded_from_trusted",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    }
+  ],
+  "metrics": [
+    {
+      "name": "total_input_rows",
+      "value": 20,
+      "unit": "rows",
+      "sample_count": 20
+    },
+    {
+      "name": "unique_logical_events",
+      "value": 18,
+      "unit": "events",
+      "sample_count": 18
+    },
+    {
+      "name": "unique_revisions",
+      "value": 19,
+      "unit": "revisions",
+      "sample_count": 19
+    },
+    {
+      "name": "quarantined_rows",
+      "value": 0,
+      "unit": "rows",
+      "sample_count": 20
+    }
+  ]
+}

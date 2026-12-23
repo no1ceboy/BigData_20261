@@ -1,0 +1,833 @@
+{
+  "task_id": "F02",
+  "owner": "Nguyen Tat Thanh",
+  "reviewed_on": "2026-12-05",
+  "base_git_sha": "98ce1a0bad1eb0200ec5a83805ec9e666e9fc245",
+  "implementation_status": "local_component_verification_passed",
+  "final_acceptance": "pending_F03_shared_host_and_review",
+  "lightweight_tests": {
+    "passed": 51,
+    "failed": 0,
+    "reference": "lightweight-tests.txt"
+  },
+  "runs": [
+    {
+      "run_id": "f02-local-20261205-e",
+      "status": "component_checks_passed_acceptance_pending",
+      "started_at_utc": "2026-12-05T14:56:30.602038+00:00",
+      "finished_at_utc": "2026-12-05T14:57:04.871767+00:00",
+      "environment": {
+        "os": "Windows",
+        "machine": "AMD64",
+        "host_python": "3.11.17",
+        "profile": "development",
+        "target": "local development; Son PC not tested"
+      },
+      "config": {
+        "profile": "development",
+        "limits": {
+          "kafka": "768m",
+          "hdfs": "1536m",
+          "mongo": "768m",
+          "worker": "3g"
+        },
+        "spark_master": "local[2]",
+        "spark_driver_memory": "1g",
+        "shuffle_partitions": 2,
+        "timeout_seconds": 600
+      },
+      "config_hash": "1275b47c65ecb788c80752d83e0eed647eb2f2df2899356d4f8753140f02c386",
+      "input_hashes": {
+        "requirements.txt": "5b232f1e500511b29210fd80057d821b995f5de3cc37f5d4b87c5816120352fc",
+        "requirements-spark.txt": "59397eb93e6024989d91eee2d317f197fdca82bf22d4d055b5b669b72146e96e",
+        "requirements-f02.txt": "be5fe9ae9a76d04370c10df5c92fcf6df082a048c39ea194c7fb5c09f56ad2d9",
+        "requirements-f02.lock": "d0155cc7566447369123a732fab8153a2178478bd3f0f0fcf0bb2c1e97977883",
+        "scripts/f02.py": "6160d65fe056db283addaffd2067d0f9d71c50d319558e84a5504bec8d2b8411",
+        "deployment/f02/compose.yaml": "05706daf5361e96fb81561070c2caa53ff6cd2850b8dbbd3e1a669052079b485",
+        "deployment/f02/deploy.json": "95057e6e1c2fed587cf01ec922d1bd0e21ee33d180dfd1224f0cb71d5c488e6b",
+        "deployment/f02/dev.json": "1275b47c65ecb788c80752d83e0eed647eb2f2df2899356d4f8753140f02c386",
+        "deployment/f02/Dockerfile": "61998fa586a8c795ddf9ecda9d11585a06bdc34cb5e803c951ea8c4c80954a50",
+        "deployment/f02/hdfs.sh": "4387400a3e5667b217758008509f3a4e16f1c3e087b56b71f7113b3697d4d89e",
+        "deployment/f02/resolve_jars.py": "821202b15bc1308604c9826d6a9d9a13a9c423a7ddcbd5608413fa8f54833343",
+        "deployment/f02/smoke.py": "55c65d9d9b84b60e500ea23f06471899c55ddb8d92737f00e9d5e3d66dde7c79",
+        "deployment/f02/versions.json": "9dcc6ce2595de8f10a136fbade4a79d96146cfa6e01e8a52e6554a47e2475216",
+        "src/freewaypulse/__init__.py": "7180e3af1e2201497d737f81e654da20441df051f7104a02ce24a010b2d2c07a",
+        "src/freewaypulse/analytics/__init__.py": "09d887f8bcdb64175a3b6275fde5f9988358b5332b1a274e12caa82b99f28bbe",
+        "src/freewaypulse/analytics/spark.py": "753836ce9353dd0f96bc392cf7d21b7a9bce95240c55dc69a53a22350e8df48c",
+        "src/freewaypulse/analytics/traffic_state.py": "3c277c3650111deea5d5f19f02bb4fe2c800fc9b07b7c93471bf191a7543e3f4",
+        "src/freewaypulse/config.py": "dc8ad5c173246214c5bb9dbbc7aab075d2e28fcbca33571d92f1bfd2b254e89f",
+        "src/freewaypulse/demo.py": "2cf9a4abbb0b6b12868895b62391bb5a6d64b282604513363d2fa326a27ae76c",
+        "src/freewaypulse/platform.py": "501499a199e058b8a57fce8912dab0edca59063a130766d1ca141c46a2333ec7",
+        "src/freewaypulse/producer/replay.py": "da37682cd7b918bbc41784c714ec53a5ca5723d401220ec98d2b83cdc73cb0c3",
+        "src/freewaypulse/streaming/__init__.py": "05c2b04a9c746835893f5ef6a69d29151d669c79fd4c47cb28bd0b7def361df9",
+        "src/freewaypulse/streaming/cli.py": "0856b2c35e8c29f25a4eff702c21a117592cc05dc87e01f1475a085ba8f6b69b",
+        "src/freewaypulse/streaming/engine.py": "01e26ca318fb8bafbf12925757365cb575002022ccf13ab06429212c492f70e2",
+        "src/freewaypulse/streaming/schema.py": "7589604080f58b589575659a91671caef5a3df19abb7772a884d03ce4eb9347b",
+        "src/freewaypulse/streaming/transforms.py": "9b5c0014368bc115b2dd5e0863641641c9f8c97d7749bca6d97d01d04a79ccf0",
+        "src/freewaypulse/verification.py": "e8a5ef016a9ebe8035053058b8d5fb87fa17422c1f378b0e265e14ca06d31aa1"
+      },
+      "checks": [
+        {
+          "check_id": "compatible_spark_jvm_scala",
+          "expected": true,
+          "actual": true,
+          "passed": true,
+          "elapsed_seconds": 0.0
+        },
+        {
+          "check_id": "mismatched_version_rejected",
+          "expected": true,
+          "actual": true,
+          "passed": true,
+          "elapsed_seconds": 0.0
+        },
+        {
+          "check_id": "spark_kafka_streaming_roundtrip",
+          "expected": [
+            [
+              1,
+              62.0
+            ],
+            [
+              2,
+              25.0
+            ],
+            [
+              3,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              1,
+              62.0
+            ],
+            [
+              2,
+              25.0
+            ],
+            [
+              3,
+              null
+            ]
+          ],
+          "passed": true,
+          "elapsed_seconds": 4.184
+        },
+        {
+          "check_id": "hdfs_parquet_roundtrip_null_preserved",
+          "expected": [
+            [
+              1,
+              62.0
+            ],
+            [
+              2,
+              25.0
+            ],
+            [
+              3,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              1,
+              62.0
+            ],
+            [
+              2,
+              25.0
+            ],
+            [
+              3,
+              null
+            ]
+          ],
+          "passed": true,
+          "elapsed_seconds": 1.977
+        },
+        {
+          "check_id": "graphframes_synthetic_directed_graph",
+          "expected": {
+            "vertices": 3,
+            "edges": 2,
+            "path": [
+              [
+                "a",
+                "c"
+              ]
+            ],
+            "in_degrees": [
+              [
+                "b",
+                1
+              ],
+              [
+                "c",
+                1
+              ]
+            ]
+          },
+          "actual": {
+            "vertices": 3,
+            "edges": 2,
+            "path": [
+              [
+                "a",
+                "c"
+              ]
+            ],
+            "in_degrees": [
+              [
+                "b",
+                1
+              ],
+              [
+                "c",
+                1
+              ]
+            ]
+          },
+          "passed": true,
+          "elapsed_seconds": 3.018
+        },
+        {
+          "check_id": "mongo_retry_conditional_update_schema_auth",
+          "expected": {
+            "documents": 1,
+            "selected": {
+              "_id": "fixture",
+              "revision": 2,
+              "speed": 25.0
+            },
+            "modified": 1,
+            "stale_modified": 0,
+            "invalid_schema_rejected": true,
+            "anonymous_read_denied": true
+          },
+          "actual": {
+            "documents": 1,
+            "selected": {
+              "_id": "fixture",
+              "revision": 2,
+              "speed": 25.0
+            },
+            "modified": 1,
+            "stale_modified": 0,
+            "invalid_schema_rejected": true,
+            "anonymous_read_denied": true
+          },
+          "passed": true,
+          "elapsed_seconds": 0.073
+        },
+        {
+          "check_id": "streamlit_headless_health",
+          "expected": "ok",
+          "actual": "ok",
+          "passed": true,
+          "elapsed_seconds": 1.317
+        },
+        {
+          "check_id": "hdfs_server_version",
+          "expected": "Hadoop 3.4.1",
+          "actual": "Hadoop 3.4.1",
+          "passed": true
+        },
+        {
+          "check_id": "kafka_broker_tools_version",
+          "expected": "3.9.1",
+          "actual": "3.9.1",
+          "passed": true
+        }
+      ],
+      "versions": {
+        "python": "3.11.14",
+        "packages": {
+          "pyspark": "3.5.7",
+          "graphframes-py": "0.12.3",
+          "pymongo": "4.10.1",
+          "streamlit": "1.68.0",
+          "confluent-kafka": "2.16.0",
+          "pyarrow": "19.0.1"
+        },
+        "maven": {
+          "packages": [
+            "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.7",
+            "io.graphframes:graphframes-spark3_2.12:0.12.3"
+          ],
+          "scala": "2.12.18"
+        },
+        "jars_sha256": {
+          "com.google.code.findbugs_jsr305-3.0.0.jar": "bec0b24dcb23f9670172724826584802b80ae6cbdaba03bdebdef9327b962f6a",
+          "commons-logging_commons-logging-1.1.3.jar": "70903f6fc82e9908c8da9f20443f61d90f0870a312642991fe8462a0b9391784",
+          "io.graphframes_graphframes-graphx-spark3_2.12-0.12.3.jar": "8bbd2bbb4c7a3b137e51b4f32f49a30a2ccf70eeb07b452cffa20090dd481b96",
+          "io.graphframes_graphframes-spark3_2.12-0.12.3.jar": "69d7909628caf42bcbe1c7e6e5a5a0901040d00583738d931af41bd72af1d3dc",
+          "org.apache.commons_commons-pool2-2.11.1.jar": "ea0505ee7515e58b1ac0e686e4d1a5d9f7d808e251a61bc371aa0595b9963f83",
+          "org.apache.datasketches_datasketches-java-6.2.0.jar": "1b55103e1f7564150a0867eca4ce3bca13cd5935a32c199a5e738f8c5c24901a",
+          "org.apache.datasketches_datasketches-memory-3.0.2.jar": "a3dbdec4de16bf2b0a4c9b1b253bd4064d587675fc76063f8972cdfa104c66cb",
+          "org.apache.hadoop_hadoop-client-api-3.3.4.jar": "e513d71b78086b5caaa439f4402b43e20df01446d56b66084ad419452878701c",
+          "org.apache.hadoop_hadoop-client-runtime-3.3.4.jar": "9377a68071137ae5f5c8cdc2ed20d6f904a1df4d06df26b47ed8872a1b0d8d47",
+          "org.apache.kafka_kafka-clients-3.4.1.jar": "9d0a9058c8ede79db6e54ae378ed16fe8d1bead2894635a4aa6aa0b7981668c6",
+          "org.apache.spark_spark-sql-kafka-0-10_2.12-3.5.7.jar": "184f8bd4a3cd22299c49090d88b894f81fd7546b4ee64879519a0d76a685dbb8",
+          "org.apache.spark_spark-token-provider-kafka-0-10_2.12-3.5.7.jar": "9701914db5c6d09628b58d2d2c1ccd2c9ea28f32f83dd6cb21f98b8237531ff4",
+          "org.lz4_lz4-java-1.8.0.jar": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+          "org.slf4j_slf4j-api-2.0.7.jar": "5d6298b93a1905c32cda6478808ac14c2d4a47e91535e53c41f7feeb85d946f4",
+          "org.xerial.snappy_snappy-java-1.1.10.5.jar": "0f3f1857ed33116583f480b4df5c0218836c47bfbc9c6221c0d73f356decf37b"
+        },
+        "python_resolved": [
+          "altair==6.3.0",
+          "anyio==4.16.0",
+          "attrs==26.1.0",
+          "certifi==2026.11.20",
+          "charset-normalizer==3.5.3",
+          "click==8.5.1",
+          "confluent-kafka==2.16.0",
+          "dnspython==2.9.2",
+          "graphframes-py==0.12.3",
+          "h11==0.16.0",
+          "idna==3.21",
+          "itsdangerous==2.2.0",
+          "Jinja2==3.1.6",
+          "jsonschema==4.26.0",
+          "jsonschema-specifications==2025.9.1",
+          "kafka-python==2.2.15",
+          "MarkupSafe==3.0.4",
+          "narwhals==2.30.0",
+          "numpy==2.4.6",
+          "packaging==26.4",
+          "pandas==3.1.0",
+          "pillow==13.0.0",
+          "pip==24.0",
+          "protobuf==7.36.2",
+          "py4j==0.10.9.7",
+          "pyarrow==19.0.1",
+          "pydeck==0.9.3",
+          "pymongo==4.10.1",
+          "pyspark==3.5.7",
+          "python-dateutil==4.0.0",
+          "python-multipart==0.0.34",
+          "pytz==2025.2",
+          "referencing==0.37.0",
+          "requests==2.34.2",
+          "rpds-py==2026.9.1",
+          "setuptools==79.0.1",
+          "starlette==1.10.0",
+          "streamlit==1.68.0",
+          "typing_extensions==4.16.0",
+          "tzdata==2025.2",
+          "urllib3==2.8.0",
+          "uvicorn==0.55.0",
+          "watchdog==7.1.1",
+          "websockets==17.4",
+          "wheel==0.45.1"
+        ],
+        "spark": "3.5.7",
+        "scala": "2.12.18",
+        "java": "17.0.21.1",
+        "hadoop_client": "3.3.4",
+        "mongodb_server": "8.0.17"
+      },
+      "metrics": [
+        {
+          "name": "worker_cgroup_peak_memory",
+          "value": 1114959872,
+          "unit": "bytes",
+          "sample_count": 1
+        }
+      ],
+      "observed_resource_samples": {
+        "mongo": {
+          "observed_memory_mib_max": 190.2,
+          "observed_cpu_percent_max": 0.45,
+          "sample_count": 3
+        },
+        "kafka": {
+          "observed_memory_mib_max": 324.9,
+          "observed_cpu_percent_max": 14.33,
+          "sample_count": 3
+        },
+        "hdfs": {
+          "observed_memory_mib_max": 531.7,
+          "observed_cpu_percent_max": 113.27,
+          "sample_count": 3
+        },
+        "worker": {
+          "observed_memory_mib_max": 771.9,
+          "observed_cpu_percent_max": 389.59,
+          "sample_count": 2
+        }
+      },
+      "resource_sample_gaps": 1,
+      "images": {
+        "kafka": {
+          "requested": "apache/kafka:3.9.1@sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed",
+          "image_id": "sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed",
+          "repo_digests": [
+            "apache/kafka@sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed"
+          ],
+          "architecture": "amd64",
+          "os": "linux",
+          "size_bytes": 562654878
+        },
+        "hdfs": {
+          "requested": "apache/hadoop:3.4.1@sha256:69ffa97339aff768c4e6120c3fb27aa04c121402b1c8158408a5fb5be586a30e",
+          "image_id": "sha256:69ffa97339aff768c4e6120c3fb27aa04c121402b1c8158408a5fb5be586a30e",
+          "repo_digests": [
+            "apache/hadoop@sha256:69ffa97339aff768c4e6120c3fb27aa04c121402b1c8158408a5fb5be586a30e"
+          ],
+          "architecture": "amd64",
+          "os": "linux",
+          "size_bytes": 3304841566
+        },
+        "mongo": {
+          "requested": "mongo:8.0.17@sha256:9814652e33f0cf8b9fddea8b46dfc9d8e19b130dcfdd7b510ca58bb0d40c8b71",
+          "image_id": "sha256:9814652e33f0cf8b9fddea8b46dfc9d8e19b130dcfdd7b510ca58bb0d40c8b71",
+          "repo_digests": [
+            "mongo@sha256:9814652e33f0cf8b9fddea8b46dfc9d8e19b130dcfdd7b510ca58bb0d40c8b71"
+          ],
+          "architecture": "amd64",
+          "os": "linux",
+          "size_bytes": 1235729340
+        },
+        "worker": {
+          "requested": "freewaypulse-f02:06655636fea62c9f",
+          "image_id": "sha256:03ccfb5d7b4cffb3259a392b6e8ae804d70d2efa5fe34ba50d6097da8074d0b7",
+          "repo_digests": [
+            "freewaypulse-f02@sha256:03ccfb5d7b4cffb3259a392b6e8ae804d70d2efa5fe34ba50d6097da8074d0b7"
+          ],
+          "architecture": "amd64",
+          "os": "linux",
+          "size_bytes": 2181956311
+        }
+      },
+      "original_evidence_directory": "reports/F02/f02-local-20261205-e",
+      "original_file_sha256": {
+        "manifest.json": "40d46dbac68fc337f5ff0a081eb852a4dcaf650b46523c8c9683f763c76dc7a2",
+        "results.json": "364ff7fe421d3166317da772a7fe5c0887ca011b5b9b0918ca504dde7a2c8efd",
+        "images.json": "c6f504e365b1f6765cd26c7f5fbe9cee54fdf3d8b59500852f0e913510972674",
+        "resources.json": "7fc5bc0385287435bea830f66283519fef162089b40b22026e75e3be1d36d113",
+        "kafka-progress.json": "cd464b4628e4bfbd124b1afd6c098266b88e1b6363a6ca9c454621e0d2b7a3aa"
+      }
+    },
+    {
+      "run_id": "f02-local-20261205-d",
+      "status": "component_checks_passed_acceptance_pending",
+      "started_at_utc": "2026-12-05T14:55:06.682367+00:00",
+      "finished_at_utc": "2026-12-05T14:55:39.692321+00:00",
+      "environment": {
+        "os": "Windows",
+        "machine": "AMD64",
+        "host_python": "3.11.17",
+        "profile": "deployment-component-trial",
+        "target": "local development; Son PC not tested"
+      },
+      "config": {
+        "profile": "deployment-component-trial",
+        "limits": {
+          "kafka": "1g",
+          "hdfs": "2g",
+          "mongo": "1g",
+          "worker": "4g"
+        },
+        "spark_master": "local[2]",
+        "spark_driver_memory": "1536m",
+        "shuffle_partitions": 4,
+        "timeout_seconds": 600
+      },
+      "config_hash": "95057e6e1c2fed587cf01ec922d1bd0e21ee33d180dfd1224f0cb71d5c488e6b",
+      "input_hashes": {
+        "requirements.txt": "5b232f1e500511b29210fd80057d821b995f5de3cc37f5d4b87c5816120352fc",
+        "requirements-spark.txt": "59397eb93e6024989d91eee2d317f197fdca82bf22d4d055b5b669b72146e96e",
+        "requirements-f02.txt": "be5fe9ae9a76d04370c10df5c92fcf6df082a048c39ea194c7fb5c09f56ad2d9",
+        "requirements-f02.lock": "d0155cc7566447369123a732fab8153a2178478bd3f0f0fcf0bb2c1e97977883",
+        "scripts/f02.py": "c87b0f7922f83851f64a4e99a1ca7d657e4be57b53532e82b7a71ec43b285e04",
+        "deployment/f02/compose.yaml": "05706daf5361e96fb81561070c2caa53ff6cd2850b8dbbd3e1a669052079b485",
+        "deployment/f02/deploy.json": "95057e6e1c2fed587cf01ec922d1bd0e21ee33d180dfd1224f0cb71d5c488e6b",
+        "deployment/f02/dev.json": "1275b47c65ecb788c80752d83e0eed647eb2f2df2899356d4f8753140f02c386",
+        "deployment/f02/Dockerfile": "61998fa586a8c795ddf9ecda9d11585a06bdc34cb5e803c951ea8c4c80954a50",
+        "deployment/f02/hdfs.sh": "4387400a3e5667b217758008509f3a4e16f1c3e087b56b71f7113b3697d4d89e",
+        "deployment/f02/resolve_jars.py": "821202b15bc1308604c9826d6a9d9a13a9c423a7ddcbd5608413fa8f54833343",
+        "deployment/f02/smoke.py": "55c65d9d9b84b60e500ea23f06471899c55ddb8d92737f00e9d5e3d66dde7c79",
+        "deployment/f02/versions.json": "9dcc6ce2595de8f10a136fbade4a79d96146cfa6e01e8a52e6554a47e2475216",
+        "src/freewaypulse/__init__.py": "7180e3af1e2201497d737f81e654da20441df051f7104a02ce24a010b2d2c07a",
+        "src/freewaypulse/analytics/__init__.py": "09d887f8bcdb64175a3b6275fde5f9988358b5332b1a274e12caa82b99f28bbe",
+        "src/freewaypulse/analytics/spark.py": "753836ce9353dd0f96bc392cf7d21b7a9bce95240c55dc69a53a22350e8df48c",
+        "src/freewaypulse/analytics/traffic_state.py": "3c277c3650111deea5d5f19f02bb4fe2c800fc9b07b7c93471bf191a7543e3f4",
+        "src/freewaypulse/config.py": "dc8ad5c173246214c5bb9dbbc7aab075d2e28fcbca33571d92f1bfd2b254e89f",
+        "src/freewaypulse/demo.py": "2cf9a4abbb0b6b12868895b62391bb5a6d64b282604513363d2fa326a27ae76c",
+        "src/freewaypulse/platform.py": "501499a199e058b8a57fce8912dab0edca59063a130766d1ca141c46a2333ec7",
+        "src/freewaypulse/producer/replay.py": "da37682cd7b918bbc41784c714ec53a5ca5723d401220ec98d2b83cdc73cb0c3",
+        "src/freewaypulse/streaming/__init__.py": "05c2b04a9c746835893f5ef6a69d29151d669c79fd4c47cb28bd0b7def361df9",
+        "src/freewaypulse/streaming/cli.py": "0856b2c35e8c29f25a4eff702c21a117592cc05dc87e01f1475a085ba8f6b69b",
+        "src/freewaypulse/streaming/engine.py": "01e26ca318fb8bafbf12925757365cb575002022ccf13ab06429212c492f70e2",
+        "src/freewaypulse/streaming/schema.py": "7589604080f58b589575659a91671caef5a3df19abb7772a884d03ce4eb9347b",
+        "src/freewaypulse/streaming/transforms.py": "9b5c0014368bc115b2dd5e0863641641c9f8c97d7749bca6d97d01d04a79ccf0",
+        "src/freewaypulse/verification.py": "e8a5ef016a9ebe8035053058b8d5fb87fa17422c1f378b0e265e14ca06d31aa1"
+      },
+      "checks": [
+        {
+          "check_id": "compatible_spark_jvm_scala",
+          "expected": true,
+          "actual": true,
+          "passed": true,
+          "elapsed_seconds": 0.0
+        },
+        {
+          "check_id": "mismatched_version_rejected",
+          "expected": true,
+          "actual": true,
+          "passed": true,
+          "elapsed_seconds": 0.0
+        },
+        {
+          "check_id": "spark_kafka_streaming_roundtrip",
+          "expected": [
+            [
+              1,
+              62.0
+            ],
+            [
+              2,
+              25.0
+            ],
+            [
+              3,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              1,
+              62.0
+            ],
+            [
+              2,
+              25.0
+            ],
+            [
+              3,
+              null
+            ]
+          ],
+          "passed": true,
+          "elapsed_seconds": 4.362
+        },
+        {
+          "check_id": "hdfs_parquet_roundtrip_null_preserved",
+          "expected": [
+            [
+              1,
+              62.0
+            ],
+            [
+              2,
+              25.0
+            ],
+            [
+              3,
+              null
+            ]
+          ],
+          "actual": [
+            [
+              1,
+              62.0
+            ],
+            [
+              2,
+              25.0
+            ],
+            [
+              3,
+              null
+            ]
+          ],
+          "passed": true,
+          "elapsed_seconds": 1.833
+        },
+        {
+          "check_id": "graphframes_synthetic_directed_graph",
+          "expected": {
+            "vertices": 3,
+            "edges": 2,
+            "path": [
+              [
+                "a",
+                "c"
+              ]
+            ],
+            "in_degrees": [
+              [
+                "b",
+                1
+              ],
+              [
+                "c",
+                1
+              ]
+            ]
+          },
+          "actual": {
+            "vertices": 3,
+            "edges": 2,
+            "path": [
+              [
+                "a",
+                "c"
+              ]
+            ],
+            "in_degrees": [
+              [
+                "b",
+                1
+              ],
+              [
+                "c",
+                1
+              ]
+            ]
+          },
+          "passed": true,
+          "elapsed_seconds": 3.24
+        },
+        {
+          "check_id": "mongo_retry_conditional_update_schema_auth",
+          "expected": {
+            "documents": 1,
+            "selected": {
+              "_id": "fixture",
+              "revision": 2,
+              "speed": 25.0
+            },
+            "modified": 1,
+            "stale_modified": 0,
+            "invalid_schema_rejected": true,
+            "anonymous_read_denied": true
+          },
+          "actual": {
+            "documents": 1,
+            "selected": {
+              "_id": "fixture",
+              "revision": 2,
+              "speed": 25.0
+            },
+            "modified": 1,
+            "stale_modified": 0,
+            "invalid_schema_rejected": true,
+            "anonymous_read_denied": true
+          },
+          "passed": true,
+          "elapsed_seconds": 0.082
+        },
+        {
+          "check_id": "streamlit_headless_health",
+          "expected": "ok",
+          "actual": "ok",
+          "passed": true,
+          "elapsed_seconds": 1.267
+        },
+        {
+          "check_id": "hdfs_server_version",
+          "expected": "Hadoop 3.4.1",
+          "actual": "Hadoop 3.4.1",
+          "passed": true
+        },
+        {
+          "check_id": "kafka_broker_tools_version",
+          "expected": "3.9.1",
+          "actual": "3.9.1",
+          "passed": true
+        }
+      ],
+      "versions": {
+        "python": "3.11.14",
+        "packages": {
+          "pyspark": "3.5.7",
+          "graphframes-py": "0.12.3",
+          "pymongo": "4.10.1",
+          "streamlit": "1.68.0",
+          "confluent-kafka": "2.16.0",
+          "pyarrow": "19.0.1"
+        },
+        "maven": {
+          "packages": [
+            "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.7",
+            "io.graphframes:graphframes-spark3_2.12:0.12.3"
+          ],
+          "scala": "2.12.18"
+        },
+        "jars_sha256": {
+          "com.google.code.findbugs_jsr305-3.0.0.jar": "bec0b24dcb23f9670172724826584802b80ae6cbdaba03bdebdef9327b962f6a",
+          "commons-logging_commons-logging-1.1.3.jar": "70903f6fc82e9908c8da9f20443f61d90f0870a312642991fe8462a0b9391784",
+          "io.graphframes_graphframes-graphx-spark3_2.12-0.12.3.jar": "8bbd2bbb4c7a3b137e51b4f32f49a30a2ccf70eeb07b452cffa20090dd481b96",
+          "io.graphframes_graphframes-spark3_2.12-0.12.3.jar": "69d7909628caf42bcbe1c7e6e5a5a0901040d00583738d931af41bd72af1d3dc",
+          "org.apache.commons_commons-pool2-2.11.1.jar": "ea0505ee7515e58b1ac0e686e4d1a5d9f7d808e251a61bc371aa0595b9963f83",
+          "org.apache.datasketches_datasketches-java-6.2.0.jar": "1b55103e1f7564150a0867eca4ce3bca13cd5935a32c199a5e738f8c5c24901a",
+          "org.apache.datasketches_datasketches-memory-3.0.2.jar": "a3dbdec4de16bf2b0a4c9b1b253bd4064d587675fc76063f8972cdfa104c66cb",
+          "org.apache.hadoop_hadoop-client-api-3.3.4.jar": "e513d71b78086b5caaa439f4402b43e20df01446d56b66084ad419452878701c",
+          "org.apache.hadoop_hadoop-client-runtime-3.3.4.jar": "9377a68071137ae5f5c8cdc2ed20d6f904a1df4d06df26b47ed8872a1b0d8d47",
+          "org.apache.kafka_kafka-clients-3.4.1.jar": "9d0a9058c8ede79db6e54ae378ed16fe8d1bead2894635a4aa6aa0b7981668c6",
+          "org.apache.spark_spark-sql-kafka-0-10_2.12-3.5.7.jar": "184f8bd4a3cd22299c49090d88b894f81fd7546b4ee64879519a0d76a685dbb8",
+          "org.apache.spark_spark-token-provider-kafka-0-10_2.12-3.5.7.jar": "9701914db5c6d09628b58d2d2c1ccd2c9ea28f32f83dd6cb21f98b8237531ff4",
+          "org.lz4_lz4-java-1.8.0.jar": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+          "org.slf4j_slf4j-api-2.0.7.jar": "5d6298b93a1905c32cda6478808ac14c2d4a47e91535e53c41f7feeb85d946f4",
+          "org.xerial.snappy_snappy-java-1.1.10.5.jar": "0f3f1857ed33116583f480b4df5c0218836c47bfbc9c6221c0d73f356decf37b"
+        },
+        "python_resolved": [
+          "altair==6.3.0",
+          "anyio==4.16.0",
+          "attrs==26.1.0",
+          "certifi==2026.11.20",
+          "charset-normalizer==3.5.3",
+          "click==8.5.1",
+          "confluent-kafka==2.16.0",
+          "dnspython==2.9.2",
+          "graphframes-py==0.12.3",
+          "h11==0.16.0",
+          "idna==3.21",
+          "itsdangerous==2.2.0",
+          "Jinja2==3.1.6",
+          "jsonschema==4.26.0",
+          "jsonschema-specifications==2025.9.1",
+          "kafka-python==2.2.15",
+          "MarkupSafe==3.0.4",
+          "narwhals==2.30.0",
+          "numpy==2.4.6",
+          "packaging==26.4",
+          "pandas==3.1.0",
+          "pillow==13.0.0",
+          "pip==24.0",
+          "protobuf==7.36.2",
+          "py4j==0.10.9.7",
+          "pyarrow==19.0.1",
+          "pydeck==0.9.3",
+          "pymongo==4.10.1",
+          "pyspark==3.5.7",
+          "python-dateutil==4.0.0",
+          "python-multipart==0.0.34",
+          "pytz==2025.2",
+          "referencing==0.37.0",
+          "requests==2.34.2",
+          "rpds-py==2026.9.1",
+          "setuptools==79.0.1",
+          "starlette==1.10.0",
+          "streamlit==1.68.0",
+          "typing_extensions==4.16.0",
+          "tzdata==2025.2",
+          "urllib3==2.8.0",
+          "uvicorn==0.55.0",
+          "watchdog==7.1.1",
+          "websockets==17.4",
+          "wheel==0.45.1"
+        ],
+        "spark": "3.5.7",
+        "scala": "2.12.18",
+        "java": "17.0.21.1",
+        "hadoop_client": "3.3.4",
+        "mongodb_server": "8.0.17"
+      },
+      "metrics": [
+        {
+          "name": "worker_cgroup_peak_memory",
+          "value": 1147027456,
+          "unit": "bytes",
+          "sample_count": 1
+        }
+      ],
+      "observed_resource_samples": {
+        "mongo": {
+          "observed_memory_mib_max": 190.7,
+          "observed_cpu_percent_max": 0.53,
+          "sample_count": 3
+        },
+        "kafka": {
+          "observed_memory_mib_max": 325.5,
+          "observed_cpu_percent_max": 104.84,
+          "sample_count": 3
+        },
+        "hdfs": {
+          "observed_memory_mib_max": 562.6,
+          "observed_cpu_percent_max": 19.68,
+          "sample_count": 3
+        },
+        "worker": {
+          "observed_memory_mib_max": 915.0,
+          "observed_cpu_percent_max": 548.57,
+          "sample_count": 2
+        }
+      },
+      "resource_sample_gaps": 1,
+      "images": {
+        "kafka": {
+          "requested": "apache/kafka:3.9.1@sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed",
+          "image_id": "sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed",
+          "repo_digests": [
+            "apache/kafka@sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed"
+          ],
+          "architecture": "amd64",
+          "os": "linux",
+          "size_bytes": 562654878
+        },
+        "hdfs": {
+          "requested": "apache/hadoop:3.4.1@sha256:69ffa97339aff768c4e6120c3fb27aa04c121402b1c8158408a5fb5be586a30e",
+          "image_id": "sha256:69ffa97339aff768c4e6120c3fb27aa04c121402b1c8158408a5fb5be586a30e",
+          "repo_digests": [
+            "apache/hadoop@sha256:69ffa97339aff768c4e6120c3fb27aa04c121402b1c8158408a5fb5be586a30e"
+          ],
+          "architecture": "amd64",
+          "os": "linux",
+          "size_bytes": 3304841566
+        },
+        "mongo": {
+          "requested": "mongo:8.0.17@sha256:9814652e33f0cf8b9fddea8b46dfc9d8e19b130dcfdd7b510ca58bb0d40c8b71",
+          "image_id": "sha256:9814652e33f0cf8b9fddea8b46dfc9d8e19b130dcfdd7b510ca58bb0d40c8b71",
+          "repo_digests": [
+            "mongo@sha256:9814652e33f0cf8b9fddea8b46dfc9d8e19b130dcfdd7b510ca58bb0d40c8b71"
+          ],
+          "architecture": "amd64",
+          "os": "linux",
+          "size_bytes": 1235729340
+        },
+        "worker": {
+          "requested": "freewaypulse-f02:e89cf550f09bbec9",
+          "image_id": "sha256:2058f713f16413112272059659416ac403253b98daa35b9f70581dc3ced2398c",
+          "repo_digests": [
+            "freewaypulse-f02@sha256:2058f713f16413112272059659416ac403253b98daa35b9f70581dc3ced2398c"
+          ],
+          "architecture": "amd64",
+          "os": "linux",
+          "size_bytes": 2181956311
+        }
+      },
+      "original_evidence_directory": "reports/F02/f02-local-20261205-d",
+      "original_file_sha256": {
+        "manifest.json": "d9de91e739d07c7913a6dce75a05b226640dda2eb93bf26825e1aaf9974c84ec",
+        "results.json": "9c9b42353798710e000d374e935b561da93d679a51218d0a3efcbc1824030834",
+        "images.json": "5ba77384081b61da26528bfd2dc86f23d4f0874ec47e5c99edd64fc406124618",
+        "resources.json": "ff28607ec0be473a5b3fac60e3added346cb106f551f3e7500d033408a59f41e",
+        "kafka-progress.json": "255ccd0cbe1e87ad5001ab7e2e72e2e0de3813d6e3452199d144393f7f6249d0"
+      }
+    }
+  ],
+  "limitations": [
+    "Development component checks, not F03 shared-PC or P02 Kubernetes/capacity acceptance.",
+    "F03 inventory, host access and downstream/lead review still required for final F02 acceptance.",
+    "Tiny synthetic data; no PORTAL acquisition, model training or real-road graph claims.",
+    "Disposable HDFS one NameNode/one DataNode; no HA, backup or physical-host fault-tolerance claim.",
+    "Mongo generic conditional-update fixture is not P01 serving/concurrency implementation.",
+    "Private single-host test network; Mongo auth checked, Kafka/HDFS TLS/production ACLs belong to P02/P03.",
+    "Resource samples report observed container usage, not shared-PC headroom or sustained performance.",
+    "CI workflow added but not executed/published in this local task."
+  ],
+  "failed_attempts": [
+    {
+      "run_id": "f02-local-20261205-a",
+      "reason": "Streamlit 1.51.0 requires pandas<3; existing pandas3.1.0 preserved; chose1.68.0."
+    },
+    {
+      "run_id": "f02-local-20261205-b",
+      "reason": "Temporary Kafka AdminClient lifetime and transient Docker stats EOF; corrected and rerun."
+    }
+  ]
+}

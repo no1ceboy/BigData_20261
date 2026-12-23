@@ -1,0 +1,282 @@
+[
+  {
+    "case": "lane_a",
+    "synthetic": true,
+    "raw": {
+      "id": 1,
+      "detector_id": 9001,
+      "starttime": "2026-11-02T00:00:00-08:00",
+      "resolution": "00:05:00",
+      "speed": 60,
+      "occupancy": 5,
+      "volume": 10,
+      "countreadings": 15
+    }
+  },
+  {
+    "case": "lane_b",
+    "synthetic": true,
+    "raw": {
+      "id": 2,
+      "detector_id": 9002,
+      "starttime": "2026-11-02T00:00:00-08:00",
+      "resolution": "00:05:00",
+      "speed": 30,
+      "occupancy": 5,
+      "volume": 10,
+      "countreadings": 15
+    }
+  },
+  {
+    "case": "ramp_same_station_number",
+    "synthetic": true,
+    "raw": {
+      "id": 3,
+      "detector_id": 9003,
+      "starttime": "2026-11-02T00:00:00-08:00",
+      "resolution": "00:05:00",
+      "speed": 20,
+      "occupancy": 5,
+      "volume": 10,
+      "countreadings": 15
+    }
+  },
+  {
+    "case": "exact_duplicate",
+    "synthetic": true,
+    "raw": {
+      "id": 1,
+      "detector_id": 9001,
+      "starttime": "2026-11-02T00:00:00-08:00",
+      "resolution": "00:05:00",
+      "speed": 60,
+      "occupancy": 5,
+      "volume": 10,
+      "countreadings": 15
+    }
+  },
+  {
+    "case": "missing_speed",
+    "synthetic": true,
+    "raw": {
+      "id": 5,
+      "detector_id": 9001,
+      "starttime": "2026-11-02T00:05:00-08:00",
+      "resolution": "00:05:00",
+      "speed": null,
+      "occupancy": 5,
+      "volume": 10,
+      "countreadings": 15
+    }
+  },
+  {
+    "case": "invalid_occupancy",
+    "synthetic": true,
+    "raw": {
+      "id": 6,
+      "detector_id": 9002,
+      "starttime": "2026-11-02T00:05:00-08:00",
+      "resolution": "00:05:00",
+      "speed": 40,
+      "occupancy": 6553,
+      "volume": 10,
+      "countreadings": 15
+    }
+  },
+  {
+    "case": "negative_volume",
+    "synthetic": true,
+    "raw": {
+      "id": 7,
+      "detector_id": 9001,
+      "starttime": "2026-11-02T00:10:00-08:00",
+      "resolution": "00:05:00",
+      "speed": 50,
+      "occupancy": 5,
+      "volume": -1,
+      "countreadings": 15
+    }
+  },
+  {
+    "case": "incomplete_count",
+    "synthetic": true,
+    "raw": {
+      "id": 8,
+      "detector_id": 9002,
+      "starttime": "2026-11-02T00:10:00-08:00",
+      "resolution": "00:05:00",
+      "speed": 30,
+      "occupancy": 5,
+      "volume": 10,
+      "countreadings": 7
+    }
+  },
+  {
+    "case": "future_arrives_first",
+    "synthetic": true,
+    "raw": {
+      "id": 9,
+      "detector_id": 9001,
+      "starttime": "2026-11-02T00:20:00-08:00",
+      "resolution": "00:05:00",
+      "speed": 60,
+      "occupancy": 5,
+      "volume": 10,
+      "countreadings": 15
+    }
+  },
+  {
+    "case": "late_earlier_interval",
+    "synthetic": true,
+    "raw": {
+      "id": 10,
+      "detector_id": 9001,
+      "starttime": "2026-11-02T00:15:00-08:00",
+      "resolution": "00:05:00",
+      "speed": 55,
+      "occupancy": 5,
+      "volume": 10,
+      "countreadings": 15
+    }
+  },
+  {
+    "case": "dst_first_hour",
+    "synthetic": true,
+    "raw": {
+      "id": 11,
+      "detector_id": 9001,
+      "starttime": "2026-11-01T01:30:00-07:00",
+      "resolution": "00:05:00",
+      "speed": 40,
+      "occupancy": 5,
+      "volume": 10,
+      "countreadings": 15
+    }
+  },
+  {
+    "case": "dst_second_hour",
+    "synthetic": true,
+    "raw": {
+      "id": 12,
+      "detector_id": 9001,
+      "starttime": "2026-11-01T01:30:00-08:00",
+      "resolution": "00:05:00",
+      "speed": 45,
+      "occupancy": 5,
+      "volume": 10,
+      "countreadings": 15
+    }
+  },
+  {
+    "case": "unknown_metadata",
+    "synthetic": true,
+    "raw": {
+      "id": 13,
+      "detector_id": 9998,
+      "starttime": "2026-11-02T00:00:00-08:00",
+      "resolution": "00:05:00",
+      "speed": 60,
+      "occupancy": 5,
+      "volume": 10,
+      "countreadings": 15
+    }
+  },
+  {
+    "case": "ambiguous_metadata",
+    "synthetic": true,
+    "raw": {
+      "id": 14,
+      "detector_id": 9999,
+      "starttime": "2026-11-02T00:00:00-08:00",
+      "resolution": "00:05:00",
+      "speed": 60,
+      "occupancy": 5,
+      "volume": 10,
+      "countreadings": 15
+    }
+  },
+  {
+    "case": "unknown_reading_expectation",
+    "synthetic": true,
+    "raw": {
+      "id": 15,
+      "detector_id": 9004,
+      "starttime": "2026-11-02T00:00:00-08:00",
+      "resolution": "00:05:00",
+      "speed": 60,
+      "occupancy": 5,
+      "volume": 10,
+      "countreadings": 7
+    }
+  },
+  {
+    "case": "conflict_original",
+    "synthetic": true,
+    "raw": {
+      "id": 16,
+      "detector_id": 9001,
+      "starttime": "2026-11-02T00:25:00-08:00",
+      "resolution": "00:05:00",
+      "speed": 60,
+      "occupancy": 5,
+      "volume": 10,
+      "countreadings": 15
+    }
+  },
+  {
+    "case": "conflict_correction",
+    "synthetic": true,
+    "raw": {
+      "id": 17,
+      "detector_id": 9001,
+      "starttime": "2026-11-02T00:25:00-08:00",
+      "resolution": "00:05:00",
+      "speed": 10,
+      "occupancy": 5,
+      "volume": 10,
+      "countreadings": 15
+    }
+  },
+  {
+    "case": "suspicious_speed",
+    "synthetic": true,
+    "raw": {
+      "id": 18,
+      "detector_id": 9002,
+      "starttime": "2026-11-02T00:20:00-08:00",
+      "resolution": "00:05:00",
+      "speed": 150,
+      "occupancy": 5,
+      "volume": 10,
+      "countreadings": 15
+    }
+  },
+  {
+    "case": "negative_speed",
+    "synthetic": true,
+    "raw": {
+      "id": 19,
+      "detector_id": 9002,
+      "starttime": "2026-11-02T00:25:00-08:00",
+      "resolution": "00:05:00",
+      "speed": -1,
+      "occupancy": 5,
+      "volume": 10,
+      "countreadings": 15
+    }
+  },
+  {
+    "case": "invalid_count",
+    "synthetic": true,
+    "raw": {
+      "id": 20,
+      "detector_id": 9004,
+      "starttime": "2026-11-02T00:05:00-08:00",
+      "resolution": "00:05:00",
+      "speed": 60,
+      "occupancy": 5,
+      "volume": 10,
+      "countreadings": -1
+    }
+  }
+]

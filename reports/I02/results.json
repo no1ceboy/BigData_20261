@@ -1,0 +1,262 @@
+{
+  "dataset_id": "synthetic-phase03",
+  "passed": true,
+  "total_checks": 40,
+  "passed_checks": 40,
+  "failed_checks": [],
+  "stage_counts": {
+    "raw_rows": 20,
+    "kafka_messages": 20,
+    "unique_revisions": 19,
+    "unique_logical_events": 18,
+    "served_windows": 1
+  },
+  "assertions": [
+    {
+      "check_id": "raw_rows",
+      "expected": 20,
+      "actual": 20,
+      "passed": true
+    },
+    {
+      "check_id": "unique_logical_events",
+      "expected": 18,
+      "actual": 18,
+      "passed": true
+    },
+    {
+      "check_id": "unique_revisions",
+      "expected": 19,
+      "actual": 19,
+      "passed": true
+    },
+    {
+      "check_id": "exact_duplicate_rows",
+      "expected": 1,
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "check_id": "unresolved_conflict_events",
+      "expected": 1,
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "check_id": "dst_utc",
+      "expected": [
+        "2026-11-01T08:30:00Z",
+        "2026-11-01T09:30:00Z"
+      ],
+      "actual": [
+        "2026-11-01T08:30:00Z",
+        "2026-11-01T09:30:00Z"
+      ],
+      "passed": true
+    },
+    {
+      "check_id": "lane_a.usable_speed_mph",
+      "expected": 60,
+      "actual": 60.0,
+      "passed": true
+    },
+    {
+      "check_id": "lane_a.usable_occupancy_pct",
+      "expected": 5,
+      "actual": 5.0,
+      "passed": true
+    },
+    {
+      "check_id": "lane_a.station_key",
+      "expected": "portal:freeway:42",
+      "actual": "portal:freeway:42",
+      "passed": true
+    },
+    {
+      "check_id": "lane_b.usable_speed_mph",
+      "expected": 30,
+      "actual": 30.0,
+      "passed": true
+    },
+    {
+      "check_id": "lane_b.station_key",
+      "expected": "portal:freeway:42",
+      "actual": "portal:freeway:42",
+      "passed": true
+    },
+    {
+      "check_id": "ramp_same_station_number.station_key",
+      "expected": "portal:ramp:42",
+      "actual": "portal:ramp:42",
+      "passed": true
+    },
+    {
+      "check_id": "missing_speed.usable_speed_mph",
+      "expected": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "check_id": "missing_speed.flag.missing_speed",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check_id": "invalid_occupancy.usable_speed_mph",
+      "expected": 40,
+      "actual": 40.0,
+      "passed": true
+    },
+    {
+      "check_id": "invalid_occupancy.usable_occupancy_pct",
+      "expected": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "check_id": "invalid_occupancy.flag.invalid_occupancy",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check_id": "negative_volume.usable_speed_mph",
+      "expected": 50,
+      "actual": 50.0,
+      "passed": true
+    },
+    {
+      "check_id": "negative_volume.flag.negative_volume",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check_id": "incomplete_count.usable_speed_mph",
+      "expected": 30,
+      "actual": 30.0,
+      "passed": true
+    },
+    {
+      "check_id": "incomplete_count.flag.incomplete_readings",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check_id": "unknown_metadata.station_key",
+      "expected": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "check_id": "unknown_metadata.flag.unknown_metadata",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check_id": "ambiguous_metadata.station_key",
+      "expected": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "check_id": "ambiguous_metadata.flag.ambiguous_metadata",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check_id": "unknown_reading_expectation.flag.unknown_expected_readings",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check_id": "conflict_original.trusted_analytics_eligible",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "check_id": "conflict_original.flag.conflicting_revision",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check_id": "conflict_correction.trusted_analytics_eligible",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "check_id": "conflict_correction.flag.conflicting_revision",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check_id": "suspicious_speed.usable_speed_mph",
+      "expected": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "check_id": "suspicious_speed.flag.suspicious_speed_high",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check_id": "negative_speed.usable_speed_mph",
+      "expected": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "check_id": "negative_speed.flag.invalid_speed_negative",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check_id": "invalid_count.flag.invalid_countreadings",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check_id": "publish_stream",
+      "expected": "inserted",
+      "actual": "inserted",
+      "passed": true
+    },
+    {
+      "check_id": "publish_batch_supersedes_stream",
+      "expected": "replaced",
+      "actual": "replaced",
+      "passed": true
+    },
+    {
+      "check_id": "stale_stream_rejected",
+      "expected": "stale",
+      "actual": "stale",
+      "passed": true
+    },
+    {
+      "check_id": "dashboard_reads_batch_layer",
+      "expected": "batch",
+      "actual": "batch",
+      "passed": true
+    },
+    {
+      "check_id": "station_42_mean_speed",
+      "expected": 45.0,
+      "actual": 45.0,
+      "passed": true
+    }
+  ]
+}

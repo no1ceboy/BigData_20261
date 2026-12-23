@@ -1,0 +1,35 @@
+{
+  "task_id": "D01",
+  "run_id": "d01-metadata-d01-v1",
+  "git_sha": "98ce1a0bad1eb0200ec5a83805ec9e666e9fc245",
+  "command": "src\\freewaypulse\\data\\metadata.py --config configs/d01_metadata_local_config.json",
+  "started_at_utc": "2026-12-06T15:54:58Z",
+  "completed_at_utc": "2026-12-06T15:55:00Z",
+  "environment": {
+    "python_version": "3.14.4",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "input_hashes": {
+    "raw/highways.json": "722855db6d4a2b3bdd59a94d263d3bd4a143787cd336b7710206757a21727a98",
+    "raw/stations.json": "83aacf08f8b865738ca45160d7a47db49b938f7a12ef5eb43a1456ad18c43583",
+    "raw/detectors.json": "60a4181623322ce9ca8a812a6a34a8097fe173e13603cc491e4edbe0947537b8",
+    "raw/stationlist.json": "027b4da81f53250a9ad336d43fcccfe7f3addcf7986113f60313088ca8313b56"
+  },
+  "config_hash": "0b204e08340e0de72db67abe6ba614aceb805869945dfadc120a7956d2b687f3",
+  "seed": null,
+  "status": "passed",
+  "output_refs": [
+    "ROOT\\portal-2026-jun-nov\\metadata\\version=d01-v1\\manifest.json",
+    "ROOT\\portal-2026-jun-nov\\metadata\\version=d01-v1\\detectors.parquet",
+    "ROOT\\portal-2026-jun-nov\\metadata\\version=d01-v1\\stations.parquet",
+    "ROOT\\portal-2026-jun-nov\\metadata\\version=d01-v1\\edges.parquet",
+    "reports\\D01\\eligibility.json"
+  ],
+  "limitations": [
+    "PORTAL detectormetadata does not expose an explicit detectorclass; colliding freeway/ramp numeric station IDs without source-view evidence remain station_key=null (uncertain).",
+    "PORTAL stationmetadata projected geometry CRS is undeclared and excluded from EPSG:4326 lon/lat; only stationlist declared EPSG:4326 coordinates are used.",
+    "Directed road-network topology edges are not verified by current PORTAL metadata; edges.parquet is intentionally empty until verified.",
+    "expected_readings remains null unless verified by source/device metadata; volume units remain unresolved.",
+    "PORTAL API formal rate limits and redistribution/terms-of-use rights are not machine-published; bulk D03 acquisition remains approval-gated."
+  ]
+}

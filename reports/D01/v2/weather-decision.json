@@ -1,0 +1,663 @@
+{
+  "task_id": "D01",
+  "weather_version": "d01-weather-v2",
+  "metadata_version": "d01-v2",
+  "generated_at_utc": "2026-12-07T07:32:58Z",
+  "decision_status": "PILOT_FAILED_RECOMMEND_TRAFFIC_ONLY_FALLBACK",
+  "recommended_action": "RECOMMEND_TRAFFIC_ONLY_FALLBACK_PENDING_LEAD_APPROVAL",
+  "approval_status": "pending_lead_decision",
+  "lead_approval_required": true,
+  "g2_denominator_pending_lead_agreement": true,
+  "cohort_stations": [
+    "HIO",
+    "PDX",
+    "TTD"
+  ],
+  "recommended_fields": [],
+  "scope_exclusions": {
+    "excluded_non_cohort_station_rows": 0,
+    "excluded_out_of_window_rows": 0,
+    "excluded_by_station": {}
+  },
+  "gates": {
+    "G1_valid_metadata_and_mapping": {
+      "candidate_stations_validated": [
+        "HIO",
+        "PDX",
+        "TTD"
+      ],
+      "mapped_detector_rows": 0,
+      "unmapped_detector_rows": 272,
+      "unmapped_beyond_threshold_rows": 0,
+      "passed": false
+    },
+    "G2_issuance_coverage_ge_90pct": {
+      "threshold": 0.9,
+      "denominator_interpretation": "pending_lead_agreement",
+      "unsampled_or_unmapped_corridor_months": [
+        "I-205 NB|2026-06",
+        "I-205 NB|2026-07",
+        "I-205 NB|2026-08",
+        "I-205 NB|2026-09",
+        "I-205 NB|2026-10",
+        "I-205 NB|2026-11",
+        "I-5 NB|2026-06",
+        "I-5 NB|2026-07",
+        "I-5 NB|2026-08",
+        "I-5 NB|2026-09",
+        "I-5 NB|2026-10",
+        "I-5 NB|2026-11",
+        "I-84 EB|2026-06",
+        "I-84 EB|2026-07",
+        "I-84 EB|2026-08",
+        "I-84 EB|2026-09",
+        "I-84 EB|2026-10",
+        "I-84 EB|2026-11"
+      ],
+      "eligible_detector_issuance": {
+        "min_corridor_month_coverage": null,
+        "total_numerator": 0,
+        "total_denominator": 0,
+        "passed": false
+      },
+      "overall_corridor_issuance": {
+        "min_corridor_month_coverage": 0.0,
+        "total_numerator": 0,
+        "total_denominator": 940032,
+        "passed": false
+      },
+      "actual_min_corridor_month": 0.0,
+      "passed": false,
+      "note": "Contract does not settle whether G2 denominator is mapped weather-eligible detectors or all corridor detectors including unmapped; both numerators/denominators are reported and final gate acceptance remains pending lead agreement."
+    },
+    "G3_core_fields_ge_95pct": {
+      "threshold": 0.95,
+      "sample_count": 9356,
+      "actual": {
+        "temperature_c": 1.0,
+        "wind_mps": 0.9933,
+        "visibility_m": 0.9887
+      },
+      "passed": true
+    },
+    "G4_precip_ge_80pct": {
+      "threshold": 0.8,
+      "sample_count": 9356,
+      "actual": 1.0,
+      "passed": true,
+      "note": "If this gate fails, precipitation may be excluded while retaining core weather fields."
+    },
+    "G5_no_future_or_unresolved_conflicts": {
+      "future_joins": 0,
+      "unresolved_conflicts_static": 0,
+      "unresolved_conflict_tick_exposures": 0,
+      "rejected_invalid_publication_exposures": 0,
+      "passed": true
+    }
+  },
+  "mapping_summary": {
+    "mapping_version": "d01-weather-v2",
+    "max_distance_km": 50.0,
+    "total_detector_rows": 272,
+    "status_counts": {
+      "unmapped": 272
+    },
+    "by_corridor_station": {
+      "I-205 NB": {
+        "unmapped": 97
+      },
+      "I-5 NB": {
+        "unmapped": 112
+      },
+      "I-84 EB": {
+        "unmapped": 63
+      }
+    },
+    "distance_km_summary_by_corridor": {}
+  },
+  "corridor_month_coverage": {
+    "I-205 NB": {
+      "2026-06": {
+        "mapped_detector_count": 0,
+        "unmapped_detector_count": 97,
+        "mapped_station_detector_counts": {},
+        "eligible_detector_issuances": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        },
+        "overall_corridor_issuances": {
+          "numerator": 0,
+          "denominator": 55872,
+          "coverage": 0.0
+        },
+        "station_tick_diagnostic": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        }
+      },
+      "2026-07": {
+        "mapped_detector_count": 0,
+        "unmapped_detector_count": 97,
+        "mapped_station_detector_counts": {},
+        "eligible_detector_issuances": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        },
+        "overall_corridor_issuances": {
+          "numerator": 0,
+          "denominator": 55872,
+          "coverage": 0.0
+        },
+        "station_tick_diagnostic": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        }
+      },
+      "2026-08": {
+        "mapped_detector_count": 0,
+        "unmapped_detector_count": 97,
+        "mapped_station_detector_counts": {},
+        "eligible_detector_issuances": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        },
+        "overall_corridor_issuances": {
+          "numerator": 0,
+          "denominator": 55872,
+          "coverage": 0.0
+        },
+        "station_tick_diagnostic": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        }
+      },
+      "2026-09": {
+        "mapped_detector_count": 0,
+        "unmapped_detector_count": 97,
+        "mapped_station_detector_counts": {},
+        "eligible_detector_issuances": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        },
+        "overall_corridor_issuances": {
+          "numerator": 0,
+          "denominator": 55872,
+          "coverage": 0.0
+        },
+        "station_tick_diagnostic": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        }
+      },
+      "2026-10": {
+        "mapped_detector_count": 0,
+        "unmapped_detector_count": 97,
+        "mapped_station_detector_counts": {},
+        "eligible_detector_issuances": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        },
+        "overall_corridor_issuances": {
+          "numerator": 0,
+          "denominator": 55872,
+          "coverage": 0.0
+        },
+        "station_tick_diagnostic": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        }
+      },
+      "2026-11": {
+        "mapped_detector_count": 0,
+        "unmapped_detector_count": 97,
+        "mapped_station_detector_counts": {},
+        "eligible_detector_issuances": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        },
+        "overall_corridor_issuances": {
+          "numerator": 0,
+          "denominator": 55872,
+          "coverage": 0.0
+        },
+        "station_tick_diagnostic": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        }
+      }
+    },
+    "I-5 NB": {
+      "2026-06": {
+        "mapped_detector_count": 0,
+        "unmapped_detector_count": 112,
+        "mapped_station_detector_counts": {},
+        "eligible_detector_issuances": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        },
+        "overall_corridor_issuances": {
+          "numerator": 0,
+          "denominator": 64512,
+          "coverage": 0.0
+        },
+        "station_tick_diagnostic": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        }
+      },
+      "2026-07": {
+        "mapped_detector_count": 0,
+        "unmapped_detector_count": 112,
+        "mapped_station_detector_counts": {},
+        "eligible_detector_issuances": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        },
+        "overall_corridor_issuances": {
+          "numerator": 0,
+          "denominator": 64512,
+          "coverage": 0.0
+        },
+        "station_tick_diagnostic": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        }
+      },
+      "2026-08": {
+        "mapped_detector_count": 0,
+        "unmapped_detector_count": 112,
+        "mapped_station_detector_counts": {},
+        "eligible_detector_issuances": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        },
+        "overall_corridor_issuances": {
+          "numerator": 0,
+          "denominator": 64512,
+          "coverage": 0.0
+        },
+        "station_tick_diagnostic": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        }
+      },
+      "2026-09": {
+        "mapped_detector_count": 0,
+        "unmapped_detector_count": 112,
+        "mapped_station_detector_counts": {},
+        "eligible_detector_issuances": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        },
+        "overall_corridor_issuances": {
+          "numerator": 0,
+          "denominator": 64512,
+          "coverage": 0.0
+        },
+        "station_tick_diagnostic": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        }
+      },
+      "2026-10": {
+        "mapped_detector_count": 0,
+        "unmapped_detector_count": 112,
+        "mapped_station_detector_counts": {},
+        "eligible_detector_issuances": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        },
+        "overall_corridor_issuances": {
+          "numerator": 0,
+          "denominator": 64512,
+          "coverage": 0.0
+        },
+        "station_tick_diagnostic": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        }
+      },
+      "2026-11": {
+        "mapped_detector_count": 0,
+        "unmapped_detector_count": 112,
+        "mapped_station_detector_counts": {},
+        "eligible_detector_issuances": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        },
+        "overall_corridor_issuances": {
+          "numerator": 0,
+          "denominator": 64512,
+          "coverage": 0.0
+        },
+        "station_tick_diagnostic": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        }
+      }
+    },
+    "I-84 EB": {
+      "2026-06": {
+        "mapped_detector_count": 0,
+        "unmapped_detector_count": 63,
+        "mapped_station_detector_counts": {},
+        "eligible_detector_issuances": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        },
+        "overall_corridor_issuances": {
+          "numerator": 0,
+          "denominator": 36288,
+          "coverage": 0.0
+        },
+        "station_tick_diagnostic": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        }
+      },
+      "2026-07": {
+        "mapped_detector_count": 0,
+        "unmapped_detector_count": 63,
+        "mapped_station_detector_counts": {},
+        "eligible_detector_issuances": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        },
+        "overall_corridor_issuances": {
+          "numerator": 0,
+          "denominator": 36288,
+          "coverage": 0.0
+        },
+        "station_tick_diagnostic": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        }
+      },
+      "2026-08": {
+        "mapped_detector_count": 0,
+        "unmapped_detector_count": 63,
+        "mapped_station_detector_counts": {},
+        "eligible_detector_issuances": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        },
+        "overall_corridor_issuances": {
+          "numerator": 0,
+          "denominator": 36288,
+          "coverage": 0.0
+        },
+        "station_tick_diagnostic": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        }
+      },
+      "2026-09": {
+        "mapped_detector_count": 0,
+        "unmapped_detector_count": 63,
+        "mapped_station_detector_counts": {},
+        "eligible_detector_issuances": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        },
+        "overall_corridor_issuances": {
+          "numerator": 0,
+          "denominator": 36288,
+          "coverage": 0.0
+        },
+        "station_tick_diagnostic": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        }
+      },
+      "2026-10": {
+        "mapped_detector_count": 0,
+        "unmapped_detector_count": 63,
+        "mapped_station_detector_counts": {},
+        "eligible_detector_issuances": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        },
+        "overall_corridor_issuances": {
+          "numerator": 0,
+          "denominator": 36288,
+          "coverage": 0.0
+        },
+        "station_tick_diagnostic": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        }
+      },
+      "2026-11": {
+        "mapped_detector_count": 0,
+        "unmapped_detector_count": 63,
+        "mapped_station_detector_counts": {},
+        "eligible_detector_issuances": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        },
+        "overall_corridor_issuances": {
+          "numerator": 0,
+          "denominator": 36288,
+          "coverage": 0.0
+        },
+        "station_tick_diagnostic": {
+          "numerator": 0,
+          "denominator": 0,
+          "coverage": null
+        }
+      }
+    }
+  },
+  "exploratory_station_tick_diagnostic": {
+    "iem:OR_ASOS:HIO": {
+      "2026-06": {
+        "total_ticks": 576,
+        "matched": 0,
+        "weather_stale": 0,
+        "weather_missing": 576,
+        "coverage": 0.0
+      },
+      "2026-07": {
+        "total_ticks": 576,
+        "matched": 576,
+        "weather_stale": 0,
+        "weather_missing": 0,
+        "coverage": 1.0
+      },
+      "2026-08": {
+        "total_ticks": 576,
+        "matched": 576,
+        "weather_stale": 0,
+        "weather_missing": 0,
+        "coverage": 1.0
+      },
+      "2026-09": {
+        "total_ticks": 576,
+        "matched": 576,
+        "weather_stale": 0,
+        "weather_missing": 0,
+        "coverage": 1.0
+      },
+      "2026-10": {
+        "total_ticks": 576,
+        "matched": 335,
+        "weather_stale": 241,
+        "weather_missing": 0,
+        "coverage": 0.5816
+      },
+      "2026-11": {
+        "total_ticks": 576,
+        "matched": 381,
+        "weather_stale": 195,
+        "weather_missing": 0,
+        "coverage": 0.6615
+      }
+    },
+    "iem:OR_ASOS:PDX": {
+      "2026-06": {
+        "total_ticks": 576,
+        "matched": 576,
+        "weather_stale": 0,
+        "weather_missing": 0,
+        "coverage": 1.0
+      },
+      "2026-07": {
+        "total_ticks": 576,
+        "matched": 576,
+        "weather_stale": 0,
+        "weather_missing": 0,
+        "coverage": 1.0
+      },
+      "2026-08": {
+        "total_ticks": 576,
+        "matched": 576,
+        "weather_stale": 0,
+        "weather_missing": 0,
+        "coverage": 1.0
+      },
+      "2026-09": {
+        "total_ticks": 576,
+        "matched": 576,
+        "weather_stale": 0,
+        "weather_missing": 0,
+        "coverage": 1.0
+      },
+      "2026-10": {
+        "total_ticks": 576,
+        "matched": 576,
+        "weather_stale": 0,
+        "weather_missing": 0,
+        "coverage": 1.0
+      },
+      "2026-11": {
+        "total_ticks": 576,
+        "matched": 576,
+        "weather_stale": 0,
+        "weather_missing": 0,
+        "coverage": 1.0
+      }
+    },
+    "iem:OR_ASOS:TTD": {
+      "2026-06": {
+        "total_ticks": 576,
+        "matched": 576,
+        "weather_stale": 0,
+        "weather_missing": 0,
+        "coverage": 1.0
+      },
+      "2026-07": {
+        "total_ticks": 576,
+        "matched": 576,
+        "weather_stale": 0,
+        "weather_missing": 0,
+        "coverage": 1.0
+      },
+      "2026-08": {
+        "total_ticks": 576,
+        "matched": 576,
+        "weather_stale": 0,
+        "weather_missing": 0,
+        "coverage": 1.0
+      },
+      "2026-09": {
+        "total_ticks": 576,
+        "matched": 576,
+        "weather_stale": 0,
+        "weather_missing": 0,
+        "coverage": 1.0
+      },
+      "2026-10": {
+        "total_ticks": 576,
+        "matched": 576,
+        "weather_stale": 0,
+        "weather_missing": 0,
+        "coverage": 1.0
+      },
+      "2026-11": {
+        "total_ticks": 576,
+        "matched": 576,
+        "weather_stale": 0,
+        "weather_missing": 0,
+        "coverage": 1.0
+      }
+    }
+  },
+  "field_nonmissing_rates": {
+    "temperature_c": 1.0,
+    "wind_mps": 0.9933,
+    "visibility_m": 0.9887,
+    "precipitation": 1.0
+  },
+  "availability_lag_sensitivity": {
+    "5min": {
+      "eligible_min_corridor_month_coverage": null,
+      "overall_min_corridor_month_coverage": 0.0,
+      "total_matched_ticks": 9360,
+      "G2_eligible_passed": false
+    },
+    "15min": {
+      "eligible_min_corridor_month_coverage": null,
+      "overall_min_corridor_month_coverage": 0.0,
+      "total_matched_ticks": 9356,
+      "G2_eligible_passed": false
+    },
+    "30min": {
+      "eligible_min_corridor_month_coverage": null,
+      "overall_min_corridor_month_coverage": 0.0,
+      "total_matched_ticks": 9350,
+      "G2_eligible_passed": false
+    }
+  },
+  "pilot_sample_counts": {
+    "slices": 12,
+    "total_cohort_observations": 985,
+    "exact_duplicates_deduplicated": 0,
+    "unresolved_conflicts": 0,
+    "total_matched_ticks": 9356
+  },
+  "weather_manifest_path": "\\portal-2026-jun-nov\\manifests\\weather\\d01-weather-v2.json",
+  "limitations": [
+    "Bounded pilot covers sampled 24-hour slices (2 nonadjacent days per month), not full 6-month continuous acquisition; full coverage must be re-verified after D03 approval.",
+    "IEM ASOS export provides no historical publication timestamp; availability_at_utc uses conservative assumption observed_at + 15 minutes (5/15/30-min sensitivity reported; known publication timestamps are preserved when supplied).",
+    "Airport stations provide regional atmospheric context, not local pavement/roadway measurements; mapping requires lead review for corridor/terrain relevance.",
+    "Detectors with null/unverified EPSG:4326 station membership remain unmapped (weather_station_key=null) and are never treated as implicitly eligible or automatic weather matches.",
+    "The weather contract does not settle whether the G2 denominator is mapped weather-eligible detectors or all corridor detectors including unmapped; both calculations are reported and final acceptance requires lead agreement.",
+    "Automatic traffic-only fallback recommendation is NOT an approved decision until signed by the project lead.",
+    "IEM usage policy (https://mesonet.agron.iastate.edu/disclaimer.php) permits lawful reuse with attribution; recheck before redistribution."
+  ]
+}

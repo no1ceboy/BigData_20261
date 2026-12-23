@@ -1,0 +1,28 @@
+{
+  "task_id": "S03",
+  "run_id": "s03-portal-v1-fixture",
+  "git_sha": "d67a05986922519c8271878a88307b71e9fa6abb",
+  "command": "python -m freewaypulse.streaming.portal_streaming --config configs/s03_stream_fixture.json",
+  "started_at_utc": "2026-12-22T08:54:50Z",
+  "environment": {
+    "python_version": "3.11.4",
+    "platform": "win32"
+  },
+  "input_hashes": {
+    "input_path": "1ad21fe8d412dfb78f24361509a1faec765350ca1ac36dfb041ee7ab831822fc",
+    "metadata_path": "df293485ba4410ce64bc633471901172979a9c5995cee8c1d8216c90534660d1"
+  },
+  "config_hash": "98ba94d41ed510ffc4c3bfde31b6efec9fb0242653bbe5a12e51a586973c009a",
+  "seed": null,
+  "status": "passed",
+  "output_refs": [
+    "results.json",
+    "state-metrics.json",
+    "pending-corrections.json",
+    "provisional-gold.json"
+  ],
+  "limitations": [
+    "Complete output mode retains all groups in its domain; this demonstration explicitly constrains allowed_complete_detectors and max_complete_windows rather than claiming watermarks bound complete-mode state.",
+    "Live Kafka broker, HDFS checkpointing, MongoDB P01 publication, and A03 trained model serving belong to integrated acceptance (I02/P02/A03)."
+  ]
+}

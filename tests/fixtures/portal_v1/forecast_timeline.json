@@ -1,0 +1,103 @@
+{
+  "synthetic": true,
+  "availability_policy_version": "availability-v1",
+  "assumed_lag_seconds": 300,
+  "horizon_to_target_start_seconds": 900,
+  "interval_seconds": 300,
+  "measurements": [
+    {
+      "start": "2026-11-02T07:50:00Z",
+      "speed": 40,
+      "arrival": "2026-11-02T08:00:00Z"
+    },
+    {
+      "start": "2026-11-02T07:55:00Z",
+      "speed": 50,
+      "arrival": "2026-11-02T08:05:00Z"
+    },
+    {
+      "start": "2026-11-02T08:00:00Z",
+      "speed": 60,
+      "arrival": "2026-11-02T08:10:00Z"
+    },
+    {
+      "start": "2026-11-02T08:05:00Z",
+      "speed": 70,
+      "arrival": "2026-11-02T08:20:00Z"
+    },
+    {
+      "start": "2026-11-02T08:25:00Z",
+      "speed": 55,
+      "arrival": "2026-11-02T08:35:00Z"
+    }
+  ],
+  "issuances": [
+    {
+      "issuance": "2026-11-02T08:10:00Z",
+      "expected_usable_starts": [
+        "2026-11-02T07:50:00Z",
+        "2026-11-02T07:55:00Z",
+        "2026-11-02T08:00:00Z"
+      ],
+      "anchor": "2026-11-02T08:00:00Z",
+      "persistence": 60,
+      "target_start": "2026-11-02T08:25:00Z",
+      "target_end": "2026-11-02T08:30:00Z",
+      "target": 55
+    },
+    {
+      "issuance": "2026-11-02T08:15:00Z",
+      "expected_usable_starts": [
+        "2026-11-02T07:50:00Z",
+        "2026-11-02T07:55:00Z",
+        "2026-11-02T08:00:00Z"
+      ],
+      "anchor": "2026-11-02T08:05:00Z",
+      "persistence": null,
+      "target_start": "2026-11-02T08:30:00Z",
+      "target_end": "2026-11-02T08:35:00Z",
+      "target": null
+    }
+  ],
+  "split_boundary_cases": [
+    {
+      "issuance": "2026-09-30T06:40:00Z",
+      "split_start": "2026-09-01T07:00:00Z",
+      "split_end": "2026-09-30T07:00:00Z",
+      "interval_fits": true,
+      "label_available_by_boundary": false
+    },
+    {
+      "issuance": "2026-09-30T06:35:00Z",
+      "split_start": "2026-09-01T07:00:00Z",
+      "split_end": "2026-09-30T07:00:00Z",
+      "interval_fits": true,
+      "label_available_by_boundary": true
+    },
+    {
+      "issuance": "2026-09-30T06:45:00Z",
+      "split_start": "2026-09-01T07:00:00Z",
+      "split_end": "2026-09-30T07:00:00Z",
+      "interval_fits": false,
+      "label_available_by_boundary": false
+    }
+  ],
+  "revision_example": {
+    "event_start": "2026-11-02T08:00:00Z",
+    "original_speed": 60,
+    "revision_speed": 10,
+    "revision_known_at": "2026-11-02T08:40:00Z",
+    "issuance": "2026-11-02T08:10:00Z",
+    "expected_issued_persistence": 60
+  },
+  "dst_boundaries": [
+    {
+      "local": "2026-11-01T00:00:00-07:00",
+      "utc": "2026-11-01T07:00:00Z"
+    },
+    {
+      "local": "2026-12-01T00:00:00-08:00",
+      "utc": "2026-12-01T08:00:00Z"
+    }
+  ]
+}

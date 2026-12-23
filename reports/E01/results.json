@@ -1,0 +1,11 @@
+{
+  "task_id": "E01",
+  "seed": 2026,
+  "sample_count": 10,
+  "injected_defect_count": 1,
+  "flag_precision": 1.0,
+  "flag_recall": 1.0,
+  "carry_forward_recovered_count": 0,
+  "carry_forward_mae": null,
+  "carry_forward_rmse": null
+}

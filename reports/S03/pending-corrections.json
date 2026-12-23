@@ -1,0 +1,87 @@
+[
+  {
+    "event_id": "portal:detector:9001|2026-11-01T08:30:00Z|300",
+    "detector_key": "portal:detector:9001",
+    "station_key": "portal:freeway:42",
+    "event_time_utc": "2026-11-01T08:30:00Z",
+    "revision_ids": [
+      "portal:detector:9001|2026-11-01T08:30:00Z|300|9726c06a00a33fadacdaf090a682f0bd46b42096f7d5c1c5a0554ddf1d8111ac"
+    ],
+    "reason": "late_beyond_watermark",
+    "watermark_at_drop_utc": "2026-11-02T08:10:00Z",
+    "batch_id": 2
+  },
+  {
+    "event_id": "portal:detector:9001|2026-11-01T09:30:00Z|300",
+    "detector_key": "portal:detector:9001",
+    "station_key": "portal:freeway:42",
+    "event_time_utc": "2026-11-01T09:30:00Z",
+    "revision_ids": [
+      "portal:detector:9001|2026-11-01T09:30:00Z|300|1c896a5e3e35699512b90a153e123f9bb33e98dbb1bc33cb87b192f571d341d6"
+    ],
+    "reason": "late_beyond_watermark",
+    "watermark_at_drop_utc": "2026-11-02T08:10:00Z",
+    "batch_id": 2
+  },
+  {
+    "event_id": "portal:detector:9998|2026-11-02T08:00:00Z|300",
+    "detector_key": "portal:detector:9998",
+    "station_key": null,
+    "event_time_utc": "2026-11-02T08:00:00Z",
+    "revision_ids": [
+      "portal:detector:9998|2026-11-02T08:00:00Z|300|6068e64ca9cfb445f3189e94ead07ecf80762c99c8f3ab7f512840af2d1f20a2"
+    ],
+    "reason": "late_beyond_watermark",
+    "watermark_at_drop_utc": "2026-11-02T08:10:00Z",
+    "batch_id": 2
+  },
+  {
+    "event_id": "portal:detector:9999|2026-11-02T08:00:00Z|300",
+    "detector_key": "portal:detector:9999",
+    "station_key": null,
+    "event_time_utc": "2026-11-02T08:00:00Z",
+    "revision_ids": [
+      "portal:detector:9999|2026-11-02T08:00:00Z|300|807e6b58abeffa274d178cf0ba823744d3498618983ace29aaee1825856458ba"
+    ],
+    "reason": "late_beyond_watermark",
+    "watermark_at_drop_utc": "2026-11-02T08:10:00Z",
+    "batch_id": 2
+  },
+  {
+    "event_id": "portal:detector:9004|2026-11-02T08:00:00Z|300",
+    "detector_key": "portal:detector:9004",
+    "station_key": "portal:freeway:43",
+    "event_time_utc": "2026-11-02T08:00:00Z",
+    "revision_ids": [
+      "portal:detector:9004|2026-11-02T08:00:00Z|300|4d020bd86dc53885940ef8050aeee7345fe2d5c4b62ecae92e8060a7762830da"
+    ],
+    "reason": "late_beyond_watermark",
+    "watermark_at_drop_utc": "2026-11-02T08:10:00Z",
+    "batch_id": 2
+  },
+  {
+    "event_id": "portal:detector:9001|2026-11-02T08:25:00Z|300",
+    "detector_key": "portal:detector:9001",
+    "station_key": "portal:freeway:42",
+    "event_time_utc": "2026-11-02T08:25:00Z",
+    "revision_ids": [
+      "portal:detector:9001|2026-11-02T08:25:00Z|300|839d4614821c5fb825a08a48f2cf2a9375d2e39a1b969b5f4c479b3116f66eeb",
+      "portal:detector:9001|2026-11-02T08:25:00Z|300|b9efb7359710f371282d78a927dd2d7fb03f70adf547e60f29a16e1ac3304f99"
+    ],
+    "reason": "conflicting_revision",
+    "watermark_at_drop_utc": "2026-11-02T08:15:00Z",
+    "batch_id": 3
+  },
+  {
+    "event_id": "portal:detector:9004|2026-11-02T08:05:00Z|300",
+    "detector_key": "portal:detector:9004",
+    "station_key": "portal:freeway:43",
+    "event_time_utc": "2026-11-02T08:05:00Z",
+    "revision_ids": [
+      "portal:detector:9004|2026-11-02T08:05:00Z|300|d107fde6223cf1d8dbd5fd88c805c99641d0f42254cdc80bd09588378cc61c74"
+    ],
+    "reason": "late_beyond_watermark",
+    "watermark_at_drop_utc": "2026-11-02T08:10:00Z",
+    "batch_id": 3
+  }
+]

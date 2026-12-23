@@ -1,0 +1,37 @@
+{
+  "task_id": "D01",
+  "run_id": "d01-metadata-d01-v2",
+  "git_sha": "98ce1a0bad1eb0200ec5a83805ec9e666e9fc245",
+  "command": "src\\freewaypulse\\data\\metadata.py --config configs/d01_metadata_local.json",
+  "started_at_utc": "2026-12-07T07:32:41Z",
+  "completed_at_utc": "2026-12-07T07:32:42Z",
+  "environment": {
+    "python_version": "3.14.4",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "input_hashes": {
+    "raw/highways.json": "722855db6d4a2b3bdd59a94d263d3bd4a143787cd336b7710206757a21727a98",
+    "raw/stations.json": "83aacf08f8b865738ca45160d7a47db49b938f7a12ef5eb43a1456ad18c43583",
+    "raw/detectors.json": "60a4181623322ce9ca8a812a6a34a8097fe173e13603cc491e4edbe0947537b8",
+    "raw/stationlist.json": "027b4da81f53250a9ad336d43fcccfe7f3addcf7986113f60313088ca8313b56"
+  },
+  "config_hash": "e47c3545f528f0897f3c67ade720c472379f3338cd6fd01eee1a14b75f84a076",
+  "seed": null,
+  "status": "passed",
+  "output_refs": [
+    "\\portal-2026-jun-nov\\metadata\\version=d01-v2\\manifest.json",
+    "\\portal-2026-jun-nov\\metadata\\version=d01-v2\\detectors.parquet",
+    "\\portal-2026-jun-nov\\metadata\\version=d01-v2\\stations.parquet",
+    "\\portal-2026-jun-nov\\metadata\\version=d01-v2\\edges.parquet",
+    "reports\\D01\\v2\\eligibility.json"
+  ],
+  "limitations": [
+    "source_view_matched is reserved strictly for detector-, station-, and effective-interval-specific source-view evidence; map-only candidates without such evidence emit classification_status=uncertain with station_key=null and are retained separately in map_only_candidates.",
+    "PORTAL detectormetadata does not expose an explicit detectorclass; sampled Phase 00B chart checks are not extrapolated to other dates or corridors.",
+    "PORTAL stationmetadata projected geometry CRS is undeclared and excluded from EPSG:4326 lon/lat; only stationlist declared EPSG:4326 coordinates are used.",
+    "Date-only active_dates/start_date/end_date values lack source timezone offsets and are parsed at 00:00:00Z without assuming local timezone conversion; boundary ambiguity remains unresolved.",
+    "Directed road-network topology edges are not verified by current PORTAL metadata; edges.parquet is intentionally empty until verified.",
+    "expected_readings remains null unless verified by source/device metadata; volume units remain unresolved.",
+    "PORTAL API formal rate limits and redistribution/terms-of-use rights are not machine-published; bulk D03 acquisition remains approval-gated."
+  ]
+}

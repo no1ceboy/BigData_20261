@@ -1,0 +1,29 @@
+name: P01 storage acceptance
+on:
+  push:
+    branches: [feat/f02-p01]
+  pull_request:
+    paths: ['src/freewaypulse/storage/**', 'scripts/p01.py', 'deployment/p01/**', 'deployment/f02/**', 'requirements*.txt', 'tests/*storage*', '.github/workflows/p01.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  storage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Exact identities and validation
+        run: python -m unittest discover -s tests -p test_storage_identity.py -v
+      - name: Real storage races, public CLI, and persistent-volume recreation
+        run: python scripts/p01.py --run-id p01-ci-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p01-evidence
+          path: reports/P01/runs/

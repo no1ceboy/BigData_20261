@@ -1,0 +1,46 @@
+{
+  "description": "Hand-specified synthetic expectations; times are seconds relative to issuance. No acquired traffic or model results.",
+  "weather_rows": [
+    {"id": "older", "observed": -7200, "available": -6300, "arrival": -6300, "temperature_c": 8},
+    {"id": "eligible", "observed": -3600, "available": -2700, "arrival": -2700, "temperature_c": 10},
+    {"id": "not_published", "observed": -300, "available": 600, "arrival": 600, "temperature_c": 30},
+    {"id": "not_arrived", "observed": -1800, "available": -900, "arrival": 60, "temperature_c": 40},
+    {"id": "future_observation", "observed": 300, "available": -1, "arrival": -1, "temperature_c": 50},
+    {"id": "unresolved", "observed": -1200, "available": -300, "arrival": -300, "decision": 300, "temperature_c": 60}
+  ],
+  "expected_weather_id": "eligible",
+  "weather_units": {"tmpf": 68, "sknt": 10, "vsby": 1, "p01i": 0.1, "expected_c": 20, "expected_mps": 5.144444444, "expected_m": 1609.344, "expected_mm": 2.54},
+  "onset_cases": [
+    {"name": "first_low_second_slot", "anchor": 55, "preceding": 50, "future": [48,35,30], "label": 1, "status": "eligible", "lead_bounds_seconds": [300,600]},
+    {"name": "threshold_is_uncongested", "anchor": 40, "preceding": 40, "future": [40,41,55], "label": 0, "status": "eligible", "lead_bounds_seconds": null},
+    {"name": "missing_even_with_low", "anchor": 55, "preceding": 50, "future": [30,null,45], "label": null, "status": "incomplete_target", "lead_bounds_seconds": null},
+    {"name": "already_congested", "anchor": 55, "preceding": 30, "future": [30,31,32], "label": null, "status": "already_congested_at_issuance", "lead_bounds_seconds": null},
+    {"name": "online_low_anchor", "anchor": 39, "preceding": 50, "future": [48,35,30], "label": null, "status": "online_ineligible", "lead_bounds_seconds": null},
+    {"name": "missing_anchor", "anchor": null, "preceding": 50, "future": [48,35,30], "label": null, "status": "online_ineligible", "lead_bounds_seconds": null},
+    {"name": "missing_preceding", "anchor": 55, "preceding": null, "future": [48,35,30], "label": null, "status": "incomplete_target", "lead_bounds_seconds": null}
+  ],
+  "traffic_slots": [{"start": -1200, "speed": 40}, {"start": -600, "speed": 60}],
+  "expected_features": {"speed_now": 60, "speed_lag5": null, "speed_lag10": 40, "speed_mean_15": 50, "speed_std_15": 10, "coverage_15": 0.6666666666666666, "speed_delta5": null},
+  "prediction": {
+    "prediction_schema_version": 2,
+    "prediction_objective": "onset_15m",
+    "dataset_version": "synthetic-v2",
+    "detector_key": "synthetic:detector:1",
+    "issuance_time_utc": "2026-11-01T08:10:00Z",
+    "target_interval_start_utc": "2026-11-01T08:10:00Z",
+    "target_interval_end_utc": "2026-11-01T08:25:00Z",
+    "horizon_seconds": 900,
+    "model_id": "onset-fixture",
+    "feature_version": "feature-v2-traffic",
+    "availability_policy_version": "availability-v1",
+    "feature_snapshot_hash": "synthetic-snapshot",
+    "quality_flags": [],
+    "prediction_scope": "issued",
+    "evaluation_run_id": null,
+    "onset_probability": 0.7,
+    "warning": true,
+    "decision_threshold": 0.5,
+    "generated_at_utc": "2026-12-03T00:00:00Z",
+    "run_id": "synthetic-run"
+  }
+}

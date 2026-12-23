@@ -1,0 +1,498 @@
+{
+  "task_id": "P01",
+  "status": "passed",
+  "acceptance_scope": "local synthetic HDFS/MongoDB; downstream review pending",
+  "lightweight_tests": {
+    "passed": 59,
+    "failed": 0,
+    "reference": "lightweight-tests.txt"
+  },
+  "full_acceptance": {
+    "task_id": "P01",
+    "phase": "full",
+    "status": "passed",
+    "tests_run": 12,
+    "failed": 0,
+    "errors": 0,
+    "checks": [
+      {
+        "check_id": "__main__.MongoConcurrency.test_atomic_allocations_across_processes",
+        "assertions": [
+          {
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "expected": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32
+            ],
+            "actual": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32
+            ],
+            "passed": true
+          }
+        ]
+      },
+      {
+        "check_id": "__main__.MongoConcurrency.test_conflicting_run_binding_race",
+        "assertions": [
+          {
+            "expected": 4,
+            "actual": 4,
+            "passed": true
+          },
+          {
+            "expected": 1,
+            "actual": 1,
+            "passed": true
+          },
+          {
+            "expected": 1,
+            "actual": 1,
+            "passed": true
+          }
+        ]
+      },
+      {
+        "check_id": "__main__.MongoConcurrency.test_same_run_binding_races_and_gaps",
+        "assertions": [
+          {
+            "expected": 1,
+            "actual": 1,
+            "passed": true
+          },
+          {
+            "expected": 1,
+            "actual": 1,
+            "passed": true
+          }
+        ]
+      },
+      {
+        "check_id": "__main__.HdfsPublication.test_batch_precedence_pending_and_generation_race",
+        "assertions": [
+          {
+            "expected": "stale",
+            "actual": "stale",
+            "passed": true
+          },
+          {
+            "expected": 50.0,
+            "actual": 50.0,
+            "passed": true
+          },
+          {
+            "expected": true,
+            "actual": true,
+            "passed": true
+          },
+          {
+            "expected": true,
+            "actual": true,
+            "passed": true
+          },
+          {
+            "expected": "degraded",
+            "actual": "degraded",
+            "passed": true
+          },
+          {
+            "expected": [
+              "batch",
+              20.0,
+              false
+            ],
+            "actual": [
+              "batch",
+              20.0,
+              false
+            ],
+            "passed": true
+          },
+          {
+            "expected": "healthy",
+            "actual": "healthy",
+            "passed": true
+          },
+          {
+            "expected": "stale",
+            "actual": "stale",
+            "passed": true
+          },
+          {
+            "expected": "stale",
+            "actual": "stale",
+            "passed": true
+          },
+          {
+            "expected": 20.0,
+            "actual": 20.0,
+            "passed": true
+          }
+        ]
+      },
+      {
+        "check_id": "__main__.HdfsPublication.test_concurrent_publication_unique_insert_and_equal_conflict",
+        "assertions": [
+          {
+            "expected": 1,
+            "actual": 1,
+            "passed": true
+          },
+          {
+            "expected": 23,
+            "actual": 23,
+            "passed": true
+          },
+          {
+            "expected": 1,
+            "actual": 1,
+            "passed": true
+          },
+          {
+            "expected": "conflict",
+            "actual": "conflict",
+            "passed": true
+          },
+          {
+            "expected": 50.0,
+            "actual": 50.0,
+            "passed": true
+          }
+        ]
+      },
+      {
+        "check_id": "__main__.HdfsPublication.test_immutable_predictions_and_objectives",
+        "assertions": [
+          {
+            "expected": 3,
+            "actual": 3,
+            "passed": true
+          },
+          {
+            "expected": "retry",
+            "actual": "retry",
+            "passed": true
+          },
+          {
+            "expected": "synthetic-run",
+            "actual": "synthetic-run",
+            "passed": true
+          },
+          {
+            "expected": 3,
+            "actual": 3,
+            "passed": true
+          },
+          {
+            "expected": 2,
+            "actual": 2,
+            "passed": true
+          },
+          {
+            "expected": 1,
+            "actual": 1,
+            "passed": true
+          }
+        ]
+      },
+      {
+        "check_id": "__main__.HdfsPublication.test_incomplete_and_crash_resume",
+        "assertions": [
+          {
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "expected": 1,
+            "actual": 1,
+            "passed": true
+          },
+          {
+            "expected": [
+              "accepted"
+            ],
+            "actual": [
+              "accepted"
+            ],
+            "passed": true
+          },
+          {
+            "expected": "complete",
+            "actual": "complete",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "check_id": "__main__.HdfsPublication.test_partial_sink_crash_replay",
+        "assertions": [
+          {
+            "expected": 1,
+            "actual": 1,
+            "passed": true
+          },
+          {
+            "expected": [
+              "accepted",
+              "accepted",
+              "retry"
+            ],
+            "actual": [
+              "accepted",
+              "accepted",
+              "retry"
+            ],
+            "passed": true
+          },
+          {
+            "expected": 3,
+            "actual": 3,
+            "passed": true
+          }
+        ]
+      },
+      {
+        "check_id": "__main__.HdfsPublication.test_raw_weather_model_layout_and_corruption_detection",
+        "assertions": [
+          {
+            "expected": 53,
+            "actual": 53,
+            "passed": true
+          },
+          {
+            "expected": "91f9c1c8ca0544f1c8066348b04de082ce39f7211c585203400f5eef16be79dd",
+            "actual": "91f9c1c8ca0544f1c8066348b04de082ce39f7211c585203400f5eef16be79dd",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "check_id": "__main__.HdfsPublication.test_spark_frame_adapter_and_output_budget",
+        "assertions": [
+          {
+            "expected": "accepted",
+            "actual": "accepted",
+            "passed": true
+          },
+          {
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          }
+        ]
+      },
+      {
+        "check_id": "__main__.HdfsPublication.test_tombstone_and_quality_queries",
+        "assertions": [
+          {
+            "expected": 2,
+            "actual": 2,
+            "passed": true
+          },
+          {
+            "expected": 1,
+            "actual": 1,
+            "passed": true
+          },
+          {
+            "expected": [
+              true,
+              "UNKNOWN",
+              null
+            ],
+            "actual": [
+              true,
+              "UNKNOWN",
+              null
+            ],
+            "passed": true
+          }
+        ]
+      },
+      {
+        "check_id": "__main__.HdfsPublication.test_z_persist_snapshot",
+        "assertions": [
+          {
+            "name": "persisted_hdfs_bytes",
+            "value": 10708,
+            "unit": "bytes"
+          }
+        ]
+      }
+    ],
+    "elapsed_seconds": 57.532,
+    "failures": [],
+    "metrics": [
+      {
+        "name": "worker_cgroup_peak_memory",
+        "value": 1403035648,
+        "unit": "bytes",
+        "sample_count": 1
+      }
+    ]
+  },
+  "public_cli": {
+    "task_id": "P01",
+    "run_id": "persisted",
+    "status": "passed",
+    "config_sha256": "f56b6e527aa59cd46200a2fddefe4ba41e01859ccab7adbf75be8639aec5bcc2",
+    "outcomes": [
+      {
+        "key": "synthetic-p01-local-20261205-e-z_persist_snapshot|synthetic:detector:1|2026-11-01T08:00:00Z|300|quality-v1",
+        "outcome": "retry"
+      }
+    ],
+    "limitations": [
+      "Per-key publication; no cross-document transaction."
+    ]
+  },
+  "persistent_volume_recreation": {
+    "task_id": "P01",
+    "phase": "restore",
+    "status": "passed",
+    "tests_run": 1,
+    "failed": 0,
+    "errors": 0,
+    "checks": [],
+    "elapsed_seconds": 5.735,
+    "failures": [],
+    "metrics": [
+      {
+        "name": "worker_cgroup_peak_memory",
+        "value": 424648704,
+        "unit": "bytes",
+        "sample_count": 1
+      }
+    ]
+  },
+  "images": {
+    "worker": {
+      "id": "sha256:1a1970dcfcc927a14fc200611f1e7167e40ddfdf8c6be323718a433a485ed1c2",
+      "repo_digests": [
+        "freewaypulse-p01@sha256:1a1970dcfcc927a14fc200611f1e7167e40ddfdf8c6be323718a433a485ed1c2"
+      ],
+      "bytes": 2182098012
+    },
+    "hdfs": {
+      "id": "sha256:69ffa97339aff768c4e6120c3fb27aa04c121402b1c8158408a5fb5be586a30e",
+      "repo_digests": [
+        "apache/hadoop@sha256:69ffa97339aff768c4e6120c3fb27aa04c121402b1c8158408a5fb5be586a30e"
+      ],
+      "bytes": 3304841566
+    },
+    "mongo": {
+      "id": "sha256:9814652e33f0cf8b9fddea8b46dfc9d8e19b130dcfdd7b510ca58bb0d40c8b71",
+      "repo_digests": [
+        "mongo@sha256:9814652e33f0cf8b9fddea8b46dfc9d8e19b130dcfdd7b510ca58bb0d40c8b71"
+      ],
+      "bytes": 1235729340
+    }
+  },
+  "observed_resources": {
+    "mongo": {
+      "observed_memory_mib_max": 530.0,
+      "observed_cpu_percent_max": 86.03,
+      "sample_count": 17
+    },
+    "hdfs": {
+      "observed_memory_mib_max": 853.4,
+      "observed_cpu_percent_max": 280.17,
+      "sample_count": 17
+    },
+    "worker": {
+      "observed_memory_mib_max": 989.9,
+      "observed_cpu_percent_max": 244.67,
+      "sample_count": 15
+    }
+  },
+  "resource_sample_gaps": 0,
+  "original_evidence_directory": "reports/P01/runs/p01-local-20261205-e",
+  "original_sha256": {
+    "manifest.json": "17b25a6ee936fa4ca23db24b53b8237162bff9e96cde7cce8aaa260336500157",
+    "results-full.json": "2bf9dfe1f24ba0c00acc12be8944230e59f05d26cbfd0f973daec5071d8a28bc",
+    "results-restore.json": "80483df6f9b014b06c147c2e0879f19437e5e5826477d1783979f0ece3f07270",
+    "results-cli.json": "a2d82757bbe84887da008090ca5fd72330624185ac39eec5a4593dbf6c1d709f",
+    "resources.json": "1efb88e5a7b7edf166e51c7eee7b9e68d57bc3ed7974c7fa1a32d6f6d4af3f85",
+    "images.json": "c38b448e2096730ecfb5cb32bc4362a8c66d50091bd3951f61b321005f7addfd"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "task_id": "A04",
+  "engine": "graphframes-spark",
+  "network_source": "PeMS District 7 (Alternative B; PORTAL d01-v3 edges.parquet has 0 verified directed edges)",
+  "vertices": 1933,
+  "edges": 1888,
+  "connected_components": 45
+}

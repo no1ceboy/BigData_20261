@@ -1,0 +1,10 @@
+test_custom_thresholds_are_used (test_traffic_state.TrafficStateTests.test_custom_thresholds_are_used) ... ok
+test_empty_or_invalid_windows_are_not_classified (test_traffic_state.TrafficStateTests.test_empty_or_invalid_windows_are_not_classified) ... ok
+test_speed_thresholds_have_explicit_boundary_behavior (test_traffic_state.TrafficStateTests.test_speed_thresholds_have_explicit_boundary_behavior) ... ok
+test_thresholds_load_from_shared_environment (test_traffic_state.TrafficStateTests.test_thresholds_load_from_shared_environment) ... ok
+test_thresholds_must_be_in_strict_order (test_traffic_state.TrafficStateTests.test_thresholds_must_be_in_strict_order) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.013s
+
+OK

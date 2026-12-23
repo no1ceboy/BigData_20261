@@ -1,0 +1,93 @@
+{
+  "canonicalization": "portal-json-v1",
+  "vectors": [
+    {
+      "name": "equivalent integer",
+      "raw": "{\"speed\":1.00,\"id\":7}",
+      "canonical_utf8": "{\"id\":7,\"speed\":1}",
+      "sha256": "5b9d90076337b661726213d8d303053c8d7e7fa2fc9d2175195856f28c4c68cf"
+    },
+    {
+      "name": "exponent",
+      "raw": "{\"id\":7,\"speed\":1e0}",
+      "canonical_utf8": "{\"id\":7,\"speed\":1}",
+      "sha256": "5b9d90076337b661726213d8d303053c8d7e7fa2fc9d2175195856f28c4c68cf"
+    },
+    {
+      "name": "negative zero",
+      "raw": "{\"speed\":-0.0,\"id\":7}",
+      "canonical_utf8": "{\"id\":7,\"speed\":0}",
+      "sha256": "00c13a45133a48ba1fec20171c7abde4c05de0b2e6ef9281fb901cd021076b4d"
+    },
+    {
+      "name": "exact precision",
+      "raw": "{\"speed\":1.0000000000000000001,\"id\":7}",
+      "canonical_utf8": "{\"id\":7,\"speed\":1.0000000000000000001}",
+      "sha256": "7c5a855df2372596cca87bdde4fe6e0b74f0770fc3c24aa1ba725a7213c80800"
+    },
+    {
+      "name": "source id changes revision",
+      "raw": "{\"speed\":1,\"id\":8}",
+      "canonical_utf8": "{\"id\":8,\"speed\":1}",
+      "sha256": "25d0973ed105f3bc7dc269b24b235c0271f2959a169a199be08ba30a17deaad1"
+    },
+    {
+      "name": "unknown field preserved",
+      "raw": "{\"speed\":1,\"id\":7,\"extra\":[true,null,\"é\"]}",
+      "canonical_utf8": "{\"extra\":[true,null,\"é\"],\"id\":7,\"speed\":1}",
+      "sha256": "1cdddfa2caba4907765faa1939305691b57806bc7841c62bd873341b30254704"
+    }
+  ],
+  "reject": [
+    "{\"a\":1,\"a\":2}",
+    "{\"speed\":NaN}",
+    "{\"speed\":Infinity}",
+    "{\"x\":\"\\ud800\"}"
+  ],
+  "publication_cases": [
+    {
+      "stored": [
+        0,
+        20
+      ],
+      "incoming": [
+        1,
+        1
+      ],
+      "expected": "replace"
+    },
+    {
+      "stored": [
+        1,
+        1
+      ],
+      "incoming": [
+        0,
+        99
+      ],
+      "expected": "stale"
+    },
+    {
+      "stored": [
+        1,
+        2
+      ],
+      "incoming": [
+        1,
+        3
+      ],
+      "expected": "replace"
+    },
+    {
+      "stored": [
+        1,
+        3
+      ],
+      "incoming": [
+        1,
+        3
+      ],
+      "expected": "equal"
+    }
+  ]
+}

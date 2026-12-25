@@ -1,0 +1,74 @@
+{
+  "task_id": "R02",
+  "run_id": "r02-spark-report-v1",
+  "report_path": "docs/report/spark.md",
+  "report_sha256": "cdd7e8ea084a0671a2dc6ea013e40e714bcf9caf4fb9855606b70145c3836183",
+  "reproduced_oracle_tests": {
+    "test_s01_validation.py": {
+      "passed": 7,
+      "failed": 0
+    },
+    "test_s03_streaming.py": {
+      "passed": 6,
+      "failed": 0
+    },
+    "test_e02_spark_benchmark.py": {
+      "passed": 3,
+      "failed": 0
+    }
+  },
+  "checks": [
+    {
+      "check_id": "R02_report_file_present",
+      "expected": "docs/report/spark.md",
+      "actual": "docs/report/spark.md",
+      "passed": true
+    },
+    {
+      "check_id": "R02_all_spark_rubric_items_mapped_to_artifacts",
+      "expected": 14,
+      "actual": 14,
+      "passed": true
+    },
+    {
+      "check_id": "R02_three_required_lessons_included",
+      "expected": [
+        "Lesson 2: Spark Processing",
+        "Lesson 3: Stream Processing",
+        "Lesson 6: Performance Optimization"
+      ],
+      "actual": [
+        "Lesson 2: Spark Processing",
+        "Lesson 3: Stream Processing",
+        "Lesson 6: Performance Optimization"
+      ],
+      "passed": true
+    },
+    {
+      "check_id": "R02_oracle_and_e02_table_reproduced",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    }
+  ],
+  "metrics": [
+    {
+      "name": "reproduced_unit_tests_passed",
+      "value": 16,
+      "unit": "tests",
+      "sample_count": 16
+    },
+    {
+      "name": "mapped_spark_rubric_items",
+      "value": 14,
+      "unit": "requirements",
+      "sample_count": 14
+    },
+    {
+      "name": "r02_lessons_documented",
+      "value": 3,
+      "unit": "lessons",
+      "sample_count": 3
+    }
+  ]
+}

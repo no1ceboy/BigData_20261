@@ -8,9 +8,13 @@ from freewaypulse.dashboard.app import (
     build_condition_rows,
     build_onset_warning_rows,
     build_quality_rows,
+    build_readable_condition_rows,
     build_speed_forecast_rows,
     build_system_health_rows,
+    format_entity_label,
     load_dashboard_config,
+    summarize_conditions,
+    summarize_quality,
 )
 from freewaypulse.dashboard.repository import (
     DEFAULT_PAGE_LIMIT,
@@ -209,3 +213,32 @@ def test_dashboard_config_rejects_over_1000_page_limit(tmp_path):
     cfg_file.write_text(json.dumps({"page_limit": 2000}), encoding="utf-8")
     with pytest.raises(ValueError, match="page_limit"):
         load_dashboard_config(cfg_file)
+
+
+def test_ui_helpers_format_labels_and_summarize_without_faking_zeros():
+    assert format_entity_label("portal:detector:100927") == "Detector #100927"
+    assert format_entity_label("portal:freeway:42") == "Station #42"
+    assert format_entity_label(None) == "Unknown Location"
+
+    repo = DashboardRepository(_sample_db())
+    conds = repo.current_conditions("synthetic-phase03")
+    summary = summarize_conditions(conds)
+    assert summary["entity_count"] == 1
+    assert summary["window_count"] == 2
+    assert summary["avg_speed_mph"] == 60.0  # missing window excluded, never 0
+    assert summary["congested_count"] == 0
+    assert summary["batch_count"] == 1
+    assert summary["stream_count"] == 1
+    assert summary["pending_correction_count"] == 1
+
+    readable = build_readable_condition_rows(conds)
+    assert readable[0]["Location"] == "Station #1"
+    assert readable[0]["Speed"] == "unavailable"
+    assert readable[1]["Review Flag"] == "Pending correction"
+
+    q_sum = summarize_quality(repo.quality("synthetic-phase03"))
+    assert q_sum["missing"] is None  # unmeasured stays None, never 0
+    assert q_sum["received"] == 2
+    assert q_sum["usable_speed"] == 1
+    assert q_sum["invalid_occupancy"] == 1
+    assert q_sum["conflicts"] == 1

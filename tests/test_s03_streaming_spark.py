@@ -213,6 +213,82 @@ class S03StreamingSparkParityTest(unittest.TestCase):
         self.assertEqual(agg[0]["mean_speed_mph"], 45.0)
         self.assertEqual(agg[0]["usable_speed_count"], 2)
 
+    def test_spark_structured_streaming_modes_and_checkpoint_restart(self) -> None:
+        """Exercise real Spark readStream/writeStream across append, update, and complete modes
+        with event-time watermarking and checkpoint persistence across microbatch restarts."""
+        import tempfile
+        from pyspark.sql import functions as F
+
+        stream_schema = StructType([
+            StructField("detector_key", StringType(), False),
+            StructField("event_time_utc", TimestampType(), False),
+            StructField("usable_speed_mph", DoubleType(), True),
+        ])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src_dir = root / "in"
+            src_dir.mkdir(parents=True, exist_ok=True)
+            (src_dir / "batch_01.json").write_text(
+                "\n".join([
+                    json.dumps({"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T08:00:00Z", "usable_speed_mph": 60.0}),
+                    json.dumps({"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T08:02:00Z", "usable_speed_mph": 50.0}),
+                ]) + "\n",
+                encoding="utf-8",
+            )
+
+            mode_counts = {}
+            for mode in ("append", "complete", "update"):
+                ckpt = root / f"ckpt_{mode}"
+                collected: list[dict] = []
+
+                def _sink(batch_df, _batch_id, _acc=collected):
+                    _acc.extend([r.asDict() for r in batch_df.collect()])
+
+                stream_df = (
+                    self.spark.readStream.schema(stream_schema)
+                    .json(str(src_dir))
+                    .withWatermark("event_time_utc", "10 minutes")
+                    .groupBy(
+                        F.col("detector_key"),
+                        F.window(F.col("event_time_utc"), "5 minutes").alias("win"),
+                    )
+                    .agg(
+                        F.avg("usable_speed_mph").alias("mean_speed_mph"),
+                        F.count("usable_speed_mph").alias("obs_count"),
+                    )
+                )
+                q = (
+                    stream_df.writeStream.outputMode(mode)
+                    .option("checkpointLocation", str(ckpt))
+                    .foreachBatch(_sink)
+                    .trigger(availableNow=True)
+                    .start()
+                )
+                q.awaitTermination()
+                mode_counts[mode] = len(collected)
+
+                # Restart from the same checkpoint after adding a second batch (including one late event)
+                if mode == "update":
+                    (src_dir / "batch_02.json").write_text(
+                        json.dumps({"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T08:20:00Z", "usable_speed_mph": 42.0}) + "\n",
+                        encoding="utf-8",
+                    )
+                    q2 = (
+                        stream_df.writeStream.outputMode("update")
+                        .option("checkpointLocation", str(ckpt))
+                        .foreachBatch(_sink)
+                        .trigger(availableNow=True)
+                        .start()
+                    )
+                    q2.awaitTermination()
+                    self.assertGreaterEqual(len(collected), 2)
+
+            # update and complete emit the open window immediately; append holds until watermark passes
+            self.assertGreaterEqual(mode_counts["update"], 1)
+            self.assertGreaterEqual(mode_counts["complete"], 1)
+            self.assertEqual(mode_counts["append"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

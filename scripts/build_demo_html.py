@@ -440,7 +440,7 @@ def render_html(payload: Dict[str, Any], reports: Dict[str, Any]) -> str:
       <div class="kpi-row" id="benchmarkKpis"></div>
       <div class="two-col">
         <div class="surface">
-          <h2>Spark MLlib Speed Error Comparison (796k Test Rows)</h2>
+          <h2 id="mlCompareTitle">Spark MLlib Speed Error Comparison</h2>
           <div class="hint">Lower MAE / RMSE is better. Both MLlib models beat the naive Persistence copy.</div>
           <div id="mlComparePlot" style="width:100%; height:340px;"></div>
         </div>
@@ -626,6 +626,10 @@ function renderBenchmarks() {{
   `;
 
   if (a03) {{
+    const titleEl = document.getElementById('mlCompareTitle');
+    if (titleEl && a03.test_rows) {{
+      titleEl.textContent = `Spark MLlib Speed Error Comparison (${{a03.test_rows.toLocaleString()}} Test Rows)`;
+    }}
     const models = ['Persistence (copy)', 'Spark MLlib LR', 'Spark MLlib GBT'];
     const maes = [a03.speed_15m['persistence-baseline'].mae, a03.speed_15m['speed-lr'].mae, a03.speed_15m['speed-gbt'].mae];
     const rmses = [a03.speed_15m['persistence-baseline'].rmse, a03.speed_15m['speed-lr'].rmse, a03.speed_15m['speed-gbt'].rmse];
@@ -644,13 +648,21 @@ function renderBenchmarks() {{
 
   const tbody = document.querySelector('#evidenceTable tbody');
   tbody.innerHTML = '';
+  const e01 = R.E01;
+  const p03k = R.P03_K8S;
+  const e03k = R.E03_K8S;
+  const testScope = a03 && a03.test_rows ? `${{a03.test_rows.toLocaleString()}} test` : '-';
+  const e02RowsScope = e02 && e02.broadcast_join ? `${{e02.broadcast_join.rows.toLocaleString()}} rows` : '-';
   const rows = [
-    ['E02 · Spark Join', e02 ? `Broadcast ${{e02.broadcast_join.seconds}}s vs Sort-Merge ${{e02.sort_merge_join.seconds}}s` : 'Not run', e02 ? `${{e02.broadcast_join.rows.toLocaleString()}} rows` : '-'],
-    ['E02 · Spark Cache', e02 ? `Cold ${{e02.cache_benchmark.cold_seconds}}s → Warm ${{e02.cache_benchmark.warm_seconds}}s` : 'Not run', '4.04M rows'],
-    ['A03 · Speed MLlib', a03 ? `LR MAE=${{a03.speed_15m['speed-lr'].mae}}, GBT MAE=${{a03.speed_15m['speed-gbt'].mae}} (Baseline ${{a03.speed_15m['persistence-baseline'].mae}})` : 'Not run', '796,763 test'],
-    ['A03 · Onset MLlib', a03 ? `GBT PR-AUC=${{a03.onset_15m['onset-gbt'].pr_auc}}, LR PR-AUC=${{a03.onset_15m['onset-lr'].pr_auc}}` : 'Not run', '796,763 test'],
+    ['E01 · Data Quality', e01 ? `P=${{e01.flag_precision}}, R=${{e01.flag_recall}}, CF MAE=${{e01.carry_forward_mae}} mph (low-speed ${{e01.carry_forward_low_speed_mae}} mph)` : 'Not run', e01 ? `${{e01.sample_count.toLocaleString()}} rows` : '-'],
+    ['E02 · Spark Join', e02 ? `Broadcast ${{e02.broadcast_join.seconds}}s vs Sort-Merge ${{e02.sort_merge_join.seconds}}s` : 'Not run', e02RowsScope],
+    ['E02 · Spark Cache', e02 ? `Cold ${{e02.cache_benchmark.cold_seconds}}s → Warm ${{e02.cache_benchmark.warm_seconds}}s` : 'Not run', e02RowsScope],
+    ['A03 · Speed MLlib', a03 ? `LR MAE=${{a03.speed_15m['speed-lr'].mae}}, GBT MAE=${{a03.speed_15m['speed-gbt'].mae}} (Baseline ${{a03.speed_15m['persistence-baseline'].mae}})` : 'Not run', testScope],
+    ['A03 · Onset MLlib', a03 ? `GBT PR-AUC=${{a03.onset_15m['onset-gbt'].pr_auc}}, LR PR-AUC=${{a03.onset_15m['onset-lr'].pr_auc}}` : 'Not run', testScope],
     ['A04 · Graph', a04 ? `${{a04.vertices}} vertices, ${{a04.edges}} edges, ${{a04.connected_components}} components` : 'Not run', 'PeMS Alt B'],
-    ['I02 · E2E Slice', i02 ? `${{i02.passed_checks}}/${{i02.total_checks}} oracle checks passed` : 'Not run', 'portal_v1']
+    ['I02 · E2E Slice', i02 ? `${{i02.passed_checks}}/${{i02.total_checks}} oracle checks passed` : 'Not run', 'portal_v1'],
+    ['P03 · K8s Backup/Restore', p03k ? `Export ${{p03k.mongodump_hdfs_export_seconds}}s, Restore ${{p03k.restore_seconds}}s, Auth denied=${{p03k.unauthenticated_read_denied}}` : 'Not run', 'local-k8s'],
+    ['E03 · K8s Crash Retry', e03k ? `Exit ${{e03k.exit_code_before_restart}} recovered in ${{e03k.job_elapsed_seconds}}s, duplicates=${{e03k.duplicates}}` : 'Not run', 'local-k8s']
   ];
   rows.forEach(([t, res, sc]) => {{
     const tr = document.createElement('tr');
@@ -687,10 +699,13 @@ def main() -> None:
 
     payload = build_demo_payload(args.portal_json, args.detectors, max_rows=args.max_rows)
     reports = {
+        "E01": _load_json_if_exists(ROOT / "reports/E01/results.json"),
         "E02": _load_json_if_exists(ROOT / "reports/E02/spark_results.json"),
         "A03": _load_json_if_exists(ROOT / "reports/A03/mllib_results.json"),
         "A04": _load_json_if_exists(ROOT / "reports/A04/graphframes_results.json"),
         "I02": _load_json_if_exists(ROOT / "reports/I02/results.json"),
+        "P03_K8S": _load_json_if_exists(ROOT / "reports/P03/local-k8s/results.json"),
+        "E03_K8S": _load_json_if_exists(ROOT / "reports/E03/local-k8s/results.json"),
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(render_html(payload, reports), encoding="utf-8")

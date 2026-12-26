@@ -1,11 +1,43 @@
 {
   "task_id": "E01",
+  "dataset_source": "data\\portal-i205n-2026-11",
+  "input_file_count": 30,
+  "detectors_observed": 72,
+  "natural_defect_profile": {
+    "total_raw_rows": 569940,
+    "missing_speed_rows": 5370,
+    "missing_speed_rate": 0.009422,
+    "invalid_speed_rows": 16,
+    "incomplete_readings_rows": 129047,
+    "incomplete_readings_rate": 0.226422,
+    "invalid_occupancy_rows": 968,
+    "zero_volume_rows": 5370
+  },
   "seed": 2026,
-  "sample_count": 10,
-  "injected_defect_count": 1,
+  "defect_rate": 0.05,
+  "sample_count": 564554,
+  "injected_defect_count": 28394,
+  "injected_by_kind": {
+    "missing": 9477,
+    "negative": 9489,
+    "high": 9428
+  },
+  "true_positives": 28394,
+  "false_positives": 0,
+  "false_negatives": 0,
   "flag_precision": 1.0,
   "flag_recall": 1.0,
-  "carry_forward_recovered_count": 0,
-  "carry_forward_mae": null,
-  "carry_forward_rmse": null
+  "recall_by_kind": {
+    "missing": 1.0,
+    "negative": 1.0,
+    "high": 1.0
+  },
+  "carry_forward_recovered_count": 8946,
+  "unrecovered_long_gap_missing_count": 531,
+  "carry_forward_mae": 2.7157,
+  "carry_forward_rmse": 4.4385,
+  "carry_forward_low_speed_count": 704,
+  "carry_forward_low_speed_mae": 5.6321,
+  "coverage_before_recovery": 0.949705,
+  "coverage_after_recovery": 0.965552
 }

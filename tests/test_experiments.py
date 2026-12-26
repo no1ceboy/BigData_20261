@@ -1,9 +1,14 @@
 """Tests for E01, E02, and E03 experiment runners."""
 
+import gzip
 import json
 import pytest
 
-from freewaypulse.experiments.quality import main as e01_main, run_quality_experiment
+from freewaypulse.experiments.quality import (
+    main as e01_main,
+    run_portal_quality_experiment,
+    run_quality_experiment,
+)
 from freewaypulse.experiments.spark import (
     completeness_weighted_mean,
     main as e02_main,
@@ -20,6 +25,31 @@ def test_e01_quality_experiment_flags_and_carry_forward(tmp_path):
     cfg.write_text(json.dumps({"report_dir": str(tmp_path / "r1")}), encoding="utf-8")
     assert e01_main(["--config", str(cfg)]) == 0
     assert (tmp_path / "r1" / "results.json").is_file()
+
+
+def test_e01_portal_dir_quality_experiment(tmp_path):
+    pdir = tmp_path / "portal"
+    pdir.mkdir()
+    rows = []
+    for i in range(40):
+        hh = i // 12
+        mm = (i % 12) * 5
+        rows.append({
+            "detector_id": 100927,
+            "starttime": f"2026-11-01T{hh:02d}:{mm:02d}:00-07:00",
+            "speed": None if i == 5 else (55.0 - 0.5 * i),
+            "occupancy": 3.0,
+            "volume": 20,
+            "countreadings": 10 if i == 7 else 15,
+        })
+    with gzip.open(pdir / "2026-11-01.json.gz", "wt", encoding="utf-8") as fh:
+        json.dump(rows, fh)
+    res = run_portal_quality_experiment(pdir, seed=2026, defect_rate=0.2)
+    assert res["natural_defect_profile"]["missing_speed_rows"] == 1
+    assert res["natural_defect_profile"]["incomplete_readings_rows"] == 1
+    assert res["flag_precision"] == 1.0
+    assert res["flag_recall"] == 1.0
+    assert res["injected_defect_count"] > 0
 
 
 def test_e02_completeness_weighted_mean_and_pivot(tmp_path):

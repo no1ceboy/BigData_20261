@@ -1,8 +1,11 @@
 {
   "task_id": "E01",
-  "run_id": "e01-20261223T035848Z",
+  "run_id": "e01-20261225T080914Z",
   "status": "complete",
+  "seed": 2026,
+  "defect_rate": 0.05,
+  "results_sha256": "44cb0c722b6a6c02d4e99a2d9e234ee00f5d340104ca65e707f377da87475df0",
   "output_refs": [
-    "C:\\LONG\\Project\\Big Data Project\\BigData_20261\\reports\\E01\\results.json"
+    "reports\\E01\\results.json"
   ]
 }

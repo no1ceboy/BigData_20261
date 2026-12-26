@@ -9,6 +9,7 @@ FreewayPulse implements a **Lambda Architecture** over Portland–Vancouver **PO
 | You need to… | Read |
 |---|---|
 | Read the final milestone report & 11 lessons learned | [Final milestone report](docs/report/final-report.md) |
+| Review Spark batch/streaming & E08 optimization report (`R02`) | [R02 Spark & Optimization Report](docs/report/spark.md) |
 | Review Kubernetes & recovery drill evidence (PR #8) | [Operations evidence](docs/report/operations.md) and [K8s/cloud runbook](docs/operations/kubernetes-and-cloud.md) |
 | Understand project scope and deliverables | [Project scope](docs/project-scope.md) |
 | Understand component interfaces & contracts | [Architecture](docs/architecture.md) and [data contract](docs/data-contract.md) |

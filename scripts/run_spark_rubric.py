@@ -32,8 +32,8 @@ from pyspark.sql import SparkSession, Window
 from pyspark.sql import functions as F
 
 from freewaypulse.batch.aggregates import (
-    classify_speed_state_native_spark,
-    classify_speed_state_udf_spark,
+    classify_speed_native_spark,
+    classify_speed_udf_spark,
     compute_completeness_weighted_custom_spark,
     compute_completeness_weighted_native_spark,
     pivot_and_unpivot_daily_quality_spark,
@@ -216,13 +216,13 @@ def run_e02_spark(
     udf_sample = df.select(F.col("speed").cast("double").alias("usable_speed_mph")).limit(200_000).cache()
     sample_n = udf_sample.count()
     t0 = time.perf_counter()
-    native_cls = classify_speed_state_native_spark(udf_sample, speed_col="usable_speed_mph", output_col="state")
+    native_cls = classify_speed_native_spark(udf_sample, speed_col="usable_speed_mph", output_col="state")
     native_counts = {r["state"]: r["count"] for r in native_cls.groupBy("state").count().collect()}
     native_sec = round(time.perf_counter() - t0, 4)
     (out_dir / "native_cls_plan.txt").write_text(capture_physical_plan(native_cls), encoding="utf-8")
 
     t0 = time.perf_counter()
-    udf_cls = classify_speed_state_udf_spark(udf_sample, speed_col="usable_speed_mph", output_col="state")
+    udf_cls = classify_speed_udf_spark(udf_sample, speed_col="usable_speed_mph", output_col="state")
     udf_counts = {r["state"]: r["count"] for r in udf_cls.groupBy("state").count().collect()}
     udf_sec = round(time.perf_counter() - t0, 4)
     (out_dir / "udf_cls_plan.txt").write_text(capture_physical_plan(udf_cls), encoding="utf-8")

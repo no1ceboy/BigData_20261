@@ -1,5 +1,7 @@
 # R02 — Spark Batch, Streaming, and Feature Processing Report
 
+> For the complete R02 Spark/streaming report (formulas, 3-repetition Linux F02 benchmarks, requirement-to-artifact matrix, and Lessons 2, 3, and 6), see [spark.md](spark.md) and `reports/R02/`.
+
 ## 1. Architecture & Processing Summary
 - **Validation & Silver (`S01`, `src/freewaypulse/streaming/portal_validation.py`):** Enforces `portal-json-v1` identity, effective-dated metadata joins, `quality-v1` flags, and quarantine routing without overwriting raw measurements.
 - **Batch Processing (`S02`, `src/freewaypulse/batch/`):** Recomputes historical windows, applies causal as-of weather joins, and implements pivot/unpivot quality summaries and completeness-weighted diagnostic means (`src/freewaypulse/experiments/spark.py`).

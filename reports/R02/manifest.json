@@ -1,0 +1,33 @@
+{
+  "task_id": "R02",
+  "run_id": "r02-spark-report-v1",
+  "git_sha": "3dd2fd8d67aeaa545c3cc5855f13627c27c51105",
+  "command": "python -m unittest discover -s tests -p test_s01_validation.py -v && python -m unittest discover -s tests -p test_s03_streaming.py -v && python -m unittest discover -s tests -p test_e02_spark_benchmark.py -v",
+  "started_at_utc": "2026-12-25T11:26:00Z",
+  "environment": {
+    "python_version": "3.11.4",
+    "pyspark_version": "3.5.7",
+    "platform": "win32",
+    "e02_linux_container": "freewaypulse-f02 (python 3.11.14, OpenJDK 17, Spark 3.5.7)"
+  },
+  "input_hashes": {
+    "reports/S01/results.json": "ae710891ea0d1d58edeb5aa00ec64b3f0ce3c3832cdfb565c7611ed090551c3e",
+    "reports/S02/results.json": "4907e45a0180fd73be31485d1fdcab3258ccb95f9dfe44522dc4a42367504b4e",
+    "reports/S03/results.json": "4ae9b609dfcdbfee29f0ea9e62e62010587ae899c65485e3b4f2d415d9a52908",
+    "reports/E02/results.json": "253e0763b69ce02ec14139c4112302f05333728691c6c7738f17b1afc0ee6035",
+    "reports/E02/spark_results.json": "74c2f661aa8f586a84ec7e307b66e7b34d6ce0ced67364b9295598408be3d6de"
+  },
+  "config_hash": "cdd7e8ea084a0671a2dc6ea013e40e714bcf9caf4fb9855606b70145c3836183",
+  "seed": 2026,
+  "status": "passed",
+  "output_refs": [
+    "docs/report/spark.md",
+    "docs/report/spark-streaming.md",
+    "reports/R02/results.json"
+  ],
+  "limitations": [
+    "Live end-to-end Kafka -> Spark -> HDFS -> MongoDB -> Streamlit integration belongs to I02/P02/P03.",
+    "D01 weather feasibility currently recommends traffic-only fallback pending project-lead sign-off; causal weather join is verified on ml_weather_v2.json.",
+    "E04e feature-prep scaling uses synthetic unique IDs on single-node Spark local[2] and does not establish multi-host cluster scaling."
+  ]
+}

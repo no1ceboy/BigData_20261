@@ -1,0 +1,34 @@
+{
+  "task_id": "E02",
+  "run_id": "e02-spark-matrix-v1",
+  "git_sha": "unknown",
+  "command": "python -m freewaypulse.experiments.spark --config configs/e02_spark_benchmark.json",
+  "started_at_utc": "2026-12-25T11:22:36Z",
+  "environment": {
+    "python_version": "3.11.14",
+    "pyspark_version": "3.5.7",
+    "platform": "linux",
+    "spark_master": "local[2]",
+    "shuffle_partitions": 2,
+    "aqe_enabled": true
+  },
+  "input_hashes": {
+    "input_path": "1ad21fe8d412dfb78f24361509a1faec765350ca1ac36dfb041ee7ab831822fc",
+    "metadata_path": "df293485ba4410ce64bc633471901172979a9c5995cee8c1d8216c90534660d1"
+  },
+  "config_hash": "154c311e27fccfd4f1d92a9fe57052808d49bbda0c6f99fe4072e792ebb6f0ff",
+  "seed": 2026,
+  "status": "passed",
+  "output_refs": [
+    "reports/E02/results.json",
+    "reports/E02/e08-e09-plans.txt",
+    "reports/E02/spark_results.json",
+    "reports/E02/broadcast_plan.txt",
+    "reports/E02/sort_merge_plan.txt",
+    "reports/E02/multi_join_plan.txt",
+    "reports/E02/pruning_plan.txt"
+  ],
+  "limitations": [
+    "E04e scaling uses explicitly labeled synthetic unique detector IDs on single-node Spark local[2]; one-host scaling does not establish multi-host cluster scaling."
+  ]
+}

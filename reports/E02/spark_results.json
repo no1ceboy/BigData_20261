@@ -1,31 +1,68 @@
 {
   "task_id": "E02",
-  "generated_at_utc": "2026-12-23T05:35:23Z",
+  "generated_at_utc": "2026-12-27T07:42:01Z",
   "broadcast_join": {
     "rows": 4040480,
-    "seconds": 9.1361
+    "seconds": 9.3311
   },
   "sort_merge_join": {
     "rows": 4040480,
-    "seconds": 11.2478
+    "seconds": 9.9644
   },
   "multi_join_3way": {
     "supported": true,
     "rows": 4040480,
-    "seconds": 8.6338
+    "seconds": 6.8023
   },
   "cache_benchmark": {
-    "cold_seconds": 23.1534,
-    "warm_seconds": 0.8632
+    "storage_level": "MEMORY_AND_DISK",
+    "cold_seconds": 23.8073,
+    "warm_seconds": 1.302,
+    "memory_only_cold_seconds": 17.7078,
+    "memory_only_warm_seconds": 0.6387
   },
   "partition_pruning_and_compression": {
     "supported": true,
     "target_date": "2025-06-01",
     "pruned_rows": 21331,
-    "seconds": 0.3974,
+    "seconds": 0.3882,
     "raw_json_mb": 847.66,
     "parquet_snappy_mb": 27.05,
     "compression_ratio": 31.34,
     "has_partition_filters": true
+  },
+  "pivot_unpivot_roundtrip": {
+    "pivot_total": 4040480,
+    "unpivot_total": 4040480,
+    "roundtrip_equal": true,
+    "seconds": 17.4264
+  },
+  "udf_vs_native_classification": {
+    "sample_rows": 200000,
+    "native_seconds": 0.3541,
+    "udf_seconds": 2.6744,
+    "speedup_native_over_udf": 7.55,
+    "parity_exact": true
+  },
+  "custom_agg_vs_native": {
+    "sample_rows": 200000,
+    "groups": 788,
+    "native_seconds": 0.7669,
+    "custom_combineByKey_seconds": 6.1473,
+    "max_abs_diff": 0.0,
+    "parity_within_1e_9": true
+  },
+  "bucketing_probe": {
+    "supported": true,
+    "spark_version": "3.5.7",
+    "num_buckets": 8,
+    "row_count": 200000,
+    "error": null
+  },
+  "cbo_statistics": {
+    "supported": true,
+    "cbo_enabled": "true",
+    "statistics": "499354 bytes, 200000 rows",
+    "bucketed_plan_has_no_exchange": true
   }
 }

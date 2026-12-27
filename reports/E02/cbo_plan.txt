@@ -1,0 +1,4 @@
+AdaptiveSparkPlan isFinalPlan=false
++- HashAggregate(keys=[detector_key#8317], functions=[avg(speed#8319)], output=[detector_key#8317, mean_speed#8327])
+   +- HashAggregate(keys=[detector_key#8317], functions=[partial_avg(speed#8319)], output=[detector_key#8317, sum#8333, count#8334L])
+      +- FileScan parquet spark_catalog.default.e02_cbo_traffic[detector_key#8317,speed#8319] Batched: true, Bucketed: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/workspace/spark-warehouse/e02_cbo_traffic], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<detector_key:string,speed:double>, SelectedBucketsCount: 8 out of 8

@@ -1,0 +1,8 @@
+AdaptiveSparkPlan isFinalPlan=false
++- Project [usable_speed_mph#2614, pythonUDF0#2742 AS state#2695]
+   +- BatchEvalPython [_speed_state_py(usable_speed_mph#2614)#2694], [pythonUDF0#2742]
+      +- InMemoryTableScan [usable_speed_mph#2614]
+            +- InMemoryRelation [usable_speed_mph#2614], StorageLevel(disk, memory, deserialized, 1 replicas)
+                  +- CollectLimit 200000
+                     +- *(1) Project [speed#14 AS usable_speed_mph#2614]
+                        +- FileScan json [speed#14] Batched: false, DataFilters: [], Format: JSON, Location: InMemoryFileIndex(1 paths)[file:/workspace/data/runs/portal_staged.jsonl], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<speed:double>

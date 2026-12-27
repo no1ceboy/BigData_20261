@@ -1,0 +1,7 @@
+AdaptiveSparkPlan isFinalPlan=false
++- Project [usable_speed_mph#2614, CASE WHEN isnull(usable_speed_mph#2614) THEN UNKNOWN WHEN (usable_speed_mph#2614 < 20.0) THEN SEVERE WHEN (usable_speed_mph#2614 < 40.0) THEN CONGESTED WHEN (usable_speed_mph#2614 < 55.0) THEN MODERATE WHEN (usable_speed_mph#2614 <= 120.0) THEN FREE ELSE UNKNOWN END AS state#2648]
+   +- InMemoryTableScan [usable_speed_mph#2614]
+         +- InMemoryRelation [usable_speed_mph#2614], StorageLevel(disk, memory, deserialized, 1 replicas)
+               +- CollectLimit 200000
+                  +- *(1) Project [speed#14 AS usable_speed_mph#2614]
+                     +- FileScan json [speed#14] Batched: false, DataFilters: [], Format: JSON, Location: InMemoryFileIndex(1 paths)[file:/workspace/data/runs/portal_staged.jsonl], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<speed:double>

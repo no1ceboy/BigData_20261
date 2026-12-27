@@ -1,0 +1,4 @@
+AdaptiveSparkPlan isFinalPlan=false
++- HashAggregate(keys=[detector_key#3230], functions=[count(1)], output=[detector_key#3230, count#3240L])
+   +- HashAggregate(keys=[detector_key#3230], functions=[partial_count(1)], output=[detector_key#3230, count#3245L])
+      +- FileScan parquet spark_catalog.default.e02_bucket_probe[detector_key#3230] Batched: true, Bucketed: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/workspace/spark-warehouse/e02_bucket_probe], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<detector_key:string>, SelectedBucketsCount: 8 out of 8

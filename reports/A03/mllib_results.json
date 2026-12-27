@@ -1,29 +1,48 @@
 {
   "task_id": "A03",
   "split_policy": "chronological_train_Jun-Sep_val_Oct_test_Nov_2025",
-  "train_rows": 2626863,
-  "val_rows": 716942,
-  "test_rows": 637387,
+  "exact_grid_enforced": true,
+  "train_rows": 2562903,
+  "val_rows": 699605,
+  "test_rows": 626625,
   "speed_15m": {
     "persistence-baseline": {
-      "mae": 3.8709,
-      "rmse": 7.2194
+      "mae": 3.7615,
+      "rmse": 6.952
     },
     "speed-lr": {
-      "mae": 3.4634,
-      "rmse": 6.3481
+      "mae": 3.3642,
+      "rmse": 6.1354,
+      "val_mae": 3.6535,
+      "val_rmse": 6.649
     },
     "speed-gbt": {
-      "mae": 3.5943,
-      "rmse": 6.4282
+      "mae": 3.4868,
+      "rmse": 6.2024,
+      "val_mae": 3.7705,
+      "val_rmse": 6.6791
     }
   },
   "onset_15m": {
+    "cohort_policy": "non_congested_at_issuance_speed_ge_40_and_lag1_ge_40_future_3_slots_lt_40",
+    "test_eligible_rows": 542541,
+    "test_positive_rows": 19705,
+    "base_rate": 0.03632,
     "onset-lr": {
-      "pr_auc": 0.8683
+      "pr_auc": 0.336,
+      "roc_auc": 0.8873
     },
     "onset-gbt": {
-      "pr_auc": 0.8789
+      "pr_auc": 0.3691,
+      "roc_auc": 0.9133
+    }
+  },
+  "congested_state_15m": {
+    "state-lr": {
+      "pr_auc": 0.8611
+    },
+    "state-gbt": {
+      "pr_auc": 0.8712
     }
   }
 }

@@ -2,6 +2,19 @@
   "task_id": "A03",
   "split_policy": "chronological_train_Jun-Sep_val_Oct_test_Nov_2025",
   "exact_grid_enforced": true,
+  "features": [
+    "f_sp0",
+    "f_sp1",
+    "f_sp2",
+    "f_occ",
+    "f_vol",
+    "speed_delta",
+    "hour_of_day",
+    "day_of_week",
+    "is_weekend",
+    "hour_sin",
+    "hour_cos"
+  ],
   "train_rows": 2562903,
   "val_rows": 699605,
   "test_rows": 626625,
@@ -11,16 +24,16 @@
       "rmse": 6.952
     },
     "speed-lr": {
-      "mae": 3.3642,
-      "rmse": 6.1354,
-      "val_mae": 3.6535,
-      "val_rmse": 6.649
+      "mae": 3.3817,
+      "rmse": 6.1415,
+      "val_mae": 3.6707,
+      "val_rmse": 6.6548
     },
     "speed-gbt": {
-      "mae": 3.4868,
-      "rmse": 6.2024,
-      "val_mae": 3.7705,
-      "val_rmse": 6.6791
+      "mae": 3.5013,
+      "rmse": 6.1225,
+      "val_mae": 3.7749,
+      "val_rmse": 6.5855
     }
   },
   "onset_15m": {
@@ -29,20 +42,20 @@
     "test_positive_rows": 19705,
     "base_rate": 0.03632,
     "onset-lr": {
-      "pr_auc": 0.336,
-      "roc_auc": 0.8873
+      "pr_auc": 0.3228,
+      "roc_auc": 0.883
     },
     "onset-gbt": {
-      "pr_auc": 0.3691,
-      "roc_auc": 0.9133
+      "pr_auc": 0.4123,
+      "roc_auc": 0.9233
     }
   },
   "congested_state_15m": {
     "state-lr": {
-      "pr_auc": 0.8611
+      "pr_auc": 0.8602
     },
     "state-gbt": {
-      "pr_auc": 0.8712
+      "pr_auc": 0.8828
     }
   }
 }

@@ -3,13 +3,13 @@
   "engine": "pyspark-structured-streaming",
   "spark_version": "3.5.7",
   "watermark": "10 minutes",
-  "generated_at_utc": "2026-12-27T15:09:16Z",
+  "generated_at_utc": "2026-12-27T16:42:49Z",
   "modes": {
     "append": {
       "batch1_emitted_rows": 0,
       "after_restart_emitted_rows": 1,
       "late_0740_dropped": true,
-      "elapsed_seconds": 4.593,
+      "elapsed_seconds": 4.542,
       "finalized_0800_window_mean_mph": 55.0,
       "finalized_0800_obs_count": 2
     },
@@ -17,14 +17,32 @@
       "batch1_emitted_rows": 1,
       "after_restart_emitted_rows": 1,
       "late_0740_dropped": true,
-      "elapsed_seconds": 1.044
+      "elapsed_seconds": 1.088
     },
     "complete": {
       "batch1_emitted_rows": 1,
       "after_restart_emitted_rows": 3,
       "late_0740_dropped": false,
-      "elapsed_seconds": 0.581
+      "elapsed_seconds": 0.627
     }
+  },
+  "real_portal_replay": {
+    "executed": true,
+    "source": "data/runs/portal_staged.jsonl",
+    "output_mode": "update",
+    "watermark": "10 minutes",
+    "rows_processed": 500000,
+    "usable_speed_rows": 498187,
+    "distinct_detectors": 79,
+    "num_microbatches": 5,
+    "microbatches_executed": 5,
+    "replay_start_utc": "2025-06-01T07:00:00Z",
+    "replay_end_utc": "2025-06-25T00:50:00Z",
+    "windows_emitted": 500000,
+    "obs_aggregated": 498187,
+    "staging_seconds": 6.671,
+    "stream_elapsed_seconds": 4.613,
+    "throughput_rows_per_sec": 108389.3
   },
   "append_held_before_watermark": true,
   "append_finalized_after_watermark": true,
@@ -34,8 +52,8 @@
   "unittest": {
     "passed": true,
     "exit_code": 0,
-    "summary": "Ran 3 tests in 13.982s",
-    "elapsed_seconds": 15.082
+    "summary": "Ran 3 tests in 14.681s",
+    "elapsed_seconds": 15.561
   },
-  "total_elapsed_seconds": 24.15
+  "total_elapsed_seconds": 36.108
 }

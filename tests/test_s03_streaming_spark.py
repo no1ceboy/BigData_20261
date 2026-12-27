@@ -274,7 +274,7 @@ class S03StreamingSparkParityTest(unittest.TestCase):
                         (src_dir / "batch_02.json").write_text(
                             "\n".join([
                                 json.dumps({"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T08:20:00Z", "usable_speed_mph": 42.0}),
-                                json.dumps({"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T07:50:00Z", "usable_speed_mph": 15.0}),
+                                json.dumps({"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T07:40:00Z", "usable_speed_mph": 15.0}),
                             ]) + "\n",
                             encoding="utf-8",
                         )
@@ -308,7 +308,7 @@ class S03StreamingSparkParityTest(unittest.TestCase):
                         )
                     self.assertFalse(
                         any(r["mean_speed_mph"] == 15.0 for r in collected),
-                        f"Late 07:50 event should be dropped by 10m watermark: {collected}",
+                        f"Late 07:40 event should be dropped by 10m watermark: {collected}",
                     )
 
             # update and complete emit the open window immediately; append holds until watermark passes

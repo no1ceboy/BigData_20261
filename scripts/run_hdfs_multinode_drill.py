@@ -102,13 +102,16 @@ def main() -> None:
             dn_ips = sorted(set(re.findall(r"DatanodeInfoWithStorage\[([0-9.]+:\d+)", fsck_text)))
             print(f"fsck: Live_repl={live_repl}, distinct_datanodes={len(dn_ips)} ({dn_ips})")
 
-            # Kill datanode1 and IMMEDIATELY read back the file (zero-downtime failover check)
+            # Kill datanode1 and IMMEDIATELY read back the file inside the Linux container
+            # (avoiding Windows stdout line-ending/framing corruption during sha256 verification).
             _compose("kill", "datanode1")
             kill_ts = time.perf_counter()
-            cat_cmd = ["docker", "compose", "-p", PROJECT_NAME, "-f", str(COMPOSE_FILE), "exec", "-T", "namenode", "hdfs", "dfs", "-cat", HDFS_TARGET]
-            cat_proc = subprocess.run(cat_cmd, check=True, capture_output=True)
+            get_proc = _nn_exec(
+                f"hdfs dfs -get -f {HDFS_TARGET} /tmp/failover.bin && sha256sum /tmp/failover.bin"
+            )
             failover_read_seconds = round(time.perf_counter() - kill_ts, 3)
-            failover_sha256 = hashlib.sha256(cat_proc.stdout).hexdigest()
+            sha_m = re.search(r"\b([0-9a-f]{64})\b", get_proc.stdout or "")
+            failover_sha256 = sha_m.group(1) if sha_m else ""
             sha_match = failover_sha256 == source_sha256
             print(f"Immediate failover read: {failover_read_seconds}s, sha_match={sha_match}")
 

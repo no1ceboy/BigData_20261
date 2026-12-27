@@ -5,7 +5,7 @@ freewaypulse-worker:ops). Verifies:
 - Real spark.readStream / writeStream with 10-minute event-time watermarking
 - Output modes: append (holds open window, emits once watermark passes),
   update (emits immediately and resumes across checkpoint restart), and complete
-- Late-event drop past the 10-minute watermark (07:50 event dropped after 08:20)
+- Late-event drop past the 10-minute watermark (07:40 event dropped after 08:02 watermark=07:52)
 - unittest suite tests/test_s03_streaming_spark.py
 
 Writes: reports/S03/spark_streaming_results.json
@@ -56,10 +56,11 @@ def _run_mode_experiment(spark: SparkSession) -> dict:
         {"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T08:00:00Z", "usable_speed_mph": 60.0},
         {"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T08:02:00Z", "usable_speed_mph": 50.0},
     ]
-    # Advances watermark to 08:10:00Z (finalizes 08:00-08:05 window) and includes one late event at 07:50:00Z.
+    # Advances watermark to 08:10:00Z (finalizes 08:00-08:05 window) and includes one late event at 07:40:00Z
+    # (window [07:40, 07:45) ends before batch 1's 07:52 watermark and must be dropped).
     batch_2 = [
         {"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T08:20:00Z", "usable_speed_mph": 42.0},
-        {"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T07:50:00Z", "usable_speed_mph": 15.0},
+        {"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T07:40:00Z", "usable_speed_mph": 15.0},
     ]
 
     results: dict = {}
@@ -138,7 +139,7 @@ def _run_mode_experiment(spark: SparkSession) -> dict:
 
             all_after_b2 = batch1_rows + batch2_rows
             late_window_emitted = any(
-                r["window_start_utc"] and "07:50:00" in r["window_start_utc"] for r in all_after_b2
+                r["window_start_utc"] and "07:40:00" in r["window_start_utc"] for r in all_after_b2
             )
             finalized_0800 = [
                 r for r in batch2_rows if r["window_start_utc"] and "08:00:00" in r["window_start_utc"]
@@ -147,7 +148,7 @@ def _run_mode_experiment(spark: SparkSession) -> dict:
             results[mode] = {
                 "batch1_emitted_rows": len(batch1_rows),
                 "after_restart_emitted_rows": len(batch2_rows),
-                "late_0750_dropped": not late_window_emitted,
+                "late_0740_dropped": not late_window_emitted,
                 "elapsed_seconds": elapsed,
             }
             if mode == "append":
@@ -211,7 +212,7 @@ def main() -> None:
         "modes": modes,
         "append_held_before_watermark": modes["append"]["batch1_emitted_rows"] == 0,
         "append_finalized_after_watermark": modes["append"]["finalized_0800_window_mean_mph"] == 55.0,
-        "late_event_dropped": all(m["late_0750_dropped"] for m in modes.values()),
+        "late_event_dropped": all(m["late_0740_dropped"] for m in modes.values()),
         "checkpoint_restart_verified": (
             modes["update"]["after_restart_emitted_rows"] >= 1
             and modes["complete"]["after_restart_emitted_rows"] >= 1

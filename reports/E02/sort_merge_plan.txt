@@ -8,4 +8,4 @@ AdaptiveSparkPlan isFinalPlan=false
       +- Sort [detector_key#62 ASC NULLS FIRST], false, 0
          +- Exchange hashpartitioning(detector_key#62, 200), ENSURE_REQUIREMENTS, [plan_id=378]
             +- Filter isnotnull(detector_key#62)
-               +- FileScan parquet [detector_key#62,station_key#63,expected_readings#71L] Batched: true, DataFilters: [isnotnull(detector_key#62)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/workspace/data/portal/portal_d01_root/portal-2026-jun-nov/metada..., PartitionFilters: [], PushedFilters: [IsNotNull(detector_key)], ReadSchema: struct<detector_key:string,station_key:string,expected_readings:bigint>
+               +- FileScan parquet [detector_key#62,station_key#63,expected_readings#71L] Batched: true, DataFilters: [isnotnull(detector_key#62)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/portal_d01_root/portal-2026-jun-nov/metadata/version=d01-v3/dete..., PartitionFilters: [], PushedFilters: [IsNotNull(detector_key)], ReadSchema: struct<detector_key:string,station_key:string,expected_readings:bigint>

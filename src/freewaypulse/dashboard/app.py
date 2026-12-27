@@ -115,17 +115,23 @@ DASHBOARD_CSS = """
 }
 .fp-kpi-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
     margin: 0 0 18px 0;
+}
+@media (max-width: 820px) {
+    .fp-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 .fp-kpi-card {
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-top: 4px solid #0f294a;
     border-radius: 12px;
-    padding: 14px 16px;
+    padding: 13px 14px;
     box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    min-width: 0;
 }
 .fp-kpi-label {
     font-size: 0.78rem;
@@ -1044,12 +1050,25 @@ def _extract_sorted_window(col: Any, query: Dict[str, Any], sort_dir: int, limit
     return rows[:limit]
 
 
+def _case_variants(values: Sequence[str]) -> List[str]:
+    """Return deduplicated lower/upper/title case variants for case-insensitive MongoDB matching."""
+    out: List[str] = []
+    seen = set()
+    for val in values:
+        for cand in (val.lower(), val.upper(), val.title()):
+            if cand not in seen:
+                seen.add(cand)
+                out.append(cand)
+    return out
+
+
 def _discover_replay_anchor(repo: DashboardRepository, dataset_id: str) -> Dict[str, Optional[datetime]]:
     """Find earliest, latest, and latest congested (<40 mph) timestamps for Replay Clock defaults."""
     col = repo.db["traffic_windows"]
     earliest_any: Optional[datetime] = None
     latest_any: Optional[datetime] = None
     latest_congested: Optional[datetime] = None
+    cong_variants = _case_variants(["congested", "severe"])
 
     try:
         first_rows = _extract_sorted_window(col, {"dataset_id": dataset_id}, 1, 1)
@@ -1064,7 +1083,7 @@ def _discover_replay_anchor(repo: DashboardRepository, dataset_id: str) -> Dict[
     try:
         cong_rows = _extract_sorted_window(
             col,
-            {"dataset_id": dataset_id, "traffic_state": {"$in": ["congested", "severe"]}},
+            {"dataset_id": dataset_id, "traffic_state": {"$in": cong_variants}},
             -1,
             1,
         )
@@ -1097,6 +1116,9 @@ def _dataset_totals_mongo(repo: DashboardRepository, dataset_id: str) -> Optiona
     col = repo.db["traffic_windows"]
     if not hasattr(col, "aggregate"):
         return None
+    cong_variants = _case_variants(["congested", "severe"])
+    batch_variants = _case_variants(["batch"])
+    stream_variants = _case_variants(["stream"])
     try:
         pipeline = [
             {"$match": {"dataset_id": dataset_id}},
@@ -1107,14 +1129,14 @@ def _dataset_totals_mongo(repo: DashboardRepository, dataset_id: str) -> Optiona
                     "total_congested": {
                         "$sum": {
                             "$cond": [
-                                {"$in": ["$traffic_state", ["congested", "severe"]]},
+                                {"$in": ["$traffic_state", cong_variants]},
                                 1,
                                 0,
                             ]
                         }
                     },
-                    "batch_count": {"$sum": {"$cond": [{"$eq": ["$layer", "batch"]}, 1, 0]}},
-                    "stream_count": {"$sum": {"$cond": [{"$eq": ["$layer", "stream"]}, 1, 0]}},
+                    "batch_count": {"$sum": {"$cond": [{"$in": ["$layer", batch_variants]}, 1, 0]}},
+                    "stream_count": {"$sum": {"$cond": [{"$in": ["$layer", stream_variants]}, 1, 0]}},
                 }
             },
         ]
@@ -1143,7 +1165,7 @@ def _query_window_docs(
     layer_filter: str,
     limit: int,
 ) -> List[Dict[str, Any]]:
-    """Query traffic_windows server-side with Replay Clock bounds and optional fallback for state filters."""
+    """Query traffic_windows server-side with case-insensitive state/layer matching and fallback."""
     col = repo.db["traffic_windows"]
     bound = min(max(1, int(limit)), DEFAULT_PAGE_LIMIT)
 
@@ -1152,9 +1174,9 @@ def _query_window_docs(
         if entity_key:
             query["entity_key"] = entity_key
         if state_filter != "All":
-            query["traffic_state"] = state_filter.lower()
+            query["traffic_state"] = {"$in": _case_variants([state_filter])}
         if layer_filter != "All":
-            query["layer"] = layer_filter.lower()
+            query["layer"] = {"$in": _case_variants([layer_filter])}
         if end_utc is not None or (use_start and start_utc is not None):
             tf: Dict[str, Any] = {}
             if use_start and start_utc is not None:
@@ -1409,7 +1431,15 @@ def render_dashboard(repo: DashboardRepository, cfg: Dict[str, Any]) -> None:  #
         if not filtered_cond:
             st.info("No traffic windows match the current dataset and filters.")
         else:
-            entity_cards = summarize_by_entity(filtered_cond)[:6]
+            ranked_cards = sorted(
+                summarize_by_entity(filtered_cond),
+                key=lambda c: (
+                    -float(c.get("congested_pct") or 0.0),
+                    float(c["latest_speed_mph"]) if c.get("latest_speed_mph") is not None else 999.0,
+                    str(c["label"]),
+                ),
+            )
+            entity_cards = ranked_cards[:6]
             if entity_cards:
                 st.markdown(render_corridor_cards_html(entity_cards), unsafe_allow_html=True)
 
@@ -1441,8 +1471,20 @@ def render_dashboard(repo: DashboardRepository, cfg: Dict[str, Any]) -> None:  #
 
         if entity_keys_all:
             default_idx = 0
-            if selected_entity_filter and selected_entity_filter in entity_keys_all:
-                default_idx = list(entity_label_map.values()).index(selected_entity_filter)
+            label_values = list(entity_label_map.values())
+            if selected_entity_filter and selected_entity_filter in label_values:
+                default_idx = label_values.index(selected_entity_filter)
+            elif cond_docs_window:
+                slowest_list = sorted(
+                    summarize_by_entity(cond_docs_window),
+                    key=lambda c: (
+                        -float(c.get("congested_pct") or 0.0),
+                        float(c["latest_speed_mph"]) if c.get("latest_speed_mph") is not None else 999.0,
+                        str(c["label"]),
+                    ),
+                )
+                if slowest_list and slowest_list[0]["entity_key"] in label_values:
+                    default_idx = label_values.index(slowest_list[0]["entity_key"])
             chosen_label = st.selectbox(
                 "Select Corridor / Location",
                 options=list(entity_label_map.keys()),

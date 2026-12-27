@@ -1,0 +1,91 @@
+{
+  "generated_at_utc": "2026-12-27T15:31:59Z",
+  "runs": {
+    "i205n_6months": {
+      "scope": "I-205N_6months_Jun-Nov_2025",
+      "files": [
+        "I205N_2025-06_to_2025-11_5min.json"
+      ],
+      "detectors_observed": 87,
+      "elapsed_seconds": 13.63,
+      "parse_seconds": 12.02,
+      "natural_defect_profile": {
+        "total_raw_rows": 4040480,
+        "missing_speed_rows": 56840,
+        "missing_speed_rate": 0.014068,
+        "invalid_speed_rows": 123,
+        "incomplete_readings_rows": 1400255,
+        "incomplete_readings_rate": 0.346557,
+        "invalid_occupancy_rows": 1895,
+        "zero_volume_rows": 56840
+      },
+      "seed": 2026,
+      "defect_rate": 0.05,
+      "sample_count": 3983517,
+      "injected_defect_count": 199051,
+      "injected_by_kind": {
+        "missing": 66130,
+        "negative": 66572,
+        "high": 66349
+      },
+      "true_positives": 199051,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "flag_precision": 1.0,
+      "flag_recall": 1.0,
+      "carry_forward_recovered_count": 62444,
+      "unrecovered_long_gap_missing_count": 3686,
+      "carry_forward_mae": 3.277,
+      "carry_forward_rmse": 5.8977,
+      "carry_forward_low_speed_count": 8777,
+      "carry_forward_low_speed_mae": 6.7275,
+      "carry_forward_low_speed_rmse": 10.3924,
+      "coverage_before_recovery": 0.950031,
+      "coverage_after_recovery": 0.965707
+    },
+    "all3_corridors_6months": {
+      "scope": "All3Corridors_6months_Jun-Nov_2025",
+      "files": [
+        "I205N_2025-06_to_2025-11_5min.json",
+        "I5N_2025-06_to_2025-11_5min.json",
+        "I84E_2025-06_to_2025-11_5min.json"
+      ],
+      "detectors_observed": 246,
+      "elapsed_seconds": 60.81,
+      "parse_seconds": 54.36,
+      "natural_defect_profile": {
+        "total_raw_rows": 10944763,
+        "missing_speed_rows": 172971,
+        "missing_speed_rate": 0.015804,
+        "invalid_speed_rows": 127,
+        "incomplete_readings_rows": 3411417,
+        "incomplete_readings_rate": 0.311694,
+        "invalid_occupancy_rows": 3568,
+        "zero_volume_rows": 172971
+      },
+      "seed": 2026,
+      "defect_rate": 0.05,
+      "sample_count": 10771665,
+      "injected_defect_count": 538183,
+      "injected_by_kind": {
+        "missing": 178880,
+        "negative": 179808,
+        "high": 179495
+      },
+      "true_positives": 538183,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "flag_precision": 1.0,
+      "flag_recall": 1.0,
+      "carry_forward_recovered_count": 168863,
+      "unrecovered_long_gap_missing_count": 10017,
+      "carry_forward_mae": 3.0144,
+      "carry_forward_rmse": 5.3669,
+      "carry_forward_low_speed_count": 19947,
+      "carry_forward_low_speed_mae": 6.5706,
+      "carry_forward_low_speed_rmse": 10.1475,
+      "coverage_before_recovery": 0.950037,
+      "coverage_after_recovery": 0.965714
+    }
+  }
+}

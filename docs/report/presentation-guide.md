@@ -42,12 +42,11 @@ Each member only needs to read **3–4 files (~20 min)** to own their slice of t
 ### 2.2 Le Anh Son — Data Sources, Data Quality (`E01`) & Live Demo Host
 - **Read ONLY:**
   1. `src/freewaypulse/experiments/quality.py` (`run_portal_quality_experiment`)
-  2. `reports/E01/results.json`
-  3. `reports/D01/v2/weather-decision.json` (summary & `limitations`)
+  2. `reports/E01/results_6months.json` (`10.94M` rows, 3 corridors) & `reports/E01/results.json`
 - **Key facts to know cold:**
-  - **Natural defects on `569,940` real PORTAL Nov rows (72 detectors, 30 days):** **22.64%** incomplete readings (`129,047` with `< 15` polls), **0.94%** missing speed (`5,370`), `5,370` zero volume, `968` invalid occupancy, `16` invalid speed.
-  - **Synthetic fault check (`28,394` injected faults at 5%, `seed=2026`):** Precision/Recall `1.0` confirms the deterministic checks fire as wired.
-  - **1-step carry-forward:** Recovered **`8,946`** missing slots (`531` long gaps kept blank), lifting coverage `94.97% → 96.56%`, with **MAE `2.72 mph`** (`RMSE 4.44`) overall vs **MAE `5.63 mph` during jams (`< 40 mph`, `n=704`)** — proving filled speeds must stay separate from raw truth.
+  - **Full 6-month 3-corridor audit (`10,944,763` rows, 246 detectors, `60.81s`):** **31.17%** incomplete (`3,411,417` with `<15` polls), **1.58%** missing speed (`172,971`), `3,568` invalid occupancy, `127` invalid speed.
+  - **1-step carry-forward holds across scales:** 1-mo Nov 2026 (`569k` rows) `2.72 → 5.63 mph` jam MAE; 6-mo `I-205N` (`4.04M` rows) `3.28 → 6.73 mph`; **6-mo all 3 corridors (`10.94M` rows) `3.01 → 6.57 mph`** (`RMSE 10.15`, `n=19,947`, coverage `95.00% → 96.57%`).
+  - **Synthetic fault check (`538,183` injected faults at 5%, `seed=2026`):** Precision/Recall `1.0` confirms deterministic checks fire as wired.
   - **Never fill missing speeds with `0`:** `0 mph` creates a false traffic jam.
 - **Likely Q&A:**
   - *"Why is Precision/Recall 1.0?"* (Synthetic rule faults checked by deterministic rules; the real insight is natural defect rate + error doubling in jams.)
@@ -74,14 +73,14 @@ Each member only needs to read **3–4 files (~20 min)** to own their slice of t
   4. `src/freewaypulse/streaming/portal_streaming.py` (`BoundedPortalStreamProcessor`, `build_portal_window_agg_stream_df`)
 - **Key facts to know cold:**
   - **4.04M-row Docker Spark run (`reports/E02/spark_results.json`, `a504df9`, Son's 10-core PC):**
-    - Joins: Broadcast **`4.07s`**, Sort-Merge **`4.72s`**, 3-way Multi-Join **`3.08s`**.
+    - Joins: Broadcast **`4.07s`**, Sort-Merge **`4.72s`** (13.7% faster broadcast).
     - Cache: `MEMORY_AND_DISK` **`20.3×`** (`7.91s → 0.39s`), `MEMORY_ONLY` **`23.2×`** (`6.85s → 0.30s`).
     - Pruning & compression: 1-day (`21,331` rows) in **`0.14s`** (`PartitionFilters=true`), Snappy Parquet **`31.34×`** smaller (`847.66 MB → 27.05 MB`).
     - Pivot/Unpivot: **`4,040,480 == 4,040,480`** in `7.15s`.
     - Built-in SQL vs Python (`200k` rows): **`7.07×` faster** than UDF (`0.14s` vs `1.01s`), **`7.07×` faster** than `combineByKey` (`0.38s` vs `2.72s`, `0.0` diff).
     - Bucketing & CBO (`200k` rows, 8 buckets): `supported=true`, `499354 bytes, 200000 rows`, **zero shuffle `Exchange`** in `reports/E02/cbo_plan.txt`.
   - **Linux F02 3-rep fixture matrix (`E08`):** Native `2.09×` faster than UDF (`0.1430s` vs `0.2988s`), honest **19-row cache negative** (`0.6042s` vs `0.4412s`).
-  - **Streaming:** 10-min watermark, raw archive *before* stateful operators, `append: 4, update: 9, complete: 18` (Python simulator), batch/stream parity `<= 1e-9`, plus **real PySpark 3.5.7 `writeStream` verified** (`reports/S03/spark_streaming_results.json`): `append` held `0 → 1` finalized (`55.0 mph`), late `07:40` dropped in `append`/`update`, `update` checkpoint restart `1 → 1`, `complete` retained `1 → 3`.
+  - **Streaming:** 10-min watermark, raw archive *before* stateful operators, `append: 4, update: 9, complete: 18` (Python simulator), batch/stream parity `<= 1e-9`, plus **real PySpark 3.5.7 `writeStream` verified** (`reports/S03/spark_streaming_results.json`, `269e4ad`): `append` `0 → 1` finalized (`55.0 mph`, `4.59s`), `update` checkpoint restart `1 → 1` (`1.04s`), late `07:40` dropped in `append`/`update`, `complete` retained `1 → 3` (`0.58s`), `3/3` PySpark unit tests passed (`13.98s`).
 - **Likely Q&A:**
   - *"Why was built-in SQL faster than the Python UDF?"* (JVM–Python copying overhead.)
   - *"Why did caching hurt on 19 rows?"* (Setup cost > reuse savings.)

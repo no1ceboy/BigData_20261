@@ -138,7 +138,7 @@
 \begin{abstract}
 \noindent Freeway loop-detector streams exhibit missing speeds, incomplete polling windows, invalid occupancy readings, duplicate deliveries, and late revisions. Replacing missing values with zero produces false congestion alerts and distorts short-horizon predictions. \textbf{FreewayPulse} addresses these challenges through an end-to-end Lambda Architecture built on Apache Kafka, Apache Spark~3.5.7, Apache Hadoop HDFS~3.4.1, MongoDB~8.0.17, Streamlit, and Kubernetes over real 5-minute traffic records from the Portland Oregon Regional Transportation Archive Listing (PORTAL).
 
-On 569,940 real November~2026 records (72 detectors), 22.64\% of observations are incomplete (fewer than 15 polls) and 0.94\% lack speed; simple one-step carry-forward imputation doubles its error during congestion (5.63 vs.\ 2.72\,mph MAE). Across 4,040,480 June--November~2025 records (847.66\,MB single-line JSON), Snappy Parquet reduces storage by 31.34$\times$ to 27.05\,MB, caching speeds repeated scans up to 23.2$\times$, and native Spark SQL runs 7.07$\times$ faster than both a Python user-defined function and custom \texttt{combineByKey}. Trained chronologically on exact 300-second intervals, Linear Regression lowers 15-minute speed MAE from 3.76 to 3.36\,mph, while Gradient Boosted Trees detect new congestion onset (3.63\% base rate) at 0.369 PR-AUC (10.2$\times$ random) and 0.913 ROC-AUC. PySpark~3.5.7 Structured Streaming verifies \texttt{append}, \texttt{update}, and \texttt{complete} modes with watermarking and checkpoint restarts; Kubernetes drills confirm backup integrity, access control, and crash recovery; and an isolated two-DataNode HDFS drill survives node failure in 1.73\,s with exact SHA-256 parity. A live Streamlit dashboard serves three Portland corridors over Tailscale HTTPS.
+On 10,944,763 real June--November~2025 records across three Portland corridors (246 detectors), 31.17\% of observations are incomplete (fewer than 15 polls) and 1.58\% lack speed; simple one-step carry-forward imputation more than doubles its error during congestion (6.57 vs.\ 3.01\,mph MAE). Across 4,040,480 I-205 North records (847.66\,MB single-line JSON), Snappy Parquet reduces storage by 31.34$\times$ to 27.05\,MB, caching speeds repeated scans up to 23.2$\times$, and native Spark SQL runs 7.07$\times$ faster than both a Python user-defined function and custom \texttt{combineByKey}. Trained chronologically on exact 300-second intervals, Linear Regression lowers 15-minute speed MAE from 3.76 to 3.36\,mph, while Gradient Boosted Trees detect new congestion onset (3.63\% base rate) at 0.369 PR-AUC (10.2$\times$ random) and 0.913 ROC-AUC. PySpark~3.5.7 Structured Streaming verifies \texttt{append}, \texttt{update}, and \texttt{complete} modes with watermarking and checkpoint restarts; Kubernetes drills confirm backup integrity, access control, and crash recovery; and an isolated two-DataNode HDFS drill survives node failure in 1.73\,s with exact SHA-256 parity. A live Streamlit dashboard serves three Portland corridors over Tailscale HTTPS.
 \end{abstract}
 
 \vspace{6pt}
@@ -182,7 +182,7 @@ FreewayPulse processes 5-minute Coordinated Universal Time (UTC) detector stream
 \end{enumerate}
 
 \subsection{Analysis of Suitability for Big Data}
-The traffic monitoring workload aligns naturally with the four core Big Data dimensions summarized in Table~\ref{tab:bigdata-profile}. Six months of single-corridor PORTAL data occupy 847.66\,MB on a single JSON array line (4,040,480 detector-time rows), which makes naive in-memory parsing unsafe on standard machines. Continuous 5-minute emissions across dozens of sensors require bounded-state stream processing with event-time watermarks, while integration across traffic feeds, airport weather observations, and detector metadata exposes heterogeneous schemas and high natural defect rates.
+The traffic monitoring workload aligns naturally with the four core Big Data dimensions summarized in Table~\ref{tab:bigdata-profile}. Six months of I-205 North data occupy 847.66\,MB on a single JSON array line (4,040,480 detector-time rows), and expanding across all three Portland corridors totals 10,944,763 rows across 246 detectors. Continuous 5-minute emissions require bounded-state stream processing with event-time watermarks, while combining traffic feeds, versioned detector metadata, and compressed daily archives exposes heterogeneous formats and substantial natural defect rates.
 
 \begin{table}[H]
   \centering
@@ -192,10 +192,10 @@ The traffic monitoring workload aligns naturally with the four core Big Data dim
     \toprule
     \textbf{Dimension} & \textbf{Observed Characteristics in FreewayPulse} \\
     \midrule
-    Volume & Six-month I-205 North benchmark: 847.66\,MB single-line JSON containing 4,040,480 rows (June--November~2025, 87 detectors). One-month quality audit: 569,940 rows across 30 daily compressed files (November~2026, 72 detectors). \\
+    Volume & Six-month 3-corridor quality audit: 10,944,763 rows across 246 detectors (\texttt{I-205N}, \texttt{I-5N}, \texttt{I-84E}, June--November~2025). Single-corridor Spark/MLlib benchmark: 847.66\,MB single-line JSON (4,040,480 rows, 87 detectors). \\
     Velocity & Continuous 5-minute multi-detector stream replayed through Apache Kafka with a 10-minute event-time watermark and checkpointed state. \\
-    Variety & Single-line traffic JSON, versioned detector and station metadata tables, and regional airport weather CSV observations normalized to UTC. \\
-    Veracity & Across 569,940 real November~2026 rows, 129,047 readings (22.64\%) are incomplete ($<$15 polls), 5,370 (0.94\%) lack speed, 5,370 record zero volume, 968 contain invalid occupancy, and 16 contain invalid speed. \\
+    Variety & Single-line traffic JSON archives, compressed daily JSON feeds, Parquet partitions, and versioned detector/station metadata normalized to UTC. \\
+    Veracity & Across 10,944,763 real rows, 3,411,417 readings (31.17\%) are incomplete ($<$15 polls), 172,971 (1.58\%) lack speed, 172,971 record zero volume, 3,568 contain invalid occupancy, and 127 contain invalid speed. \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -306,7 +306,7 @@ The codebase is structured into cohesive Python packages with strict separation 
     \midrule
     Ingestion & \code{producer/portal.py}, \code{replay.py} & Bounded 64\,KB chunk JSON scanning, UTC conversion, content hashing, and Kafka replay. \\
     Validation \& Streaming & \code{streaming/portal_validation.py}, \code{portal_streaming.py} & Shared sensor validation rules, 5-minute watermarked windows, checkpointing, and output modes. \\
-    Batch Processing & \code{batch/aggregates.py}, \code{benchmarks.py}, \code{weather_join.py} & Exact-grid lag features, pivot/unpivot tables, custom aggregation, UDF comparison, joins, caching, and bucketing. \\
+    Batch Processing & \code{batch/aggregates.py}, \code{benchmarks.py}, \code{job.py} & Exact-grid lag features, pivot/unpivot tables, custom aggregation, UDF comparison, joins, caching, and bucketing. \\
     Analytics \& ML & \code{analytics/portal_conditions.py}, \code{models.py} & Sustained congestion episode detection, feature assembly, and Spark MLlib forecasting pipelines. \\
     Storage & \code{storage/archive.py}, \code{publish.py}, \code{mongo.py} & Immutable HDFS archiving, deterministic document identity, and atomic MongoDB reconciliation. \\
     Dashboard & \code{dashboard/app.py}, \code{repository.py} & Four-tab Streamlit serving interface with KPI summaries, charts, and bounded read-only queries. \\
@@ -347,20 +347,36 @@ Operational health is tracked in MongoDB's \texttt{system\_status} collection, r
 \subsection{Experimental Evaluation}
 
 \subsubsection{Sensor Data Quality and Gap-Filling Analysis}
-An empirical data-quality audit examined all 30 real November~2026 daily PORTAL files (569,940 raw records across 72 detectors). As shown in Figure~\ref{fig:e01}, natural anomalies are dominated by incomplete 5-minute polling windows (129,047 rows, 22.64\% with fewer than 15 polls), followed by missing speeds (5,370 rows, 0.94\%), zero-volume rows (5,370), invalid occupancy (968 rows, 0.17\%), and invalid speed (16 rows, 0.0028\%).
+An empirical data-quality audit scaled from one month of November~2026 data (569,940 rows, 72 detectors) to six full months across all three Portland corridors (\texttt{I-205N}, \texttt{I-5N}, and \texttt{I-84E}: \textbf{10,944,763 real rows}, 246 detectors, processed in 60.81\,s). As summarized in Table~\ref{tab:eda-scales} and Figure~\ref{fig:e01}, natural sensor anomalies persist across every corridor and time span: 31.17\% of readings (3,411,417 rows) are incomplete ($<$15 polls per 5-minute slot), 1.58\% (172,971 rows) lack speed, 172,971 report zero volume, 3,568 contain invalid occupancy (0.033\%), and 127 contain invalid speed (0.0012\%).
 
-To confirm deterministic rule wiring, 28,394 synthetic faults (5\% injection rate: 9,477 missing, 9,489 negative, and 9,428 excessively high speeds) were injected into the 564,554 clean rows; all 28,394 faults were flagged (Precision~1.0, Recall~1.0, verifying rule integrity rather than statistical generalization). One-step causal carry-forward imputation (copying only the exact 300-second prior speed) recovered 8,946 gaps and left 531 longer gaps blank, raising coverage from 94.97\% to 96.56\%. Reconstruction error is quantified via Mean Absolute Error (MAE) and Root Mean Squared Error (RMSE):
+\begin{table}[H]
+  \centering
+  \caption{Real PORTAL sensor data quality and one-step carry-forward error across three dataset scales.}
+  \label{tab:eda-scales}
+  {\small
+  \begin{tabularx}{\textwidth}{@{}L{3.9cm}rL{1.9cm}L{1.9cm}Y@{}}
+    \toprule
+    \textbf{Audit Scope} & \textbf{Rows} & \textbf{Incomplete} & \textbf{Missing Spd.} & \textbf{Carry-Fwd.\ MAE (All $\rightarrow$ Jam)} \\
+    \midrule
+    1-mo Nov~2026 (\texttt{I-205N}, 72 det.) & 569,940 & 22.64\% & 0.94\% & 2.72 $\rightarrow$ 5.63\,mph (2.1$\times$) \\
+    6-mo Jun--Nov~2025 (\texttt{I-205N}, 87 det.) & 4,040,480 & 34.66\% & 1.41\% & 3.28 $\rightarrow$ 6.73\,mph (2.1$\times$) \\
+    \textbf{6-mo All 3 Corridors (246 det.)} & \textbf{10,944,763} & \textbf{31.17\%} & \textbf{1.58\%} & \textbf{3.01 $\rightarrow$ 6.57\,mph (2.2$\times$)} \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+To confirm deterministic rule wiring on the full 10.94~million-row dataset, 538,183 synthetic faults (5\% injection rate: 178,880 missing, 179,808 negative, and 179,495 excessively high speeds) were injected into the 10,771,665 clean rows; all 538,183 faults were flagged (Precision~1.0, Recall~1.0, verifying rule integrity rather than statistical generalization). One-step causal carry-forward imputation (copying only the exact 300-second prior speed) recovered 168,863 gaps and left 10,017 longer gaps blank, raising coverage from 95.00\% to 96.57\%. Reconstruction error is quantified via Mean Absolute Error (MAE) and Root Mean Squared Error (RMSE):
 \begin{equation}
   \mathrm{MAE} = \frac{1}{n}\sum_{i=1}^{n} \lvert \hat{y}_i - y_i \rvert,
   \qquad
   \mathrm{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} (\hat{y}_i - y_i)^2}.
 \end{equation}
-Overall carry-forward error measured 2.72\,mph MAE (4.44\,mph RMSE), but more than doubled to \textbf{5.63\,mph MAE} during congested periods below 40\,mph ($n = 704$). Because naive gap filling masks abrupt slowdowns, imputed values are kept isolated from raw sensor truth.
+Overall carry-forward error across all three corridors measured 3.01\,mph MAE (5.37\,mph RMSE), but more than doubled to \textbf{6.57\,mph MAE} (10.15\,mph RMSE) during congested periods below 40\,mph ($n = 19{,}947$). Because naive gap filling masks abrupt slowdowns, imputed values remain strictly isolated from raw sensor truth.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{02_data_quality_e01.png}
-  \caption{Natural defect counts across 569,940 real November~2026 PORTAL rows (left) and one-step carry-forward speed error overall versus during congestion (right).}
+  \caption{Natural defect counts across 10,944,763 real June--November~2025 PORTAL rows (3 corridors, 246 detectors, left) and one-step carry-forward speed error overall versus during congestion (right).}
   \label{fig:e01}
 \end{figure}
 
@@ -377,7 +393,7 @@ Distributed processing benchmarks executed inside Docker (PySpark~3.5.7, 4\,GB d
     \midrule
     Parquet Snappy vs.\ JSON & 4,040,480 & 847.66 $\rightarrow$ 27.05\,MB & 31.34$\times$ storage reduction on disk. \\
     Single-Day Partition Pruning & 21,331 & 0.14\,s & Partition filter pushed down to scan. \\
-    Broadcast vs.\ Sort-Merge Join & 4,040,480 & 4.07\,s / 4.72\,s & Broadcast 13.7\% faster; 3-way join 3.08\,s. \\
+    Broadcast vs.\ Sort-Merge Join & 4,040,480 & 4.07\,s / 4.72\,s & Broadcast 13.7\% faster on small metadata table. \\
     Cache (\texttt{MEMORY\_AND\_DISK}) & 4,040,480 & 7.91\,s $\rightarrow$ 0.39\,s & 20.3$\times$ warm speedup. \\
     Cache (\texttt{MEMORY\_ONLY}) & 4,040,480 & 6.85\,s $\rightarrow$ 0.30\,s & 23.2$\times$ warm speedup. \\
     Pivot / Unpivot Round-Trip & 4,040,480 & 7.15\,s & Exact row-count preservation. \\
@@ -423,7 +439,7 @@ Forecasting pipelines trained Spark MLlib models using a strict chronological sp
   \end{tabularx}}
 \end{table}
 
-Evaluating \emph{new congestion onset}---restricted to windows currently moving at or above 40\,mph on both the current and preceding slots, targeting three consecutive slots below 40\,mph 15 minutes ahead---separates genuine early-warning skill from trivial state persistence. By contrast, predicting whether traffic is simply \emph{already or still} congested achieves 0.871 PR-AUC because jams persist across consecutive intervals.
+Evaluating \emph{new congestion onset}---restricted to windows currently moving at or above 40\,mph on both the current and preceding slots, targeting at least one of the next three 5-minute intervals (+5, +10, or +15~minutes) dropping below 40\,mph---separates genuine early-warning skill from trivial state persistence. By contrast, predicting whether traffic is simply \emph{already or still} congested achieves 0.871 PR-AUC because jams persist across consecutive intervals.
 
 \begin{figure}[H]
   \centering
@@ -435,7 +451,7 @@ Evaluating \emph{new congestion onset}---restricted to windows currently moving 
 \subsubsection{Streaming Semantics, Watermarking, and Batch Parity}
 On the deterministic verification fixture, all 15 shared batch and streaming features agreed within $10^{-9}$. The bounded-state streaming processor verified \texttt{append} (4 finalized windows), \texttt{update} (9 modified windows), and bounded \texttt{complete} (18 windows, 5 bounded drops), dropping 1 duplicate revision and 6 late records past the 10-minute watermark; advancing event time by 3 hours evicted dormant state ($3 \rightarrow 1$ active detectors), and the end-to-end contract suite passed 40 of 40 assertions.
 
-Direct PySpark~3.5.7 Structured Streaming verification (\texttt{readStream}/\texttt{writeStream}, 10-minute watermark) confirmed the same semantics across checkpoint restarts: \texttt{append} held the open \texttt{08:00} window (0 rows on batch~1), emitted the finalized window (55.0\,mph, $n=2$) once the watermark advanced, and dropped a late \texttt{07:40} event (4.42\,s); \texttt{update} emitted immediately (1 row), resumed from checkpoint on batch~2 (1 new row), and dropped the late \texttt{07:40} event (0.97\,s); and \texttt{complete} emitted full aggregate state across restart ($1 \rightarrow 3$ rows, 0.60\,s, retaining historical rows per Spark semantics).
+Direct PySpark~3.5.7 Structured Streaming verification (\texttt{readStream}/\texttt{writeStream}, 10-minute watermark) confirmed the same semantics across checkpoint restarts, with all three PySpark streaming unit tests passing in 13.98\,s: \texttt{append} held the open \texttt{08:00} window (0 rows on batch~1), emitted the finalized window (55.0\,mph, $n=2$) once the watermark advanced, and dropped a late \texttt{07:40} event (4.59\,s); \texttt{update} emitted immediately (1 row), resumed from checkpoint on batch~2 (1 new row), and dropped the late \texttt{07:40} event (1.04\,s); and \texttt{complete} emitted full aggregate state across restart ($1 \rightarrow 3$ rows, 0.58\,s, retaining historical rows per Spark semantics).
 
 \subsubsection{Kubernetes Deployment, Backup, and Fault-Recovery Drills}
 Operational resilience was tested directly against the single-node local Kubernetes cluster (\texttt{kind} v0.33.0, Kubernetes v1.37.0) with persistent volumes attached to Kafka, HDFS, and MongoDB. Table~\ref{tab:k8s} and Figure~\ref{fig:k8s} present the observed timings and outcomes.
@@ -559,7 +575,7 @@ The eleven lessons below address the required engineering categories using concr
 \section{Conclusion}
 FreewayPulse delivers an end-to-end Lambda Architecture for real-world freeway traffic monitoring and short-horizon forecasting using PORTAL loop-detector data. The platform integrates chunked Kafka ingestion with quarantine isolation, validated Spark batch and watermarked streaming layers, compressed date-partitioned Parquet storage on HDFS, authenticated MongoDB serving with atomic batch-over-stream precedence, a four-tab Streamlit dashboard reachable over Tailscale HTTPS, and verified Kubernetes backup and crash-recovery procedures.
 
-Measured evaluations quantify the core engineering trade-offs. Real loop detectors produce 22.64\% incomplete readings and naive carry-forward imputation doubles its error during congestion; Snappy Parquet compresses storage by 31.34$\times$; caching yields up to 23.2$\times$ speedup at 4.04~million rows while degrading 19-row execution; native Spark SQL outperforms both Python UDFs and custom \texttt{combineByKey} by 7.07$\times$; PySpark Structured Streaming verifies watermarked \texttt{append}, \texttt{update}, and \texttt{complete} checkpoint restarts; an isolated two-DataNode HDFS drill sustains immediate failover reads in 1.73\,s; and exact-grid chronological models improve 15-minute speed MAE over persistence while warning of new congestion onset at 10.2$\times$ the random baseline. Explicit boundaries remain documented: historical replay rather than live sensor sockets, omission of GraphFrames due to absent road-link metadata, single-host deployment (no physical host-loss protection), and absence of Prometheus/Grafana alerting or internal cluster TLS.
+Measured evaluations quantify the core engineering trade-offs. Across 10.94~million real records (246 detectors, 3 corridors), 31.17\% of readings are incomplete and naive carry-forward imputation more than doubles its error during congestion (6.57 vs.\ 3.01\,mph MAE); Snappy Parquet compresses storage by 31.34$\times$; caching yields up to 23.2$\times$ speedup at 4.04~million rows while degrading 19-row execution; native Spark SQL outperforms both Python UDFs and custom \texttt{combineByKey} by 7.07$\times$; PySpark Structured Streaming verifies watermarked \texttt{append}, \texttt{update}, and \texttt{complete} checkpoint restarts (3/3 tests passed); an isolated two-DataNode HDFS drill sustains immediate failover reads in 1.73\,s; and exact-grid chronological models improve 15-minute speed MAE over persistence while warning of new congestion onset at 10.2$\times$ the random baseline. Explicit boundaries remain documented: historical replay rather than live sensor sockets, omission of GraphFrames due to absent road-link metadata, single-host deployment (no physical host-loss protection), and absence of Prometheus/Grafana alerting or internal cluster TLS.
 
 % ----------------------------------------------------------------------------
 % REFERENCES
@@ -600,9 +616,9 @@ Table~\ref{tab:spark-checklist} provides source-level traceability from each IT4
 Windows \& rolling stats & \code{src/freewaypulse/batch/aggregates.py:387} & Exact 300/600/900\,s lags; $\le 10^{-9}$ batch/stream parity. \\
 Pivot \& Unpivot & \code{src/freewaypulse/batch/aggregates.py:480} & 4,040,480 == 4,040,480 round-trip in 7.15\,s. \\
 Custom aggregation (\texttt{combineByKey}) & \code{src/freewaypulse/batch/aggregates.py:547,:506} & 200k rows, 788 groups: native 0.38\,s vs.\ custom 2.72\,s (7.07$\times$, 0.0 diff). \\
-Multi-stage chained transforms & \code{src/freewaypulse/batch/job.py}; \code{weather_join.py:78} & Validation $\rightarrow$ join $\rightarrow$ quality grid $\rightarrow$ features. \\
+Multi-stage chained transforms & \code{src/freewaypulse/batch/job.py}; \code{aggregates.py} & Validation $\rightarrow$ metadata join $\rightarrow$ quality grid $\rightarrow$ features. \\
 Custom UDF vs.\ Native SQL & \code{src/freewaypulse/batch/aggregates.py:60,:38} & 200k rows: native 0.14\,s vs.\ UDF 1.01\,s (7.07$\times$, exact parity). \\
-Broadcast, Sort-Merge \& Multi-Join & \code{src/freewaypulse/batch/benchmarks.py:21}; \code{scripts/run_spark_rubric.py:86} & 4.04M rows: broadcast 4.07\,s, sort-merge 4.72\,s, 3-way 3.08\,s. \\
+Broadcast \& Sort-Merge Joins & \code{src/freewaypulse/batch/benchmarks.py:21}; \code{scripts/run_spark_rubric.py:86} & 4.04M rows: broadcast 4.07\,s vs.\ sort-merge 4.72\,s. \\
 Partition pruning \& compression & \code{src/freewaypulse/batch/benchmarks.py:60} & Partition filter pushed down; 1-day 21,331 rows in 0.14\,s; 31.34$\times$ Parquet Snappy. \\
 Bucketing & \code{src/freewaypulse/batch/benchmarks.py:123} & Supported (Spark 3.5.7), 8 buckets, 200k rows. \\
 Caching \& persistence & \code{src/freewaypulse/batch/benchmarks.py:99}; \code{scripts/run_spark_rubric.py:86} & 4.04M rows: \code{MEMORY_AND_DISK} 20.3$\times$, \code{MEMORY_ONLY} 23.2$\times$; 19-row negative (0.60 vs.\ 0.44\,s). \\
@@ -610,7 +626,7 @@ Query plans, AQE \& CBO & \code{src/freewaypulse/batch/benchmarks.py:16}; \code{
 Structured Streaming, modes \& watermark & \code{src/freewaypulse/streaming/portal_streaming.py:68,:634,:654}; \code{engine.py:145,:298}; \code{scripts/run_spark_streaming_evidence.py} & Simulator modes verified (4/9/18), +3\,h eviction ($3\rightarrow 1$). PySpark~3.5.7 \texttt{writeStream} verified \texttt{append} (0$\rightarrow$1 finalized 55.0\,mph, late \texttt{07:40} dropped), \texttt{update} (1$\rightarrow$1 restart, late dropped), and \texttt{complete} (1$\rightarrow$3). \\
 Spark MLlib & \code{scripts/run_spark_rubric.py:336}; \code{analytics/models.py} & Chronological 4.04M run: LR MAE 3.36 vs.\ 3.76\,mph; onset GBT PR-AUC 0.369 (10.2$\times$ base), ROC 0.913. \\
 GraphFrames & --- & Omitted: PORTAL metadata has 0 verified directed road links. \\
-Statistical \& time-series analysis & \code{batch/aggregates.py:387}; \code{experiments/quality.py} & Rolling stats and 569,940-row quality audit (22.64\% incomplete, 2.72 vs.\ 5.63\,mph jam MAE). \\
+Statistical \& time-series analysis & \code{batch/aggregates.py:387}; \code{experiments/quality.py} & Rolling stats and 10.94M-row 3-corridor audit (31.17\% incomplete, 3.01 vs.\ 6.57\,mph jam MAE). \\
 \end{longtable}
 }
 

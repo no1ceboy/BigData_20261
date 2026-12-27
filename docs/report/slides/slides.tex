@@ -127,10 +127,10 @@
         \toprule
         \textbf{Dimension} & \textbf{Measured Evidence (PORTAL)} \\
         \midrule
-        \textbf{Volume}   & 847.66\,MB single-line JSON, \textbf{4,040,480 rows} (Jun--Nov 2025, 87 detectors); 569,940 Nov 2026 rows (72 detectors). \\
+        \textbf{Volume}   & \textbf{10.94M rows} audited (3 corridors, 246 det.); 847.66\,MB / \textbf{4.04M} Spark \& ML benchmark. \\
         \textbf{Velocity} & Continuous 5-min stream replayed via Kafka with 10-min event-time watermark. \\
-        \textbf{Variety}  & Traffic JSON, detector/station metadata, and airport weather CSVs in UTC. \\
-        \textbf{Veracity} & \textbf{22.64\%} incomplete ($<15$ polls), \textbf{0.94\%} missing speed, 968 invalid occupancy, 16 invalid speed. \\
+        \textbf{Variety}  & Single-line traffic JSON, daily compressed archives, Parquet, and detector metadata in UTC. \\
+        \textbf{Veracity} & \textbf{31.17\%} incomplete ($<15$ polls), \textbf{1.58\%} missing speed, 3,568 invalid occupancy, 127 invalid speed. \\
         \bottomrule
       \end{tabular}
     \end{column}
@@ -172,15 +172,15 @@
 % ----------------------------------------------------------------------------
 % Slide 6: Sensor Data Quality & Gap-Filling
 % ----------------------------------------------------------------------------
-\begin{frame}{Sensor Data Quality \& Gap-Filling}
+\begin{frame}{Sensor Data Quality \& Gap-Filling (10.94M Rows)}
   \centering
   \includegraphics[height=0.50\textheight,keepaspectratio]{02_data_quality_e01.png}
   \vspace{0.35em}
   {\footnotesize\raggedright
   \begin{itemize}\setlength{\itemsep}{0.2em}
-    \item \textbf{Real defects (569,940 rows, 30 days):} 22.64\% incomplete readings ($<$15 polls); 0.94\% missing speed; 968 invalid occupancy.
-    \item \textbf{Synthetic sanity check:} 5\% injected faults (28,394) caught at Precision = 1.0, Recall = 1.0.
-    \item \textbf{1-step carry-forward:} Coverage rises 94.97\% $\rightarrow$ 96.56\%, but error \textbf{doubles in jams} (5.63 vs.\ 2.72\,mph MAE); kept separate from raw truth.
+    \item \textbf{3 corridors, 6 months (246 detectors):} 31.17\% incomplete ($<$15 polls); 1.58\% missing speed; 3,568 invalid occupancy.
+    \item \textbf{Consistent across scales:} Jam error $>$2$\times$ overall on 569k (2.72$\rightarrow$5.63), 4.04M (3.28$\rightarrow$6.73), and \textbf{10.94M (3.01$\rightarrow$6.57\,mph)}.
+    \item \textbf{1-step carry-forward:} Coverage rises 95.00\% $\rightarrow$ 96.57\% (10,017 long gaps blank); imputed values isolated from raw truth.
   \end{itemize}}
 \end{frame}
 
@@ -223,10 +223,10 @@
         \midrule
         Batch vs.\ stream parity & 15/15 ($\le 10^{-9}$) \\
         \texttt{append} (10-min watermark) & 0 $\rightarrow$ 1 (55.0\,mph) \\
-        \texttt{update} (checkpoint restart) & 1 $\rightarrow$ 1 (0.97\,s) \\
-        \texttt{complete} (full state retained) & 1 $\rightarrow$ 3 windows \\
+        \texttt{update} (checkpoint restart) & 1 $\rightarrow$ 1 (1.04\,s) \\
+        \texttt{complete} (full state retained) & 1 $\rightarrow$ 3 (0.58\,s) \\
         Late \texttt{07:40} event (\texttt{append}/\texttt{update}) & Dropped \\
-        +3\,h eviction (simulator) & $3 \rightarrow 1$ detectors \\
+        PySpark streaming unit tests & 3 / 3 passed (14.0\,s) \\
         In-memory contract checks & 40 / 40 passed \\
         \bottomrule
       \end{tabular}}\par\vspace{0.55em}

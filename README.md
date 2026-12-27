@@ -22,7 +22,7 @@ FreewayPulse implements a **Lambda Architecture** over Portland–Vancouver **PO
 ## Data, stack, and verified scope
 
 - **Datasets:**
-  - **Local quality audit (`data/portal-i205n-2026-11/`):** PORTAL I-205N, November 2026, **569,940** rows across 72 detectors (`reports/E01/results.json`).
+  - **6-month 3-corridor quality audit (`reports/E01/results_6months.json`):** **`10,944,763`** real rows across `246` detectors (`I-205N`, `I-5N`, `I-84E`, Jun–Nov 2025; `31.17%` incomplete, `1.58%` missing speed, carry-forward MAE `3.01 → 6.57 mph` in congestion). Also verified on 1-mo Nov 2026 (`569,940` rows, `reports/E01/results.json`).
   - **6-month Spark & MLlib benchmark:** PORTAL I-205N, June–November 2025 (**847.66 MB** single-line JSON, **4,040,480** rows; `reports/E02/spark_results.json`, `reports/A03/mllib_results.json`).
   - **Live multi-corridor serving view:** `I-205N`, `I-5N`, and `I-84E` (`portal-2025-jun-nov` with `157,429` corridor windows + `portal-2026-jan-nov`) served via Streamlit over Tailscale HTTPS.
   - **Road-network graph:** Skipped because PORTAL metadata contains `0` verified directed road links between detectors; forecasting predicts each detector independently.

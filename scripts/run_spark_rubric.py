@@ -19,6 +19,7 @@ import argparse
 from datetime import datetime, timezone
 import gzip
 import json
+import math
 from pathlib import Path
 import time
 
@@ -334,13 +335,19 @@ def run_e02_spark(
 
 
 def run_a03_mllib(spark: SparkSession, ndjson_path: str, out_dir: Path) -> None:
+    raw_df = spark.read.json(ndjson_path)
+    vol_expr = (
+        F.col("volume").cast("double")
+        if "volume" in raw_df.columns
+        else F.lit(None).cast("double")
+    )
     df = (
-        spark.read.json(ndjson_path)
-        .select(
+        raw_df.select(
             "detector_id",
             "starttime",
             F.col("speed").cast("double").alias("speed"),
             F.col("occupancy").cast("double").alias("occupancy"),
+            F.when(vol_expr >= 0, vol_expr).alias("volume"),
         )
         .filter((F.col("speed") >= 0) & (F.col("speed") <= 120) & (F.col("occupancy") >= 0) & (F.col("occupancy") <= 100))
         .withColumn("event_ts", F.to_timestamp(F.col("starttime")))
@@ -348,6 +355,12 @@ def run_a03_mllib(spark: SparkSession, ndjson_path: str, out_dir: Path) -> None:
         .withColumn("epoch_s", F.unix_timestamp(F.col("event_ts")))
         .withColumn("event_date", F.date_format(F.col("event_ts"), "yyyy-MM-dd"))
         .dropDuplicates(["detector_id", "epoch_s"])
+        .withColumn("local_ts", F.from_utc_timestamp(F.col("event_ts"), "America/Los_Angeles"))
+        .withColumn("hour_of_day", F.hour(F.col("local_ts")).cast("double"))
+        .withColumn("day_of_week", F.dayofweek(F.col("local_ts")).cast("double"))
+        .withColumn("is_weekend", F.when(F.dayofweek(F.col("local_ts")).isin(1, 7), 1.0).otherwise(0.0))
+        .withColumn("hour_sin", F.sin(F.lit(2.0 * math.pi) * F.col("hour_of_day") / F.lit(24.0)))
+        .withColumn("hour_cos", F.cos(F.lit(2.0 * math.pi) * F.col("hour_of_day") / F.lit(24.0)))
     )
 
     # Exact-grid 5-minute (300s) lags and leads — never jump silently across missing intervals
@@ -383,114 +396,149 @@ def run_a03_mllib(spark: SparkSession, ndjson_path: str, out_dir: Path) -> None:
             ).otherwise(0.0),
         )
         .dropna(subset=["speed", "speed_lag1", "speed_lag2", "occupancy", "target_speed"])
+        .withColumn("speed_delta", F.col("speed") - F.col("speed_lag1"))
     )
 
-    # Strict chronological split (zero look-ahead data leakage):
-    # Train: Jun-Sep 2025 | Validation: Oct 2025 | Test: Nov 2025
-    train = labeled.filter(F.col("event_date") < F.lit("2025-10-01"))
-    val = labeled.filter((F.col("event_date") >= F.lit("2025-10-01")) & (F.col("event_date") < F.lit("2025-11-01")))
-    test = labeled.filter(F.col("event_date") >= F.lit("2025-11-01"))
+    labeled = labeled.persist(StorageLevel.MEMORY_AND_DISK)
+    try:
+        # Strict chronological split (zero look-ahead data leakage):
+        # Train: Jun-Sep 2025 | Validation: Oct 2025 | Test: Nov 2025
+        train = labeled.filter(F.col("event_date") < F.lit("2025-10-01"))
+        val = labeled.filter((F.col("event_date") >= F.lit("2025-10-01")) & (F.col("event_date") < F.lit("2025-11-01")))
+        test = labeled.filter(F.col("event_date") >= F.lit("2025-11-01"))
 
-    # Fallback chronological 70/15/15 split by date if user runs a partial slice (e.g. single month)
-    if test.limit(1).count() == 0 or train.limit(1).count() == 0:
-        dates = [r[0] for r in labeled.select("event_date").distinct().orderBy("event_date").collect()]
-        c1 = dates[max(1, int(len(dates) * 0.7))]
-        c2 = dates[max(2, int(len(dates) * 0.85))] if len(dates) >= 3 else c1
-        train = labeled.filter(F.col("event_date") < F.lit(c1))
-        val = labeled.filter((F.col("event_date") >= F.lit(c1)) & (F.col("event_date") < F.lit(c2)))
-        test = labeled.filter(F.col("event_date") >= F.lit(c2))
-        split_desc = f"chronological_70_15_15_cutoffs_{c1}_{c2}"
-    else:
-        split_desc = "chronological_train_Jun-Sep_val_Oct_test_Nov_2025"
+        # Fallback chronological 70/15/15 split by date if user runs a partial slice (e.g. single month)
+        if test.limit(1).count() == 0 or train.limit(1).count() == 0:
+            dates = [r[0] for r in labeled.select("event_date").distinct().orderBy("event_date").collect()]
+            c1 = dates[max(1, int(len(dates) * 0.7))]
+            c2 = dates[max(2, int(len(dates) * 0.85))] if len(dates) >= 3 else c1
+            train = labeled.filter(F.col("event_date") < F.lit(c1))
+            val = labeled.filter((F.col("event_date") >= F.lit(c1)) & (F.col("event_date") < F.lit(c2)))
+            test = labeled.filter(F.col("event_date") >= F.lit(c2))
+            split_desc = f"chronological_70_15_15_cutoffs_{c1}_{c2}"
+        else:
+            split_desc = "chronological_train_Jun-Sep_val_Oct_test_Nov_2025"
 
-    imputer = Imputer(
-        inputCols=["speed", "speed_lag1", "speed_lag2", "occupancy"],
-        outputCols=["f_sp0", "f_sp1", "f_sp2", "f_occ"],
-        strategy="median",
-    )
-    vec = VectorAssembler(inputCols=["f_sp0", "f_sp1", "f_sp2", "f_occ"], outputCol="features")
+        has_volume = train.filter(F.col("volume").isNotNull()).limit(1).count() > 0
+        if has_volume:
+            imputer_in = ["speed", "speed_lag1", "speed_lag2", "occupancy", "volume"]
+            imputer_out = ["f_sp0", "f_sp1", "f_sp2", "f_occ", "f_vol"]
+            feature_cols = [
+                "f_sp0",
+                "f_sp1",
+                "f_sp2",
+                "f_occ",
+                "f_vol",
+                "speed_delta",
+                "hour_of_day",
+                "day_of_week",
+                "is_weekend",
+                "hour_sin",
+                "hour_cos",
+            ]
+        else:
+            imputer_in = ["speed", "speed_lag1", "speed_lag2", "occupancy"]
+            imputer_out = ["f_sp0", "f_sp1", "f_sp2", "f_occ"]
+            feature_cols = [
+                "f_sp0",
+                "f_sp1",
+                "f_sp2",
+                "f_occ",
+                "speed_delta",
+                "hour_of_day",
+                "day_of_week",
+                "is_weekend",
+                "hour_sin",
+                "hour_cos",
+            ]
 
-    reg_mae = RegressionEvaluator(labelCol="target_speed", predictionCol="prediction", metricName="mae")
-    reg_rmse = RegressionEvaluator(labelCol="target_speed", predictionCol="prediction", metricName="rmse")
+        imputer = Imputer(inputCols=imputer_in, outputCols=imputer_out, strategy="median")
+        vec = VectorAssembler(inputCols=feature_cols, outputCol="features")
 
-    persist_df = test.withColumn("prediction", F.col("speed"))
-    speed_metrics: dict = {
-        "persistence-baseline": {
-            "mae": round(reg_mae.evaluate(persist_df), 4),
-            "rmse": round(reg_rmse.evaluate(persist_df), 4),
-        }
-    }
-    has_val = val.limit(1).count() > 0
-    for name, est in [
-        ("speed-lr", LinearRegression(labelCol="target_speed", featuresCol="features", maxIter=100, regParam=0.1)),
-        ("speed-gbt", GBTRegressor(labelCol="target_speed", featuresCol="features", maxIter=20, maxDepth=5, seed=2026)),
-    ]:
-        fitted = Pipeline(stages=[imputer, vec, est]).fit(train)
-        preds = fitted.transform(test)
-        entry = {
-            "mae": round(reg_mae.evaluate(preds), 4),
-            "rmse": round(reg_rmse.evaluate(preds), 4),
-        }
-        if has_val:
-            val_preds = fitted.transform(val)
-            entry["val_mae"] = round(reg_mae.evaluate(val_preds), 4)
-            entry["val_rmse"] = round(reg_rmse.evaluate(val_preds), 4)
-        speed_metrics[name] = entry
+        reg_mae = RegressionEvaluator(labelCol="target_speed", predictionCol="prediction", metricName="mae")
+        reg_rmse = RegressionEvaluator(labelCol="target_speed", predictionCol="prediction", metricName="rmse")
 
-    # 1) Contract-compliant congestion onset (non-congested cohort only)
-    onset_train = train.filter(F.col("onset_eligible"))
-    onset_test = test.filter(F.col("onset_eligible"))
-    onset_test_count = onset_test.count()
-    onset_pos_count = onset_test.filter(F.col("onset_label") == 1.0).count()
-    onset_base_rate = round(onset_pos_count / onset_test_count, 6) if onset_test_count else None
-
-    cls_pr = BinaryClassificationEvaluator(labelCol="onset_label", rawPredictionCol="rawPrediction", metricName="areaUnderPR")
-    cls_roc = BinaryClassificationEvaluator(labelCol="onset_label", rawPredictionCol="rawPrediction", metricName="areaUnderROC")
-    onset_metrics: dict = {
-        "cohort_policy": "non_congested_at_issuance_speed_ge_40_and_lag1_ge_40_future_3_slots_lt_40",
-        "test_eligible_rows": onset_test_count,
-        "test_positive_rows": onset_pos_count,
-        "base_rate": onset_base_rate,
-    }
-    if onset_pos_count > 0 and onset_pos_count < onset_test_count:
-        for name, est in [
-            ("onset-lr", LogisticRegression(labelCol="onset_label", featuresCol="features", maxIter=100, regParam=0.1)),
-            ("onset-gbt", GBTClassifier(labelCol="onset_label", featuresCol="features", maxIter=20, maxDepth=5, seed=2026)),
-        ]:
-            preds = Pipeline(stages=[imputer, vec, est]).fit(onset_train).transform(onset_test)
-            onset_metrics[name] = {
-                "pr_auc": round(cls_pr.evaluate(preds), 4),
-                "roc_auc": round(cls_roc.evaluate(preds), 4),
+        persist_df = test.withColumn("prediction", F.col("speed"))
+        speed_metrics: dict = {
+            "persistence-baseline": {
+                "mae": round(reg_mae.evaluate(persist_df), 4),
+                "rmse": round(reg_rmse.evaluate(persist_df), 4),
             }
+        }
+        has_val = val.limit(1).count() > 0
+        for name, est in [
+            ("speed-lr", LinearRegression(labelCol="target_speed", featuresCol="features", maxIter=100, regParam=0.1)),
+            ("speed-gbt", GBTRegressor(labelCol="target_speed", featuresCol="features", maxIter=20, maxDepth=5, seed=2026)),
+        ]:
+            fitted = Pipeline(stages=[imputer, vec, est]).fit(train)
+            preds = fitted.transform(test)
+            entry = {
+                "mae": round(reg_mae.evaluate(preds), 4),
+                "rmse": round(reg_rmse.evaluate(preds), 4),
+            }
+            if has_val:
+                val_preds = fitted.transform(val)
+                entry["val_mae"] = round(reg_mae.evaluate(val_preds), 4)
+                entry["val_rmse"] = round(reg_rmse.evaluate(val_preds), 4)
+            speed_metrics[name] = entry
 
-    # 2) All-row congested state at t+15m (for transparent comparison against onset cohort)
-    state_pr = BinaryClassificationEvaluator(labelCol="congested_15m_label", rawPredictionCol="rawPrediction", metricName="areaUnderPR")
-    congested_state_metrics: dict = {}
-    for name, est in [
-        ("state-lr", LogisticRegression(labelCol="congested_15m_label", featuresCol="features", maxIter=100, regParam=0.1)),
-        ("state-gbt", GBTClassifier(labelCol="congested_15m_label", featuresCol="features", maxIter=20, maxDepth=5, seed=2026)),
-    ]:
-        preds = Pipeline(stages=[imputer, vec, est]).fit(train).transform(test)
-        congested_state_metrics[name] = {"pr_auc": round(state_pr.evaluate(preds), 4)}
+        # 1) Contract-compliant congestion onset (non-congested cohort only)
+        onset_train = train.filter(F.col("onset_eligible"))
+        onset_test = test.filter(F.col("onset_eligible"))
+        onset_test_count = onset_test.count()
+        onset_pos_count = onset_test.filter(F.col("onset_label") == 1.0).count()
+        onset_base_rate = round(onset_pos_count / onset_test_count, 6) if onset_test_count else None
 
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "mllib_results.json").write_text(
-        json.dumps(
-            {
-                "task_id": "A03",
-                "split_policy": split_desc,
-                "exact_grid_enforced": True,
-                "train_rows": train.count(),
-                "val_rows": val.count(),
-                "test_rows": test.count(),
-                "speed_15m": speed_metrics,
-                "onset_15m": onset_metrics,
-                "congested_state_15m": congested_state_metrics,
-            },
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
+        cls_pr = BinaryClassificationEvaluator(labelCol="onset_label", rawPredictionCol="rawPrediction", metricName="areaUnderPR")
+        cls_roc = BinaryClassificationEvaluator(labelCol="onset_label", rawPredictionCol="rawPrediction", metricName="areaUnderROC")
+        onset_metrics: dict = {
+            "cohort_policy": "non_congested_at_issuance_speed_ge_40_and_lag1_ge_40_future_3_slots_lt_40",
+            "test_eligible_rows": onset_test_count,
+            "test_positive_rows": onset_pos_count,
+            "base_rate": onset_base_rate,
+        }
+        if onset_pos_count > 0 and onset_pos_count < onset_test_count:
+            for name, est in [
+                ("onset-lr", LogisticRegression(labelCol="onset_label", featuresCol="features", maxIter=100, regParam=0.1)),
+                ("onset-gbt", GBTClassifier(labelCol="onset_label", featuresCol="features", maxIter=20, maxDepth=5, seed=2026)),
+            ]:
+                preds = Pipeline(stages=[imputer, vec, est]).fit(onset_train).transform(onset_test)
+                onset_metrics[name] = {
+                    "pr_auc": round(cls_pr.evaluate(preds), 4),
+                    "roc_auc": round(cls_roc.evaluate(preds), 4),
+                }
+
+        # 2) All-row congested state at t+15m (for transparent comparison against onset cohort)
+        state_pr = BinaryClassificationEvaluator(labelCol="congested_15m_label", rawPredictionCol="rawPrediction", metricName="areaUnderPR")
+        congested_state_metrics: dict = {}
+        for name, est in [
+            ("state-lr", LogisticRegression(labelCol="congested_15m_label", featuresCol="features", maxIter=100, regParam=0.1)),
+            ("state-gbt", GBTClassifier(labelCol="congested_15m_label", featuresCol="features", maxIter=20, maxDepth=5, seed=2026)),
+        ]:
+            preds = Pipeline(stages=[imputer, vec, est]).fit(train).transform(test)
+            congested_state_metrics[name] = {"pr_auc": round(state_pr.evaluate(preds), 4)}
+
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "mllib_results.json").write_text(
+            json.dumps(
+                {
+                    "task_id": "A03",
+                    "split_policy": split_desc,
+                    "exact_grid_enforced": True,
+                    "features": feature_cols,
+                    "train_rows": train.count(),
+                    "val_rows": val.count(),
+                    "test_rows": test.count(),
+                    "speed_15m": speed_metrics,
+                    "onset_15m": onset_metrics,
+                    "congested_state_15m": congested_state_metrics,
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+    finally:
+        labeled.unpersist()
 
 
 def run_a04_graphframes(spark: SparkSession, stations_path: str, edges_path: str, out_dir: Path) -> None:
@@ -569,6 +617,7 @@ def main() -> None:
     parser.add_argument("--force-stage", action="store_true", help="Re-stage NDJSON even if data/runs/portal_staged.jsonl exists")
     parser.add_argument("--stations", default="data/d07-1week-mainline/processed/stations.csv")
     parser.add_argument("--edges", default="data/d07-1week-mainline/processed/edges.csv")
+    parser.add_argument("--only-a03", action="store_true", help="Run only A03 MLlib (skip E02 and A04)")
     args = parser.parse_args()
 
     ndjson_path = Path("data/runs/portal_staged.jsonl")
@@ -600,10 +649,14 @@ def main() -> None:
         .getOrCreate()
     )
     try:
-        run_e02_spark(spark, str(ndjson_path), args.detectors, args.weather_glob, raw_mb, Path("reports/E02"))
-        run_a03_mllib(spark, str(ndjson_path), Path("reports/A03"))
-        run_a04_graphframes(spark, args.stations, args.edges, Path("reports/A04"))
-        print("Done! Reports written to reports/E02, reports/A03, reports/A04")
+        if args.only_a03:
+            run_a03_mllib(spark, str(ndjson_path), Path("reports/A03"))
+            print("Done! Report written to reports/A03")
+        else:
+            run_e02_spark(spark, str(ndjson_path), args.detectors, args.weather_glob, raw_mb, Path("reports/E02"))
+            run_a03_mllib(spark, str(ndjson_path), Path("reports/A03"))
+            run_a04_graphframes(spark, args.stations, args.edges, Path("reports/A04"))
+            print("Done! Reports written to reports/E02, reports/A03, reports/A04")
     finally:
         spark.stop()
 

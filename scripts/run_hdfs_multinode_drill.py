@@ -26,8 +26,10 @@ COMPOSE_FILE = REPO_ROOT / "deployment" / "ops" / "hdfs-multinode-drill.yaml"
 PROJECT_NAME = "fp-hdfs-drill"
 OUT_PATH = REPO_ROOT / "reports" / "E04" / "hdfs_replication_results.json"
 HDFS_TARGET = "/freewaypulse/drill/portal_sample.bin"
+MAX_SAMPLE_BYTES = 16 * 1024 * 1024
 PORTAL_SAMPLE_CANDIDATES = [
     REPO_ROOT / "data" / "portal-i205n-2026-11" / "2026-11-01.json.gz",
+    REPO_ROOT / "data" / "portal" / "portal_data" / "I205N_2025-06_to_2025-11_5min.json",
 ]
 
 
@@ -40,10 +42,39 @@ def _nn_exec(cmd_str: str, check: bool = True) -> subprocess.CompletedProcess:
     return _compose("exec", "-T", "namenode", "sh", "-ec", cmd_str, check=check)
 
 
+def _iter_sample_candidates() -> list[Path]:
+    candidates: list[Path] = []
+    seen: set[Path] = set()
+
+    def _add(path: Path) -> None:
+        if path not in seen:
+            seen.add(path)
+            candidates.append(path)
+
+    _add(PORTAL_SAMPLE_CANDIDATES[0])
+    nov_dir = REPO_ROOT / "data" / "portal-i205n-2026-11"
+    if nov_dir.is_dir():
+        for path in sorted(nov_dir.glob("*.json.gz")):
+            _add(path)
+    _add(PORTAL_SAMPLE_CANDIDATES[1])
+    portal_dir = REPO_ROOT / "data" / "portal" / "portal_data"
+    if portal_dir.is_dir():
+        for path in sorted(portal_dir.glob("*.json")):
+            _add(path)
+    return candidates
+
+
 def _select_sample_file(tmp_dir: Path) -> tuple[Path, str]:
-    for cand in PORTAL_SAMPLE_CANDIDATES:
+    for cand in _iter_sample_candidates():
         if cand.is_file() and cand.stat().st_size > 0:
-            return cand, str(cand.relative_to(REPO_ROOT)).replace("\\", "/")
+            rel = str(cand.relative_to(REPO_ROOT)).replace("\\", "/")
+            if cand.stat().st_size > MAX_SAMPLE_BYTES:
+                slice_path = tmp_dir / "portal_real_16mb.bin"
+                with cand.open("rb") as fh:
+                    chunk = fh.read(MAX_SAMPLE_BYTES)
+                slice_path.write_bytes(chunk)
+                return slice_path, f"{rel} (first 16 MiB real slice)"
+            return cand, rel
     fallback = tmp_dir / "portal_synthetic_1mb.bin"
     payload = (b'{"detector_id":100927,"speed":58.5,"occupancy":4.2,"countreadings":15}\n' * 16000)[:1048576]
     fallback.write_bytes(payload)

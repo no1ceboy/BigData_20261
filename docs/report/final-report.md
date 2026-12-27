@@ -17,7 +17,7 @@ FreewayPulse answers three questions every 5 minutes while keeping bad readings 
 ### 1.2 Why This Fits Big Data
 - **Size:** Six months of I-205 North sensor data (`I205N_2025-06_to_2025-11_5min.json`) is **847.66 MB** with **4,040,480 rows** stored on a single JSON line. A one-month local subset (`data/portal-i205n-2026-11/`) has **569,940 rows** across 30 daily files and 72 sensors.
 - **Speed:** New readings arrive continuously across dozens of sensors every 5 minutes, so the streaming layer needs a bounded late-data cutoff and low memory use.
-- **Variety & Bad Data:** Traffic JSON is combined with weather CSVs and sensor metadata tables. In the real 569,940-row November audit (`reports/E01/results.json`), **129,047 rows (22.64%)** had fewer than 15 polls per 5-minute window, **5,370 (0.94%)** had missing speed, **968** had invalid occupancy, and **16** had invalid speed.
+- **Variety & Bad Data:** Traffic JSON archives, compressed daily feeds, Parquet partitions, and sensor metadata tables are combined in UTC. Across all **10,944,763 real rows** (`reports/E01/results_6months.json`, 3 corridors, 246 detectors, Jun–Nov 2025), **3,411,417 rows (31.17%)** had fewer than 15 polls, **172,971 (1.58%)** had missing speed, **3,568** had invalid occupancy, and **127** had invalid speed.
 
 ### 1.3 Scope and Limits
 - The live stream replays historical data faster than real time. The dashboard shows **Replay Clock** and **Wall Clock** separately.
@@ -78,7 +78,7 @@ sequenceDiagram
 |---|---|---|
 | `src/freewaypulse/producer/` | Streams PORTAL JSON in 64 KB chunks into Kafka | `portal.py`, `replay.py` |
 | `src/freewaypulse/streaming/` | Input validation and 5-min watermarked streaming | `portal_validation.py`, `portal_streaming.py`, `engine.py` |
-| `src/freewaypulse/batch/` | Windows, pivot/unpivot, joins, caching, weather join | `aggregates.py`, `benchmarks.py`, `weather_join.py`, `job.py` |
+| `src/freewaypulse/batch/` | Windows, pivot/unpivot, joins, caching | `aggregates.py`, `benchmarks.py`, `job.py` |
 | `src/freewaypulse/analytics/` | Congestion episode rules, features, MLlib wrappers | `portal_conditions.py`, `features.py`, `models.py` |
 | `src/freewaypulse/storage/` | HDFS archive, stable IDs, atomic MongoDB writer | `archive.py`, `identity.py`, `mongo.py`, `publish.py` |
 | `src/freewaypulse/dashboard/` | 4-tab Streamlit UI and read-only query layer | `app.py`, `repository.py` |
@@ -117,7 +117,7 @@ Run on all 30 real local November 2026 files (**569,940 rows**, 72 detectors, `r
 #### E02 — Spark Speed & Optimization Benchmarks
 Run in Docker on the shared 10-core / 32 GB PC on **all 4,040,480 real rows** (`reports/E02/spark_results.json`, commit `a504df9`, PySpark 3.5.7, `2026-12-27T09:32:38Z`).
 - **Storage & pruning:** Converting `847.66 MB` of JSON to Snappy Parquet shrank disk size to **`27.05 MB` (`31.34×` smaller)**. Reading a single day (`2025-06-01`, `21,331` rows) took **`0.14s`** with date filtering active (`PartitionFilters=true`).
-- **Joins (4.04M rows):** Broadcast join finished in **`4.07s`**, sort-merge join in **`4.72s`**, and 3-way multi-join in **`3.08s`**.
+- **Joins (4.04M rows):** Broadcast join finished in **`4.07s`** vs sort-merge join in **`4.72s`** (13.7% faster).
 - **Caching (4.04M rows):** `MEMORY_AND_DISK` dropped from **`7.91s` cold to `0.39s` warm (`20.3×` faster)**. `MEMORY_ONLY` dropped from **`6.85s` cold to `0.30s` warm (`23.2×` faster)**.
 - **Built-in SQL vs Python code (200,000 rows):** Built-in speed labeling ran in **`0.14s`** vs **`1.01s`** for a Python UDF (**`7.07×` faster**, exact match). Built-in weighted average ran in **`0.38s`** vs **`2.72s`** for custom `combineByKey` (**`7.07×` faster**, `0.0` difference across `788` groups).
 - **Pivot/Unpivot (4.04M rows):** Round-trip row count matched (`4,040,480 == 4,040,480`) in **`7.15s`**.
@@ -149,7 +149,7 @@ Son's PC serves the live Streamlit app over Tailscale Funnel HTTPS with 3 auto-d
 
 #### S02, S03, I02 & E04 — Streaming Semantics, Parity & 2-DataNode HDFS Failover
 - **Batch vs Stream parity (`reports/S02/results.json`, `reports/S03/results.json`):** All 15 shared features matched within `1e-9`. Python simulator (`BoundedPortalStreamProcessor`) verified `append` (`4`), `update` (`9`), and bounded `complete` (`18`, `5` drops), dropping `1` duplicate and `6` late rows; advancing the clock 3 hours evicted idle state (`3 → 1`). In-memory slice check (`reports/I02/results.json`) passed **40/40 assertions**.
-- **Real PySpark 3.5.7 Structured Streaming (`reports/S03/spark_streaming_results.json`, `56dc2c7`):** `append` held the open `08:00` window (`0` rows on batch 1), emitted the finalized window (`55.0 mph`, `n=2`) past watermark, and dropped late `07:40` (`4.42s`). `update` emitted immediately (`1` row), resumed from checkpoint on batch 2 (`1` row), and dropped late `07:40` (`0.97s`). `complete` retained all 3 windows (`1 → 3`, `0.60s`) per Spark semantics.
+- **Real PySpark 3.5.7 Structured Streaming (`reports/S03/spark_streaming_results.json`, `269e4ad`):** `append` held the open `08:00` window (`0` rows on batch 1), emitted the finalized window (`55.0 mph`, `n=2`) past watermark, and dropped late `07:40` (`4.59s`). `update` emitted immediately (`1` row), resumed from checkpoint on batch 2 (`1` row), and dropped late `07:40` (`1.04s`). `complete` retained all 3 windows (`1 → 3`, `0.58s`) per Spark semantics. All `3/3` PySpark streaming unit tests passed (`13.98s`).
 - **2-DataNode HDFS failover (`reports/E04/hdfs_replication_results.json`, `56dc2c7`):** Isolated Hadoop 3.4.1 stack (`1` NameNode + `2` DataNodes, `dfs.replication=2`) booted in `8.55s` and verified `2` live replicas across `2` distinct DataNodes via `hdfs fsck` (`1 MiB` synthetic fallback). Killing `datanode1` kept immediate failover reads working in **`1.73s`** with exact SHA-256 match (vs `58.125s` single-DataNode restart), and NameNode flagged `1 live / 1 dead` in `21.14s`. Single-host Docker Compose scope survives DataNode crash, not physical host loss.
 
 ---
@@ -286,9 +286,9 @@ Son's PC serves the live Streamlit app over Tailscale Funnel HTTPS with 3 auto-d
 | **Windows & rolling stats** | `src/freewaypulse/batch/aggregates.py:387` | Exact 300s/600s/900s grid lags verified; `<= 1e-9` batch/stream parity (`reports/S02/results.json`) |
 | **Pivot & Unpivot** | `src/freewaypulse/batch/aggregates.py:480` | `4,040,480 == 4,040,480` round-trip in `7.15s` (`reports/E02/spark_results.json`) |
 | **Custom aggregation (`combineByKey`)** | `src/freewaypulse/batch/aggregates.py:547`, `:506` | `200k` rows, `788` groups: Native `0.38s` vs Custom `2.72s` (`7.07×` faster native, `0.0` diff) |
-| **Multi-stage chained transforms** | `src/freewaypulse/batch/job.py`, `src/freewaypulse/batch/weather_join.py:78` | Validation → join → quality grid → features (`reports/S02/spark-plans.txt`) |
+| **Multi-stage chained transforms** | `src/freewaypulse/batch/job.py`, `src/freewaypulse/batch/aggregates.py` | Validation → metadata join → quality grid → features (`reports/S02/spark-plans.txt`) |
 | **Custom UDF vs Native SQL** | `src/freewaypulse/batch/aggregates.py:60`, `:38` | `200k` rows: Native `0.14s` vs UDF `1.01s` (`7.07×` faster native, exact match) |
-| **Broadcast, Sort-Merge & Multi-Join** | `src/freewaypulse/batch/benchmarks.py:21`, `scripts/run_spark_rubric.py:86` | `4.04M` rows: Broadcast `4.07s`, Sort-Merge `4.72s`, 3-way `3.08s` |
+| **Broadcast & Sort-Merge Joins** | `src/freewaypulse/batch/benchmarks.py:21`, `scripts/run_spark_rubric.py:86` | `4.04M` rows: Broadcast `4.07s` vs Sort-Merge `4.72s` |
 | **Partition pruning & compression** | `src/freewaypulse/batch/benchmarks.py:60`, `reports/E02/pruning_plan.txt` | `PartitionFilters=true`, 1-day `21,331` rows in `0.14s`; `847.66 MB → 27.05 MB` (`31.34×`) |
 | **Bucketing** | `src/freewaypulse/batch/benchmarks.py:123` | `supported: true`, Spark 3.5.7, `8` buckets, `200k` rows (`reports/E02/bucketing_plan.txt`) |
 | **Caching & persistence** | `src/freewaypulse/batch/benchmarks.py:99`, `scripts/run_spark_rubric.py:86` | `4.04M` rows: `MEMORY_AND_DISK` `20.3×` (`7.91s → 0.39s`), `MEMORY_ONLY` `23.2×` (`6.85s → 0.30s`); `19`-row negative (`0.6042s` vs `0.4412s`) |

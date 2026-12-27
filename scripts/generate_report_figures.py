@@ -111,7 +111,7 @@ def make_architecture_diagram() -> None:
             )
 
     # Nodes
-    draw_box(0.32, 2.25, 1.75, 1.45, "Data Sources", "PORTAL I-205N JSON\n(4.04M rows, 848 MB)\n+ Weather & Metadata", LIGHT_GRAY, SLATE)
+    draw_box(0.32, 2.20, 1.75, 1.55, "Data Sources", "PORTAL 3 Corridors\n(10.94M rows audited;\n4.04M Spark & ML)\n+ Detector Metadata", LIGHT_GRAY, SLATE)
 
     draw_box(2.75, 3.30, 2.15, 1.15, "Apache Kafka", "Replay producer (64 KB)\nUTC events + quarantine\n(bad rows isolated)", LIGHT_TEAL, TEAL)
     draw_box(5.45, 3.30, 2.35, 1.15, "Spark Streaming", "5-min windows\n10-min late cutoff\nrank = 0 (provisional)", LIGHT_TEAL, TEAL)
@@ -151,14 +151,14 @@ def make_architecture_diagram() -> None:
 
 
 def make_data_quality_figure() -> None:
-    e01 = _load_json("reports/E01/results.json")
-    nat = e01["natural_defect_profile"]
+    e01_6m = _load_json("reports/E01/results_6months.json")["runs"]["all3_corridors_6months"]
+    nat = e01_6m["natural_defect_profile"]
     total = nat["total_raw_rows"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.8), dpi=200, gridspec_kw={"width_ratios": [1.25, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.9, 4.9), dpi=200, gridspec_kw={"width_ratios": [1.28, 1.0]})
     fig.patch.set_facecolor("#FFFFFF")
 
-    # Left: Natural defects in real PORTAL November data
+    # Left: Natural defects across all 3 corridors (6 months, 10.94M rows)
     labels = [
         "Incomplete\n(<15 polls)",
         "Missing\nspeed",
@@ -182,19 +182,25 @@ def make_data_quality_figure() -> None:
     ax1.set_yticks(y)
     ax1.set_yticklabels(labels, fontsize=9.5)
     ax1.set_xlabel("Number of affected rows", fontsize=9.5, color="#37474F")
-    ax1.set_title("Natural Defects in Real PORTAL Data", fontsize=11.5, fontweight="bold", color=NAVY, pad=10)
-    ax1.set_xlim(0, max(counts) * 1.33)
+    ax1.set_title("Natural Defects Across All 3 Corridors", fontsize=11.5, fontweight="bold", color=NAVY, pad=10)
+    ax1.set_xlim(0, max(counts) * 1.38)
+    ax1.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1e6:.0f}M" if v >= 1e6 else ("0" if v == 0 else f"{v / 1e3:.0f}k")))
 
     for bar, c, p in zip(bars, counts, pcts):
-        label = f"{c:,}  ({p:.2f}%)" if p >= 0.05 else f"{c:,}  ({p:.4f}%)"
-        ax1.text(c + max(counts) * 0.02, bar.get_y() + bar.get_height() / 2, label, va="center", fontsize=8.8, color="#263238", fontweight="medium")
+        if p >= 0.05:
+            label = f"{c:,}  ({p:.2f}%)"
+        elif p >= 0.01:
+            label = f"{c:,}  ({p:.3f}%)"
+        else:
+            label = f"{c:,}  ({p:.4f}%)"
+        ax1.text(c + max(counts) * 0.02, bar.get_y() + bar.get_height() / 2, label, va="center", fontsize=8.6, color="#263238", fontweight="medium")
 
     # Right: 1-step carry-forward error
     err_labels = ["Overall MAE\n(all recovered)", "Overall RMSE\n(penalizes spikes)", "Congested MAE\n(speed < 40 mph)"]
     err_vals = [
-        e01["carry_forward_mae"],
-        e01["carry_forward_rmse"],
-        e01["carry_forward_low_speed_mae"],
+        e01_6m["carry_forward_mae"],
+        e01_6m["carry_forward_rmse"],
+        e01_6m["carry_forward_low_speed_mae"],
     ]
     err_colors = [TEAL, BLUE, CORAL]
     x = np.arange(len(err_labels))
@@ -207,21 +213,21 @@ def make_data_quality_figure() -> None:
     ax2.set_ylim(0, max(err_vals) * 1.25)
 
     for bar, v in zip(bars2, err_vals):
-        ax2.text(bar.get_x() + bar.get_width() / 2, v + 0.16, f"{v:.2f} mph", ha="center", va="bottom", fontsize=9.5, fontweight="bold", color="#263238")
+        ax2.text(bar.get_x() + bar.get_width() / 2, v + 0.18, f"{v:.2f} mph", ha="center", va="bottom", fontsize=9.5, fontweight="bold", color="#263238")
 
     # Plain-English footer note
-    cov_b = e01["coverage_before_recovery"] * 100
-    cov_a = e01["coverage_after_recovery"] * 100
+    cov_b = e01_6m["coverage_before_recovery"] * 100
+    cov_a = e01_6m["coverage_after_recovery"] * 100
     fig.suptitle(
-        f"Sensor Data Quality Audit — {total:,} Real PORTAL Rows ({e01['detectors_observed']} Detectors, {e01['input_file_count']} Days)",
-        fontsize=13.5, fontweight="bold", color=NAVY, y=1.01,
+        f"Sensor Data Quality Audit — {total / 1e6:.2f}M Real PORTAL Rows ({e01_6m['detectors_observed']} Detectors, 3 Corridors, 6 Months)",
+        fontsize=13.2, fontweight="bold", color=NAVY, y=1.01,
     )
     fig.text(
         0.5, -0.02,
-        f"Synthetic 5% fault check ({e01['injected_defect_count']:,} faults): 100% caught.  "
-        f"1-step carry-forward recovered {e01['carry_forward_recovered_count']:,} gaps ({e01['unrecovered_long_gap_missing_count']:,} long gaps kept blank); "
-        f"coverage {cov_b:.2f}% → {cov_a:.2f}%. Error doubles during traffic jams (n={e01['carry_forward_low_speed_count']:,}).",
-        ha="center", fontsize=8.8, color=SLATE,
+        f"Synthetic 5% fault check ({e01_6m['injected_defect_count']:,} faults): 100% caught.  "
+        f"1-step carry-forward recovered {e01_6m['carry_forward_recovered_count']:,} gaps ({e01_6m['unrecovered_long_gap_missing_count']:,} long gaps blank); "
+        f"coverage {cov_b:.2f}% → {cov_a:.2f}%. Error more than doubles in jams (n={e01_6m['carry_forward_low_speed_count']:,}; RMSE {e01_6m['carry_forward_low_speed_rmse']:.2f} mph).",
+        ha="center", fontsize=8.4, color=SLATE,
     )
 
     plt.tight_layout(rect=[0, 0.02, 1, 0.96])
@@ -240,16 +246,15 @@ def make_spark_optimizations_figure() -> None:
     fig.patch.set_facecolor("#FFFFFF")
 
     # Panel 1: Joins & 1-day partition pruning (4.04M rows)
-    j_labels = ["Sort-Merge\nJoin", "Broadcast\nJoin", "3-Way\nMulti-Join", "1-Day Pruned\nRead (21k)"]
+    j_labels = ["Sort-Merge\nJoin", "Broadcast\nJoin", "1-Day Pruned\nRead (21k)"]
     j_vals = [
         sp["sort_merge_join"]["seconds"],
         sp["broadcast_join"]["seconds"],
-        sp["multi_join_3way"]["seconds"],
         pp["seconds"],
     ]
-    j_colors = [SLATE, BLUE, TEAL, AMBER]
+    j_colors = [SLATE, BLUE, AMBER]
     x1 = np.arange(len(j_labels))
-    b1 = ax1.bar(x1, j_vals, color=j_colors, width=0.62)
+    b1 = ax1.bar(x1, j_vals, color=j_colors, width=0.56)
     _style_ax(ax1, grid_axis="y")
     ax1.set_xticks(x1)
     ax1.set_xticklabels(j_labels, fontsize=8.6)

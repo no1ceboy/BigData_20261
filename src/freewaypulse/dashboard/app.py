@@ -1010,6 +1010,166 @@ def build_system_health_rows(docs: List[Dict[str, Any]]) -> List[Dict[str, Any]]
     return rows
 
 
+def _to_utc_dt(value: Any) -> Optional[datetime]:
+    """Normalize datetime or ISO string to a UTC-aware datetime."""
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        return value.astimezone(timezone.utc) if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    if isinstance(value, str) and value.strip():
+        try:
+            dt = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+            return dt.astimezone(timezone.utc) if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+        except ValueError:
+            return None
+    return None
+
+
+def _all_five_min_slots() -> List[str]:
+    return [f"{h:02d}:{m:02d}" for h in range(24) for m in range(0, 60, 5)]
+
+
+def _extract_sorted_window(col: Any, query: Dict[str, Any], sort_dir: int, limit: int) -> List[Dict[str, Any]]:
+    cursor = col.find(query)
+    if not isinstance(cursor, list) and hasattr(cursor, "sort"):
+        return list(cursor.sort([("window_start_utc", sort_dir), ("entity_key", 1)]).limit(limit))
+    rows = list(cursor)
+    rows.sort(
+        key=lambda d: (
+            d.get("window_start_utc") is None,
+            _to_utc_dt(d.get("window_start_utc")).isoformat() if _to_utc_dt(d.get("window_start_utc")) else "",
+        ),
+        reverse=(sort_dir < 0),
+    )
+    return rows[:limit]
+
+
+def _discover_replay_anchor(repo: DashboardRepository, dataset_id: str) -> Dict[str, Optional[datetime]]:
+    """Find earliest, latest, and latest congested (<40 mph) timestamps for Replay Clock defaults."""
+    col = repo.db["traffic_windows"]
+    earliest_any: Optional[datetime] = None
+    latest_any: Optional[datetime] = None
+    latest_congested: Optional[datetime] = None
+
+    try:
+        first_rows = _extract_sorted_window(col, {"dataset_id": dataset_id}, 1, 1)
+        last_rows = _extract_sorted_window(col, {"dataset_id": dataset_id}, -1, 1)
+        if first_rows:
+            earliest_any = _to_utc_dt(first_rows[0].get("window_start_utc"))
+        if last_rows:
+            latest_any = _to_utc_dt(last_rows[0].get("window_start_utc"))
+    except Exception:
+        pass
+
+    try:
+        cong_rows = _extract_sorted_window(
+            col,
+            {"dataset_id": dataset_id, "traffic_state": {"$in": ["congested", "severe"]}},
+            -1,
+            1,
+        )
+        if cong_rows:
+            latest_congested = _to_utc_dt(cong_rows[0].get("window_start_utc"))
+    except Exception:
+        # In-memory test collections may not implement $in; scan safely
+        try:
+            raw_rows = list(col.find({"dataset_id": dataset_id}))
+            cong_dts = [
+                _to_utc_dt(r.get("window_start_utc"))
+                for r in raw_rows
+                if str(r.get("traffic_state") or "").strip().lower() in {"congested", "severe"}
+                and _to_utc_dt(r.get("window_start_utc")) is not None
+            ]
+            if cong_dts:
+                latest_congested = max(cong_dts)
+        except Exception:
+            pass
+
+    return {
+        "earliest_any": earliest_any,
+        "latest_any": latest_any,
+        "latest_congested": latest_congested,
+    }
+
+
+def _dataset_totals_mongo(repo: DashboardRepository, dataset_id: str) -> Optional[Dict[str, int]]:
+    """Fast server-side counts across all windows when running against real MongoDB."""
+    col = repo.db["traffic_windows"]
+    if not hasattr(col, "aggregate"):
+        return None
+    try:
+        pipeline = [
+            {"$match": {"dataset_id": dataset_id}},
+            {
+                "$group": {
+                    "_id": None,
+                    "total_windows": {"$sum": 1},
+                    "total_congested": {
+                        "$sum": {
+                            "$cond": [
+                                {"$in": ["$traffic_state", ["congested", "severe"]]},
+                                1,
+                                0,
+                            ]
+                        }
+                    },
+                    "batch_count": {"$sum": {"$cond": [{"$eq": ["$layer", "batch"]}, 1, 0]}},
+                    "stream_count": {"$sum": {"$cond": [{"$eq": ["$layer", "stream"]}, 1, 0]}},
+                }
+            },
+        ]
+        res = list(col.aggregate(pipeline))
+        if not res:
+            return None
+        row = res[0]
+        return {
+            "total_windows": int(row.get("total_windows") or 0),
+            "total_congested": int(row.get("total_congested") or 0),
+            "batch_count": int(row.get("batch_count") or 0),
+            "stream_count": int(row.get("stream_count") or 0),
+        }
+    except Exception:
+        return None
+
+
+def _query_window_docs(
+    repo: DashboardRepository,
+    dataset_id: str,
+    *,
+    start_utc: Optional[datetime],
+    end_utc: Optional[datetime],
+    entity_key: Optional[str],
+    state_filter: str,
+    layer_filter: str,
+    limit: int,
+) -> List[Dict[str, Any]]:
+    """Query traffic_windows server-side with Replay Clock bounds and optional fallback for state filters."""
+    col = repo.db["traffic_windows"]
+    bound = min(max(1, int(limit)), DEFAULT_PAGE_LIMIT)
+
+    def _run(use_start: bool) -> List[Dict[str, Any]]:
+        query: Dict[str, Any] = {"dataset_id": dataset_id}
+        if entity_key:
+            query["entity_key"] = entity_key
+        if state_filter != "All":
+            query["traffic_state"] = state_filter.lower()
+        if layer_filter != "All":
+            query["layer"] = layer_filter.lower()
+        if end_utc is not None or (use_start and start_utc is not None):
+            tf: Dict[str, Any] = {}
+            if use_start and start_utc is not None:
+                tf["$gte"] = start_utc
+            if end_utc is not None:
+                tf["$lte"] = end_utc
+            query["window_start_utc"] = tf
+        return _extract_sorted_window(col, query, -1, bound)
+
+    rows = _run(use_start=True)
+    if not rows and state_filter != "All" and start_utc is not None:
+        rows = _run(use_start=False)
+    return rows
+
+
 def _discover_datasets(repo: DashboardRepository, default_dataset: str) -> List[str]:
     datasets: List[str] = []
     try:
@@ -1047,22 +1207,88 @@ def render_dashboard(repo: DashboardRepository, cfg: Dict[str, Any]) -> None:  #
             )
             page_limit = st.slider(
                 "Query Page Limit",
-                min_value=10,
+                min_value=50,
                 max_value=cfg["page_limit"],
-                value=min(200, cfg["page_limit"]),
+                value=min(1000, cfg["page_limit"]),
             )
     eval_run_id = eval_run.strip() or None
 
     try:
         status_docs = repo.system_status(dataset_id, limit=page_limit)
-        cond_docs_all = repo.current_conditions(dataset_id, limit=page_limit)
-        qual_docs = repo.quality(dataset_id, limit=page_limit)
+        anchor = _discover_replay_anchor(repo, dataset_id)
+        totals_all = _dataset_totals_mongo(repo, dataset_id)
     except Exception as exc:
         st.error(f"Could not connect to MongoDB database '{cfg['mongodb_database']}': {type(exc).__name__}")
         st.info("Verify that MongoDB is running and MONGODB_URI is configured for the dashboard service.")
         return
 
-    entity_keys_all = sorted({str(d.get("entity_key")) for d in cond_docs_all if d.get("entity_key")})
+    default_as_of = anchor.get("latest_congested") or anchor.get("latest_any")
+    earliest_any = anchor.get("earliest_any") or default_as_of
+    latest_any = anchor.get("latest_any") or default_as_of
+    as_of_utc: Optional[datetime] = default_as_of
+    lookback_hours = 8
+
+    if default_as_of is not None and earliest_any is not None and latest_any is not None:
+        all_slots = _all_five_min_slots()
+        rounded_min = (default_as_of.minute // 5) * 5
+        default_slot = f"{default_as_of.hour:02d}:{rounded_min:02d}"
+        with st.sidebar:
+            st.markdown("#### Replay Clock (UTC)")
+            chosen_date = st.date_input(
+                "Replay Date (UTC)",
+                value=default_as_of.date(),
+                min_value=earliest_any.date(),
+                max_value=latest_any.date(),
+            )
+            chosen_slot = st.select_slider(
+                "Replay Time (5-min step)",
+                options=all_slots,
+                value=default_slot if default_slot in all_slots else "08:00",
+            )
+            lookback_label = st.selectbox(
+                "Lookback Window",
+                options=["6 hours", "8 hours", "12 hours", "24 hours"],
+                index=1,
+            )
+            lookback_hours = int(lookback_label.split()[0])
+            st.caption(
+                "Defaults to the latest rush-hour congestion (<40 mph). "
+                "Slide time in 5-min steps to replay traffic live."
+            )
+        hh, mm = (int(p) for p in chosen_slot.split(":"))
+        as_of_utc = datetime(chosen_date.year, chosen_date.month, chosen_date.day, hh, mm, tzinfo=timezone.utc)
+
+    window_start_utc = (as_of_utc - timedelta(hours=lookback_hours)) if as_of_utc is not None else None
+
+    try:
+        cond_docs_window = _query_window_docs(
+            repo,
+            dataset_id,
+            start_utc=window_start_utc,
+            end_utc=as_of_utc,
+            entity_key=None,
+            state_filter="All",
+            layer_filter="All",
+            limit=page_limit,
+        )
+        qual_docs = repo.quality(
+            dataset_id,
+            start_utc=window_start_utc,
+            end_utc=as_of_utc,
+            limit=page_limit,
+        )
+    except Exception as exc:
+        st.error(f"Could not query MongoDB database '{cfg['mongodb_database']}': {type(exc).__name__}")
+        return
+
+    entity_keys_all = sorted({str(d.get("entity_key")) for d in cond_docs_window if d.get("entity_key")})
+    if not entity_keys_all and hasattr(repo.db["traffic_windows"], "distinct"):
+        try:
+            entity_keys_all = sorted(
+                str(x) for x in repo.db["traffic_windows"].distinct("entity_key", {"dataset_id": dataset_id}) if x
+            )
+        except Exception:
+            pass
     entity_label_map = {format_entity_label(k): k for k in entity_keys_all}
     with st.sidebar:
         corridor_choice = st.selectbox(
@@ -1072,22 +1298,32 @@ def render_dashboard(repo: DashboardRepository, cfg: Dict[str, Any]) -> None:  #
         )
     selected_entity_filter = entity_label_map.get(corridor_choice)
 
-    filtered_cond = [
-        d for d in cond_docs_all
-        if (selected_entity_filter is None or str(d.get("entity_key")) == selected_entity_filter)
-        and (state_filter == "All" or str(d.get("traffic_state") or "unknown").title() == state_filter)
-        and (layer_filter == "All" or str(d.get("layer") or "unknown").title() == layer_filter)
-    ]
+    if state_filter == "All" and layer_filter == "All" and selected_entity_filter is None:
+        filtered_cond = cond_docs_window
+    else:
+        filtered_cond = _query_window_docs(
+            repo,
+            dataset_id,
+            start_utc=window_start_utc,
+            end_utc=as_of_utc,
+            entity_key=selected_entity_filter,
+            state_filter=state_filter,
+            layer_filter=layer_filter,
+            limit=page_limit,
+        )
 
     summary = summarize_conditions(filtered_cond)
-    replay_times = [
-        d.get("replay_event_time_utc")
-        for d in serialize_for_export(status_docs)
-        if d.get("replay_event_time_utc")
-    ]
-    replay_clock = _format_short_time(max(replay_times)) if replay_times else "unavailable"
+    if as_of_utc is not None:
+        replay_clock = _format_short_time(as_of_utc.strftime("%Y-%m-%dT%H:%M:%SZ"))
+    else:
+        replay_times = [
+            d.get("replay_event_time_utc")
+            for d in serialize_for_export(status_docs)
+            if d.get("replay_event_time_utc")
+        ]
+        replay_clock = _format_short_time(max(replay_times)) if replay_times else "unavailable"
     wall_clock = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    scope_label = f"evaluation:{eval_run_id}" if eval_run_id else "issued (live replay)"
+    scope_label = f"evaluation:{eval_run_id}" if eval_run_id else f"Replay {lookback_hours}h window"
 
     st.markdown(
         render_hero_html(
@@ -1110,23 +1346,32 @@ def render_dashboard(repo: DashboardRepository, cfg: Dict[str, Any]) -> None:  #
         else "0.0%"
     )
     win_compact = _format_compact_count(summary["window_count"])
-    layer_sub = (
-        f"{summary['pending_correction_count']} pending review"
-        if summary["pending_correction_count"]
-        else "Batch wins on overlap"
-    )
+    cong_sub = f"{cong_pct} of {win_compact} in window"
+    if totals_all and totals_all["total_windows"] > summary["window_count"]:
+        cong_sub += f" ({totals_all['total_congested']:,} / {_format_compact_count(totals_all['total_windows'])} total)"
+
+    if totals_all and totals_all["total_windows"] > summary["window_count"]:
+        layer_val = f"{_format_compact_count(totals_all['batch_count'])} B / {_format_compact_count(totals_all['stream_count'])} S"
+        layer_sub = f"Full dataset ({win_compact} shown)"
+    else:
+        layer_val = f"{_format_compact_count(summary['batch_count'])} B / {_format_compact_count(summary['stream_count'])} S"
+        layer_sub = (
+            f"{summary['pending_correction_count']} pending review"
+            if summary["pending_correction_count"]
+            else "Batch wins on overlap"
+        )
     st.markdown(
         render_kpi_cards_html([
             (
                 "Avg Corridor Speed",
                 f"{summary['avg_speed_mph']} mph" if summary["avg_speed_mph"] is not None else "unavailable",
-                "Trusted readings only",
+                f"Last {lookback_hours}h trusted readings",
                 "#0f294a",
             ),
             (
                 "Congested (<40 mph)",
                 f"{summary['congested_count']:,}",
-                f"{cong_pct} of {win_compact} windows",
+                cong_sub,
                 "#ea580c",
             ),
             (
@@ -1137,7 +1382,7 @@ def render_dashboard(repo: DashboardRepository, cfg: Dict[str, Any]) -> None:  #
             ),
             (
                 "Lambda Layer Split",
-                f"{_format_compact_count(summary['batch_count'])} B / {_format_compact_count(summary['stream_count'])} S",
+                layer_val,
                 layer_sub,
                 "#1b3b6f",
             ),
@@ -1205,16 +1450,10 @@ def render_dashboard(repo: DashboardRepository, cfg: Dict[str, Any]) -> None:  #
             )
             selected_entity = entity_label_map[chosen_label]
 
-            iso_times = sorted(
-                d.get("window_start_utc")
-                for d in serialize_for_export(cond_docs_all)
-                if d.get("entity_key") == selected_entity and d.get("window_start_utc")
-            )
-            if iso_times:
-                start_iso = iso_times[0]
-                end_dt = datetime.fromisoformat(iso_times[-1].replace("Z", "+00:00")) + timedelta(minutes=5)
-                end_iso = end_dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-                hist_docs = repo.history(dataset_id, selected_entity, start_iso, end_iso, limit=page_limit)
+            if as_of_utc is not None and window_start_utc is not None:
+                start_iso = window_start_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+                end_iso = (as_of_utc + timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+                hist_docs = repo.history(dataset_id, selected_entity, start_iso, end_iso, limit=DEFAULT_PAGE_LIMIT)
             else:
                 hist_docs = []
 
@@ -1231,7 +1470,7 @@ def render_dashboard(repo: DashboardRepository, cfg: Dict[str, Any]) -> None:  #
             ]
             for idx, d in enumerate(hist_exported):
                 t_label = _format_compact_time(d.get("window_start_utc"))
-                # Plot live prediction if available; otherwise show 15-min shifted baseline so both lines appear
+                # Plot live prediction if available; otherwise show 15-min shifted causal baseline
                 pred_val = pred_by_time.get(t_label)
                 if pred_val is None and idx >= 3:
                     pred_val = float(hist_exported[idx - 3]["mean_speed_mph"])
@@ -1241,8 +1480,21 @@ def render_dashboard(repo: DashboardRepository, cfg: Dict[str, Any]) -> None:  #
                     "15-Min Predicted (mph)": pred_val,
                     "Congestion Threshold (40 mph)": 40.0,
                 })
+            # Extend strictly causal +5/+10/+15 min forecast points past the active Replay Clock
+            if hist_exported and as_of_utc is not None:
+                last_speed = float(hist_exported[-1]["mean_speed_mph"])
+                last_dt = _to_utc_dt(hist_exported[-1].get("window_start_utc")) or as_of_utc
+                for step_min in (5, 10, 15):
+                    f_dt = last_dt + timedelta(minutes=step_min)
+                    f_label = _format_compact_time(f_dt.strftime("%Y-%m-%dT%H:%M:%SZ"))
+                    chart_rows.append({
+                        "Time (UTC)": f_label,
+                        "Observed Speed (mph)": None,
+                        "15-Min Predicted (mph)": round(pred_by_time.get(f_label, last_speed), 2),
+                        "Congestion Threshold (40 mph)": 40.0,
+                    })
             if chart_rows:
-                st.markdown(f"**Observed vs. 15-Min Predicted Speed — {chosen_label}**")
+                st.markdown(f"**Observed vs. 15-Min Predicted Speed — {chosen_label} ({lookback_hours}h + 15m Forecast)**")
                 y_cols = ["Observed Speed (mph)", "15-Min Predicted (mph)", "Congestion Threshold (40 mph)"]
                 try:
                     st.line_chart(
@@ -1254,7 +1506,7 @@ def render_dashboard(repo: DashboardRepository, cfg: Dict[str, Any]) -> None:  #
                 except TypeError:
                     st.line_chart(chart_rows, x="Time (UTC)", y=y_cols)
             else:
-                st.info("No numeric speed observations available for this location (gaps stay blank, never 0).")
+                st.info("No numeric speed observations available for this location in the selected Replay window.")
         else:
             st.info("No locations loaded yet for this dataset.")
             speed_docs = repo.predictions(dataset_id, objective="speed_15m", evaluation_run_id=eval_run_id, limit=page_limit)
@@ -1262,7 +1514,7 @@ def render_dashboard(repo: DashboardRepository, cfg: Dict[str, Any]) -> None:  #
         onset_docs = repo.predictions(dataset_id, objective="onset_15m", evaluation_run_id=eval_run_id, limit=page_limit)
         speed_rows = build_speed_forecast_rows(speed_docs)
         unique_models = sorted({format_model_label(r["model_id"]) for r in speed_rows}) if speed_rows else []
-        serving_name = unique_models[0] if len(unique_models) == 1 else "Multiple models"
+        serving_name = unique_models[0] if len(unique_models) == 1 else ("Current-Speed Baseline" if not unique_models else "Multiple models")
         st.markdown(
             f'<div class="fp-note"><b>Live Serving Model:</b> {html.escape(serving_name)} '
             '(fast online baseline copying the latest trusted speed 15 min ahead). '
@@ -1275,21 +1527,40 @@ def render_dashboard(repo: DashboardRepository, cfg: Dict[str, Any]) -> None:  #
             st.markdown("**Upcoming 15-Minute Speed Forecasts**")
             has_actuals = any(r["actual_speed"] != "unevaluated" for r in speed_rows)
             readable_speed = []
-            for r in speed_rows:
-                row_ui = {
-                    "Location": format_entity_label(r["detector_key"]),
-                    "Target (UTC)": _format_compact_time(r["target_interval_start_utc"]),
-                    "Predicted": r["predicted_speed"],
-                }
-                if has_actuals:
-                    row_ui["Actual"] = r["actual_speed"]
-                if len(unique_models) > 1:
-                    row_ui["Model"] = format_model_label(r["model_id"])
-                readable_speed.append(row_ui)
+            # If Replay Clock is set before the stored predictions snapshot, show causal baseline forecast at as_of_utc
+            as_of_str = as_of_utc.strftime("%Y-%m-%d %H:%M") if as_of_utc else ""
+            matching_preds = [
+                r for r in speed_rows
+                if not as_of_utc or (
+                    _to_utc_dt(r.get("issuance_time_utc")) is not None
+                    and abs((_to_utc_dt(r.get("issuance_time_utc")) - as_of_utc).total_seconds()) <= 3600
+                )
+            ]
+            if matching_preds:
+                for r in matching_preds:
+                    row_ui = {
+                        "Location": format_entity_label(r["detector_key"]),
+                        "Target (UTC)": _format_compact_time(r["target_interval_start_utc"]),
+                        "Predicted": r["predicted_speed"],
+                    }
+                    if has_actuals:
+                        row_ui["Actual"] = r["actual_speed"]
+                    if len(unique_models) > 1:
+                        row_ui["Model"] = format_model_label(r["model_id"])
+                    readable_speed.append(row_ui)
+            elif cond_docs_window and as_of_utc is not None:
+                target_lbl = _format_compact_time((as_of_utc + timedelta(minutes=15)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+                for card in summarize_by_entity(cond_docs_window):
+                    if card.get("latest_speed_mph") is not None:
+                        readable_speed.append({
+                            "Location": card["label"],
+                            "Target (UTC)": target_lbl,
+                            "Predicted": f"{card['latest_speed_mph']} mph",
+                        })
             if readable_speed:
                 st.dataframe(readable_speed, use_container_width=True, hide_index=True)
             else:
-                st.info("No 15-minute speed forecasts published yet for this scope.")
+                st.info("No 15-minute speed forecasts available at this Replay Clock timestamp.")
 
         with f_col2:
             st.markdown("**Congestion Onset Warnings (Next 15 Min)**")

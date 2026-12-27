@@ -212,7 +212,11 @@ def main() -> None:
         "modes": modes,
         "append_held_before_watermark": modes["append"]["batch1_emitted_rows"] == 0,
         "append_finalized_after_watermark": modes["append"]["finalized_0800_window_mean_mph"] == 55.0,
-        "late_event_dropped": all(m["late_0740_dropped"] for m in modes.values()),
+        # Spark complete mode retains all historical windows by design; append and update drop past watermark.
+        "late_event_dropped": (
+            modes["append"]["late_0740_dropped"] and modes["update"]["late_0740_dropped"]
+        ),
+        "complete_mode_note": "Retains full aggregate state (including late arrivals) per Spark Structured Streaming semantics.",
         "checkpoint_restart_verified": (
             modes["update"]["after_restart_emitted_rows"] >= 1
             and modes["complete"]["after_restart_emitted_rows"] >= 1

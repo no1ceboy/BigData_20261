@@ -227,18 +227,17 @@ class S03StreamingSparkParityTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            src_dir = root / "in"
-            src_dir.mkdir(parents=True, exist_ok=True)
-            (src_dir / "batch_01.json").write_text(
-                "\n".join([
-                    json.dumps({"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T08:00:00Z", "usable_speed_mph": 60.0}),
-                    json.dumps({"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T08:02:00Z", "usable_speed_mph": 50.0}),
-                ]) + "\n",
-                encoding="utf-8",
-            )
-
             mode_counts = {}
             for mode in ("append", "complete", "update"):
+                src_dir = root / f"in_{mode}"
+                src_dir.mkdir(parents=True, exist_ok=True)
+                (src_dir / "batch_01.json").write_text(
+                    "\n".join([
+                        json.dumps({"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T08:00:00Z", "usable_speed_mph": 60.0}),
+                        json.dumps({"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T08:02:00Z", "usable_speed_mph": 50.0}),
+                    ]) + "\n",
+                    encoding="utf-8",
+                )
                 ckpt = root / f"ckpt_{mode}"
                 collected: list[dict] = []
 
@@ -268,16 +267,16 @@ class S03StreamingSparkParityTest(unittest.TestCase):
                 q.awaitTermination()
                 mode_counts[mode] = len(collected)
 
-                # Restart from the same checkpoint after adding a second batch (including one late event)
+                # Restart from the same checkpoint after adding a second batch (including one late event).
+                # Complete mode retains all historical windows by Spark design; append/update drop past watermark.
                 if mode in ("update", "append"):
-                    if not (src_dir / "batch_02.json").exists():
-                        (src_dir / "batch_02.json").write_text(
-                            "\n".join([
-                                json.dumps({"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T08:20:00Z", "usable_speed_mph": 42.0}),
-                                json.dumps({"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T07:40:00Z", "usable_speed_mph": 15.0}),
-                            ]) + "\n",
-                            encoding="utf-8",
-                        )
+                    (src_dir / "batch_02.json").write_text(
+                        "\n".join([
+                            json.dumps({"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T08:20:00Z", "usable_speed_mph": 42.0}),
+                            json.dumps({"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T07:40:00Z", "usable_speed_mph": 15.0}),
+                        ]) + "\n",
+                        encoding="utf-8",
+                    )
                     q2 = (
                         stream_df.writeStream.outputMode(mode)
                         .option("checkpointLocation", str(ckpt))

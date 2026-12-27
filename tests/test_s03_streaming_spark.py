@@ -269,20 +269,47 @@ class S03StreamingSparkParityTest(unittest.TestCase):
                 mode_counts[mode] = len(collected)
 
                 # Restart from the same checkpoint after adding a second batch (including one late event)
-                if mode == "update":
-                    (src_dir / "batch_02.json").write_text(
-                        json.dumps({"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T08:20:00Z", "usable_speed_mph": 42.0}) + "\n",
-                        encoding="utf-8",
-                    )
+                if mode in ("update", "append"):
+                    if not (src_dir / "batch_02.json").exists():
+                        (src_dir / "batch_02.json").write_text(
+                            "\n".join([
+                                json.dumps({"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T08:20:00Z", "usable_speed_mph": 42.0}),
+                                json.dumps({"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T07:50:00Z", "usable_speed_mph": 15.0}),
+                            ]) + "\n",
+                            encoding="utf-8",
+                        )
                     q2 = (
-                        stream_df.writeStream.outputMode("update")
+                        stream_df.writeStream.outputMode(mode)
                         .option("checkpointLocation", str(ckpt))
                         .foreachBatch(_sink)
                         .trigger(availableNow=True)
                         .start()
                     )
                     q2.awaitTermination()
-                    self.assertGreaterEqual(len(collected), 2)
+                    if mode == "update":
+                        self.assertGreaterEqual(len(collected), 2)
+                    else:
+                        # Advance one more trigger so append flushes the finalized 08:00 window past watermark.
+                        (src_dir / "batch_03.json").write_text(
+                            json.dumps({"detector_key": "portal:detector:9001", "event_time_utc": "2026-11-02T08:25:00Z", "usable_speed_mph": 44.0}) + "\n",
+                            encoding="utf-8",
+                        )
+                        q3 = (
+                            stream_df.writeStream.outputMode("append")
+                            .option("checkpointLocation", str(ckpt))
+                            .foreachBatch(_sink)
+                            .trigger(availableNow=True)
+                            .start()
+                        )
+                        q3.awaitTermination()
+                        self.assertTrue(
+                            any(r["mean_speed_mph"] == 55.0 and r["obs_count"] == 2 for r in collected),
+                            f"Expected finalized 08:00 window (55.0 mph, n=2) in {collected}",
+                        )
+                    self.assertFalse(
+                        any(r["mean_speed_mph"] == 15.0 for r in collected),
+                        f"Late 07:50 event should be dropped by 10m watermark: {collected}",
+                    )
 
             # update and complete emit the open window immediately; append holds until watermark passes
             self.assertGreaterEqual(mode_counts["update"], 1)

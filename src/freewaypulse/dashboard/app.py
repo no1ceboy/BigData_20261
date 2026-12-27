@@ -93,6 +93,15 @@ def _format_short_time(iso_ts: Any) -> str:
     return text.replace("T", " ").replace("Z", " UTC")
 
 
+def _format_compact_count(value: int) -> str:
+    """Shorten large counts for KPI cards (e.g. 157429 -> '157.4k')."""
+    if value >= 1_000_000:
+        return f"{value / 1_000_000:.1f}M"
+    if value >= 10_000:
+        return f"{value / 1_000:.1f}k"
+    return str(value)
+
+
 def summarize_conditions(docs: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Compute corridor-level KPIs without replacing missing values with zero."""
     entities = {d.get("entity_key") for d in docs if d.get("entity_key")}
@@ -407,7 +416,7 @@ def render_dashboard(repo: DashboardRepository, cfg: Dict[str, Any]) -> None:  #
     )
     k4.metric(
         "Lambda Layer Split",
-        f"{summary['batch_count']}B / {summary['stream_count']}S",
+        f"{_format_compact_count(summary['batch_count'])} B / {_format_compact_count(summary['stream_count'])} S",
         f"{summary['pending_correction_count']} pending review" if summary["pending_correction_count"] else "Batch wins on overlap",
     )
 

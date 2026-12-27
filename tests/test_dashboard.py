@@ -5,6 +5,7 @@ import json
 import pytest
 
 from freewaypulse.dashboard.app import (
+    _format_compact_count,
     build_condition_rows,
     build_onset_warning_rows,
     build_quality_rows,
@@ -242,3 +243,8 @@ def test_ui_helpers_format_labels_and_summarize_without_faking_zeros():
     assert q_sum["usable_speed"] == 1
     assert q_sum["invalid_occupancy"] == 1
     assert q_sum["conflicts"] == 1
+
+    assert _format_compact_count(0) == "0"
+    assert _format_compact_count(6366) == "6366"
+    assert _format_compact_count(157429) == "157.4k"
+    assert _format_compact_count(4040480) == "4.0M"

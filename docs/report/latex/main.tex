@@ -1,0 +1,642 @@
+% ============================================================================
+% FreewayPulse — IT4043E Big Data Storage and Processing Capstone Report
+% Formal academic format, compatible with Tectonic / XeLaTeX and Overleaf.
+% Edit the metadata macros below before final submission.
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+  \usepackage{lmodern}
+\fi
+
+\usepackage[a4paper,left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm,headheight=14pt,footskip=1.1cm]{geometry}
+\usepackage{graphicx}
+\graphicspath{{../figures/}}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.\do\:}
+\usepackage[hidelinks,colorlinks=true,linkcolor=NavyAccent,citecolor=NavyAccent,urlcolor=NavyAccent]{hyperref}
+
+% Editable team metadata
+\newcommand{\GroupNumber}{Group XX}
+\newcommand{\StudentIDOne}{[TBD]}
+\newcommand{\StudentIDTwo}{20235555}
+\newcommand{\StudentIDThree}{[TBD]}
+\newcommand{\StudentIDFour}{[TBD]}
+\newcommand{\StudentIDFive}{[TBD]}
+
+% Restrained formal academic palette
+\definecolor{NavyAccent}{HTML}{1B365D}
+\definecolor{MutedGray}{HTML}{555E66}
+\definecolor{RuleGray}{HTML}{9AA5B1}
+
+% Classic thesis-style paragraph rhythm
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{3pt}
+\linespread{1.15}
+
+% Formal section typography (classic black, clear hierarchy)
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.75em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.65em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{11pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{2pt}
+\titlespacing*{\paragraph}{0pt}{6pt}{0.5em}
+
+% Formal captions and compact lists
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=1.8em}
+
+% Running headers and footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{MutedGray}IT4043E Big Data Storage and Processing}
+\fancyhead[R]{\small\color{MutedGray}FreewayPulse}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{RuleGray}\leaders\hrule height \headrulewidth\hfill}}
+
+% Helpers
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\hypersetup{
+  pdftitle={FreewayPulse — IT4043E Big Data Capstone Report},
+  pdfauthor={Hanoi University of Science and Technology — IT4043E},
+  pdfsubject={Big Data Storage and Processing Capstone Project Report}
+}
+
+\begin{document}
+
+% ============================================================================
+% TITLE PAGE
+% ============================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+  {\normalsize\bfseries HANOI UNIVERSITY OF SCIENCE AND TECHNOLOGY\\[3pt]
+  \small\bfseries SCHOOL OF INFORMATION AND COMMUNICATION TECHNOLOGY (SoICT)}\\[1.6cm]
+
+  {\large\bfseries CAPSTONE PROJECT REPORT}\\[6pt]
+  {\normalsize IT4043E --- Big Data Storage and Processing}\\[1.7cm]
+
+  \rule{\textwidth}{1.2pt}\\[0.65cm]
+  {\LARGE\bfseries
+    FreewayPulse:\\[6pt]
+    Freeway Traffic Monitoring, Sensor Data Quality\\
+    Auditing, and 15-Minute Congestion Forecasting
+  }\\[0.55cm]
+  \rule{\textwidth}{1.2pt}\\[1.4cm]
+
+  {\normalsize\textbf{Lecturer:} Dr.\ Tran Viet Trung}\\[1.2cm]
+
+  {\large\bfseries \GroupNumber{} Members}\\[0.5cm]
+  {\small\setlength{\tabcolsep}{6pt}
+  \begin{tabular}{@{}clcl@{}}
+    \toprule
+    \textbf{No.} & \textbf{Full Name} & \textbf{Student ID} & \textbf{Primary Responsibility} \\
+    \midrule
+    1 & Dang Thinh Tuong Minh & \StudentIDOne   & Project Lead, Machine Learning \& Evaluation \\
+    2 & Le Anh Son            & \StudentIDTwo   & Data Acquisition, Quality Audit \& Host Setup \\
+    3 & Nguyen Tuan Minh      & \StudentIDThree & Apache Spark Batch, Optimization \& Streaming \\
+    4 & Hoang Nguyen Long     & \StudentIDFour  & Kafka Ingestion \& Serving Dashboard \\
+    5 & Nguyen Tat Thanh      & \StudentIDFive  & Distributed Storage, Kubernetes \& Recovery \\
+    \bottomrule
+  \end{tabular}}
+
+  \vfill
+  {\small\textbf{Source code:} \href{https://github.com/no1ceboy/BigData_20261}{\code{https://github.com/no1ceboy/BigData_20261}}}\\[8pt]
+  {\normalsize Hanoi, December 2026}
+\end{center}
+\end{titlepage}
+
+% ============================================================================
+% FRONT MATTER (ROMAN NUMERALS)
+% ============================================================================
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\begin{abstract}
+\noindent Freeway loop-detector streams exhibit missing speeds, incomplete polling windows, invalid occupancy readings, duplicate deliveries, and late revisions. Replacing missing values with zero produces false congestion alerts and distorts short-horizon predictions. \textbf{FreewayPulse} addresses these challenges through an end-to-end Lambda Architecture built on Apache Kafka, Apache Spark~3.5.7, Apache Hadoop HDFS~3.4.1, MongoDB~8.0.17, Streamlit, and Kubernetes over real 5-minute traffic records from the Portland Oregon Regional Transportation Archive Listing (PORTAL).
+
+On 569,940 real November~2026 records (72 detectors), 22.64\% of observations are incomplete (fewer than 15 polls) and 0.94\% lack speed; simple one-step carry-forward imputation doubles its error during congestion (5.63 vs.\ 2.72\,mph MAE). Across 4,040,480 June--November~2025 records (847.66\,MB single-line JSON), Snappy Parquet reduces storage by 31.34$\times$ to 27.05\,MB, caching speeds repeated scans up to 23.2$\times$, and native Spark SQL runs 7.07$\times$ faster than both a Python user-defined function and custom \texttt{combineByKey}. Trained chronologically on exact 300-second intervals, Linear Regression lowers 15-minute speed MAE from 3.76 to 3.36\,mph, while Gradient Boosted Trees detect new congestion onset (3.63\% base rate) at 0.369 PR-AUC (10.2$\times$ random) and 0.913 ROC-AUC. PySpark~3.5.7 Structured Streaming verifies \texttt{append}, \texttt{update}, and \texttt{complete} modes with watermarking and checkpoint restarts; Kubernetes drills confirm backup integrity, access control, and crash recovery; and an isolated two-DataNode HDFS drill survives node failure in 1.73\,s with exact SHA-256 parity. A live Streamlit dashboard serves three Portland corridors over Tailscale HTTPS.
+\end{abstract}
+
+\vspace{6pt}
+\clearpage
+
+{\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}
+\renewcommand{\baselinestretch}{1.02}\selectfont
+\tableofcontents
+}
+\vspace{14pt}
+{\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}
+\renewcommand{\baselinestretch}{1.02}\selectfont
+\listoffigures
+}
+\vspace{10pt}
+{\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}
+\renewcommand{\baselinestretch}{1.02}\selectfont
+\listoftables
+}
+\clearpage
+
+% ============================================================================
+% MAIN BODY (ARABIC NUMERALS)
+% ============================================================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ----------------------------------------------------------------------------
+% SECTION 1: PROBLEM DEFINITION
+% ----------------------------------------------------------------------------
+\section{Problem Definition}
+
+\subsection{Selected Problem}
+Reliable freeway monitoring depends on inductive loop detectors embedded in highway lanes, yet real-world sensor feeds rarely arrive clean. Individual 5-minute records suffer from dropped speed readings, incomplete polling counts, out-of-range occupancy percentages, Daylight Saving Time clock shifts, duplicate deliveries, and late-arriving revisions. Pipelines that discard defective records silently or substitute missing speeds with zero introduce false traffic-jam alerts and corrupt forecasting models.
+
+FreewayPulse processes 5-minute Coordinated Universal Time (UTC) detector streams from Portland's freeway network (PORTAL)~\cite{portal} while retaining explicit measurement-quality flags alongside every analytical output. The system addresses three operational questions:
+\begin{enumerate}
+  \item \textbf{Traffic State Classification:} Assign each detector window to \texttt{free}, \texttt{moderate}, \texttt{congested}, \texttt{severe}, or \texttt{unknown} while preserving data-quality indicators.
+  \item \textbf{Persistent Congestion Detection:} Identify sustained congestion episodes lasting at least three consecutive 5-minute intervals below 40\,mph and quantify natural sensor failure rates.
+  \item \textbf{Short-Horizon Forecasting:} Predict traffic speed 15 minutes ahead and estimate the probability of new congestion onset under strict chronological evaluation without look-ahead leakage.
+\end{enumerate}
+
+\subsection{Analysis of Suitability for Big Data}
+The traffic monitoring workload aligns naturally with the four core Big Data dimensions summarized in Table~\ref{tab:bigdata-profile}. Six months of single-corridor PORTAL data occupy 847.66\,MB on a single JSON array line (4,040,480 detector-time rows), which makes naive in-memory parsing unsafe on standard machines. Continuous 5-minute emissions across dozens of sensors require bounded-state stream processing with event-time watermarks, while integration across traffic feeds, airport weather observations, and detector metadata exposes heterogeneous schemas and high natural defect rates.
+
+\begin{table}[H]
+  \centering
+  \caption{PORTAL freeway dataset profile across Big Data dimensions.}
+  \label{tab:bigdata-profile}
+  \begin{tabularx}{\textwidth}{@{}L{2.3cm}Y@{}}
+    \toprule
+    \textbf{Dimension} & \textbf{Observed Characteristics in FreewayPulse} \\
+    \midrule
+    Volume & Six-month I-205 North benchmark: 847.66\,MB single-line JSON containing 4,040,480 rows (June--November~2025, 87 detectors). One-month quality audit: 569,940 rows across 30 daily compressed files (November~2026, 72 detectors). \\
+    Velocity & Continuous 5-minute multi-detector stream replayed through Apache Kafka with a 10-minute event-time watermark and checkpointed state. \\
+    Variety & Single-line traffic JSON, versioned detector and station metadata tables, and regional airport weather CSV observations normalized to UTC. \\
+    Veracity & Across 569,940 real November~2026 rows, 129,047 readings (22.64\%) are incomplete ($<$15 polls), 5,370 (0.94\%) lack speed, 5,370 record zero volume, 968 contain invalid occupancy, and 16 contain invalid speed. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Scope and Limitations}
+To ensure methodological clarity, the system operates within the following explicit boundaries:
+\begin{itemize}
+  \item \textbf{Historical Replay:} Because PORTAL distributes archived files rather than a public real-time socket, the streaming pipeline replays historical records faster than wall-clock time. The user interface displays \emph{Replay Clock} and \emph{Wall Clock} separately.
+  \item \textbf{Unresolved Volume Units:} Raw volume units are unverified in the source archive; therefore, the pipeline does not report cumulative vehicle totals.
+  \item \textbf{Absence of Road-Network Edges:} Source metadata contains zero verified directed links between upstream and downstream detectors. Graph-based road-network analysis (GraphFrames) was therefore omitted, and forecasting models evaluate each detector independently without spatial neighbor features.
+  \item \textbf{Explicit Missingness:} Missing or invalid speeds remain \texttt{null} (displayed as \emph{unavailable} in the dashboard) and are never replaced with zero.
+  \item \textbf{Single-Node Cluster Scope:} Containerized Kubernetes verification ran on a single-node local cluster (\texttt{kind} v0.33.0, Kubernetes v1.37.0) with a single replica per service (\code{dfs.replication=1}). Multi-node cloud scaling, Prometheus/Grafana alerting, and internal cluster TLS are not configured; external dashboard access is secured via Tailscale Funnel HTTPS.
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+% SECTION 2: ARCHITECTURE AND DESIGN
+% ----------------------------------------------------------------------------
+\section{Architecture and Design}
+
+\subsection{Overall Lambda Architecture}
+FreewayPulse adopts the Lambda Architecture~\cite{lambda} to reconcile low-latency visibility with accurate historical reprocessing (Figure~\ref{fig:architecture}). The \textbf{Speed Layer} consumes normalized UTC events from Apache Kafka via Spark Structured Streaming, applies a 10-minute event-time watermark, and writes provisional 5-minute windows to MongoDB. In parallel, the \textbf{Batch Layer} archives immutable raw payloads in Apache Hadoop HDFS, stores daily Snappy-compressed Parquet partitions, recomputes corrected historical windows, and trains machine learning forecasting models.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{01_system_architecture.png}
+  \caption{FreewayPulse Lambda Architecture combining a provisional Speed Layer and an authoritative Batch Layer over shared cold storage (HDFS) and hot serving storage (MongoDB).}
+  \label{fig:architecture}
+\end{figure}
+
+Both layers write into shared MongoDB serving collections under a deterministic document key combining dataset identifier, entity key, and 5-minute window start timestamp. Updates are accepted only if the incoming precedence tuple strictly exceeds the stored tuple:
+\begin{align}
+  (\text{layer\_rank}_{\text{new}},\,\text{revision}_{\text{new}}) &> (\text{layer\_rank}_{\text{stored}},\,\text{revision}_{\text{stored}}), \\
+  \text{where}\quad \text{layer\_rank} &=
+  \begin{cases}
+    1 & \text{Batch Layer,} \\
+    0 & \text{Speed Layer.}
+  \end{cases}
+\end{align}
+Consequently, authoritative batch outputs overwrite provisional streaming outputs on overlap, duplicate retries become idempotent, stale streaming replays are rejected, and equal-revision payload mismatches are flagged as conflicts rather than silently overwritten.
+
+\subsection{Components and Their Roles}
+Every platform service is pinned to an explicit container image version in a shared Kubernetes base configuration. Table~\ref{tab:components} summarizes the role, pinned software version, and declared memory allocation of each component.
+
+\begin{table}[H]
+  \centering
+  \caption{Platform components, software versions, responsibilities, and declared Kubernetes memory budgets.}
+  \label{tab:components}
+  \begin{tabularx}{\textwidth}{@{}L{2.8cm}L{2.3cm}YL{2.6cm}@{}}
+    \toprule
+    \textbf{Component} & \textbf{Version} & \textbf{Role} & \textbf{RAM Req.\ / Limit} \\
+    \midrule
+    Replay Producer & Python 3.11 & Streams single-line JSON in 64\,KB chunks, normalizes to UTC, computes content hashes, and isolates bad records. & One-shot Job / host \\
+    Apache Kafka~\cite{kafka} & 3.9.1 & Durable message queue decoupling ingestion from stream processing, separating valid and quarantined topics. & 384 / 768\,MiB \\
+    Apache Spark~\cite{spark} & PySpark 3.5.7 & Executes validation, joins, windowing, optimizations, Structured Streaming, and MLlib model training. & Offline Job (4\,GB driver) \\
+    Hadoop HDFS~\cite{hdfs} & 3.4.1 & Immutable cold archive for raw payloads and UTC date-partitioned Snappy Parquet datasets. & 768 / 1536\,MiB \\
+    MongoDB~\cite{mongo} & 8.0.17 & Authenticated hot serving store enforcing atomic batch-over-stream precedence and indexed reads. & 512 / 1024\,MiB \\
+    Dashboard & Streamlit & Interactive 4-tab web interface using a dedicated read-only database account. & 192 / 768\,MiB \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Persistent disk claims in the development Kubernetes overlay allocate 9\,GiB in total across Kafka (2\,GiB), HDFS (5\,GiB), and MongoDB (2\,GiB). Combined online pod limits stay within approximately 3.8\,GiB, leaving headroom so heavy batch and machine learning jobs execute separately without starving serving services.
+
+\subsection{Data Flow and Component Interaction Diagrams}
+Figure~\ref{fig:dataflow} illustrates the end-to-end data path and reconciliation safeguards, while Table~\ref{tab:contracts} defines the interface contract at each handoff. Crucially, raw payloads are written to HDFS before stateful streaming operators execute, ensuring that observations arriving past the 10-minute streaming watermark remain available for authoritative batch recomputation.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{06_data_flow_contracts.png}
+  \caption{End-to-end data flow, UTC identity assignment, quarantine routing, and atomic batch-over-stream reconciliation.}
+  \label{fig:dataflow}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Interface contracts governing data exchange between FreewayPulse components.}
+  \label{tab:contracts}
+  \begin{tabularx}{\textwidth}{@{}L{2.9cm}L{4.0cm}Y@{}}
+    \toprule
+    \textbf{Writer $\rightarrow$ Reader} & \textbf{Interface} & \textbf{Contract and Guarantee} \\
+    \midrule
+    Producer $\rightarrow$ Kafka & \small\code{freewaypulse.portal.events.v1} & Valid UTC JSON keyed by detector identifier with deterministic SHA-256 revision hash. \\
+    Producer $\rightarrow$ Kafka & \small\code{freewaypulse.portal.quarantine.v1} & Malformed JSON or records lacking timezone offsets isolated without halting ingestion. \\
+    Producer $\rightarrow$ HDFS & Immutable raw archive & Original payload preserved with SHA-256 digest before stateful streaming begins. \\
+    Stream $\rightarrow$ MongoDB & Serving collections & Provisional upsert (\texttt{rank = 0}); rejected as \texttt{stale} once batch commits the same window. \\
+    Batch $\rightarrow$ MongoDB & Serving collections & Authoritative upsert (\texttt{rank = 1}); supersedes stream; equal-revision mismatches flagged as \texttt{conflict}. \\
+    MongoDB $\rightarrow$ Dashboard & Read-only database role & Queries bounded to at most 1,000 rows; \texttt{null} values displayed as \emph{unavailable}, never zero. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ----------------------------------------------------------------------------
+% SECTION 3: IMPLEMENTATION DETAILS
+% ----------------------------------------------------------------------------
+\section{Implementation Details}
+
+\subsection{System Modules and Pipeline Implementation}
+The codebase is structured into cohesive Python packages with strict separation between ingestion, validation, batch analytics, streaming, storage, serving, and benchmarking. Table~\ref{tab:codemap} summarizes each module's responsibility; exact line-level traceability for Spark requirements is provided in Appendix~\ref{app:spark}.
+
+\begin{table}[H]
+  \centering
+  \caption{Modular organization of the FreewayPulse codebase.}
+  \label{tab:codemap}
+  {\small
+  \begin{tabularx}{\textwidth}{@{}L{3.1cm}L{3.9cm}Y@{}}
+    \toprule
+    \textbf{Package} & \textbf{Key Modules} & \textbf{Responsibility} \\
+    \midrule
+    Ingestion & \code{producer/portal.py}, \code{replay.py} & Bounded 64\,KB chunk JSON scanning, UTC conversion, content hashing, and Kafka replay. \\
+    Validation \& Streaming & \code{streaming/portal_validation.py}, \code{portal_streaming.py} & Shared sensor validation rules, 5-minute watermarked windows, checkpointing, and output modes. \\
+    Batch Processing & \code{batch/aggregates.py}, \code{benchmarks.py}, \code{weather_join.py} & Exact-grid lag features, pivot/unpivot tables, custom aggregation, UDF comparison, joins, caching, and bucketing. \\
+    Analytics \& ML & \code{analytics/portal_conditions.py}, \code{models.py} & Sustained congestion episode detection, feature assembly, and Spark MLlib forecasting pipelines. \\
+    Storage & \code{storage/archive.py}, \code{publish.py}, \code{mongo.py} & Immutable HDFS archiving, deterministic document identity, and atomic MongoDB reconciliation. \\
+    Dashboard & \code{dashboard/app.py}, \code{repository.py} & Four-tab Streamlit serving interface with KPI summaries, charts, and bounded read-only queries. \\
+    Operations & \code{scripts/ops_drill.py}, \code{deployment/} & Kubernetes manifests, backup/restore verification, pod recovery, and crash-retry automation. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+Ingestion avoids memory exhaustion on the 847.66\,MB single-line JSON archive by parsing incrementally in 64\,KB chunks and normalizing every timestamp to UTC while preserving original offsets for Daylight Saving Time disambiguation. Validation enforces physical range checks (speed within $[0, 120]$\,mph, occupancy within $[0, 100]\%$, non-negative volume, and polling completeness against expected readings) without fabricating missing observations. Batch processing converts raw JSON into splittable, UTC date-partitioned Snappy Parquet files before executing joins, rolling window statistics, and Spark MLlib pipelines.
+
+\subsection{Environment-Specific Configuration}
+Service hostnames, storage roots, resource limits, and credentials are externalized outside application code using environment templates and Kustomize overlays~\cite{k8s}. Hadoop, Kafka, and MongoDB images are pinned by SHA-256 digest in the shared base overlay, while environment-specific namespaces and disk allocations reside in separate overlays (Table~\ref{tab:overlays}).
+
+\begin{table}[H]
+  \centering
+  \caption{Kubernetes deployment overlays and current verification status.}
+  \label{tab:overlays}
+  {\small
+  \begin{tabularx}{\textwidth}{@{}L{2.0cm}L{3.6cm}L{3.3cm}Y@{}}
+    \toprule
+    \textbf{Overlay} & \textbf{Namespace} & \textbf{Persistent Claims} & \textbf{Status} \\
+    \midrule
+    \code{base} & --- & Kafka, HDFS, MongoDB, Streamlit base & Image digests pinned; shared single manifest base. \\
+    \code{dev} & \code{freewaypulse-dev} & 2\,GiB Kafka, 5\,GiB HDFS, 2\,GiB MongoDB & Verified on local \texttt{kind} v0.33.0 / Kubernetes v1.37.0 (4 ready pods). \\
+    \code{shared-pc} & \code{freewaypulse-shared} & 2\,GiB Kafka, 5\,GiB HDFS, 2\,GiB MongoDB & Rendered and dry-run verified; host serves live UI via Tailscale. \\
+    \code{cloud} & \code{freewaypulse-cloud} & 20\,GiB HDFS claim (configurable) & Rendered and dry-run verified; not deployed to cloud. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+Database authentication is enabled on MongoDB. Administrative credentials are stored solely in Kubernetes Secrets and excluded from version control alongside raw datasets. The Streamlit dashboard authenticates using a dedicated read-only MongoDB account so visualization queries cannot modify serving collections.
+
+\subsection{Deployment Strategy and Monitoring Setup}
+A single pinned Docker image bundles Python~3.11 and PySpark~3.5.7 dependencies to keep batch processing, benchmarks, and automated checks consistent across developer machines. Online serving components (Kafka, HDFS, MongoDB, and Streamlit) run persistently under Kubernetes resource caps, while heavy batch transformations and MLlib training execute separately as bounded jobs.
+
+Operational health is tracked in MongoDB's \texttt{system\_status} collection, recording component status (\texttt{healthy}, \texttt{degraded}, \texttt{unavailable}, or \texttt{unknown}), \emph{Replay Clock}, \emph{Wall Clock}, Kafka lag, and error count. Unmeasured counters explicitly report \emph{unavailable} rather than zero. Automated operational drills validate backup checksums, pod replacement recovery, and mid-write crash retries. For offline demonstration independence, a self-contained interactive HTML snapshot covers all 4,040,480 records (87 detectors, mean speed 56.6\,mph, 56,840 missing speeds, and 1,400,255 incomplete readings). External dashboard traffic on the shared PC traverses Tailscale Funnel HTTPS; Prometheus/Grafana alerting, centralized log aggregation, and internal cluster TLS are not configured.
+
+\subsection{Experimental Evaluation}
+
+\subsubsection{Sensor Data Quality and Gap-Filling Analysis}
+An empirical data-quality audit examined all 30 real November~2026 daily PORTAL files (569,940 raw records across 72 detectors). As shown in Figure~\ref{fig:e01}, natural anomalies are dominated by incomplete 5-minute polling windows (129,047 rows, 22.64\% with fewer than 15 polls), followed by missing speeds (5,370 rows, 0.94\%), zero-volume rows (5,370), invalid occupancy (968 rows, 0.17\%), and invalid speed (16 rows, 0.0028\%).
+
+To confirm deterministic rule wiring, 28,394 synthetic faults (5\% injection rate: 9,477 missing, 9,489 negative, and 9,428 excessively high speeds) were injected into the 564,554 clean rows; all 28,394 faults were flagged (Precision~1.0, Recall~1.0, verifying rule integrity rather than statistical generalization). One-step causal carry-forward imputation (copying only the exact 300-second prior speed) recovered 8,946 gaps and left 531 longer gaps blank, raising coverage from 94.97\% to 96.56\%. Reconstruction error is quantified via Mean Absolute Error (MAE) and Root Mean Squared Error (RMSE):
+\begin{equation}
+  \mathrm{MAE} = \frac{1}{n}\sum_{i=1}^{n} \lvert \hat{y}_i - y_i \rvert,
+  \qquad
+  \mathrm{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} (\hat{y}_i - y_i)^2}.
+\end{equation}
+Overall carry-forward error measured 2.72\,mph MAE (4.44\,mph RMSE), but more than doubled to \textbf{5.63\,mph MAE} during congested periods below 40\,mph ($n = 704$). Because naive gap filling masks abrupt slowdowns, imputed values are kept isolated from raw sensor truth.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{02_data_quality_e01.png}
+  \caption{Natural defect counts across 569,940 real November~2026 PORTAL rows (left) and one-step carry-forward speed error overall versus during congestion (right).}
+  \label{fig:e01}
+\end{figure}
+
+\subsubsection{Spark Storage, Join, and Execution Optimizations}
+Distributed processing benchmarks executed inside Docker (PySpark~3.5.7, 4\,GB driver heap, adaptive query execution enabled) on the shared 10-core, 32\,GB host across all 4,040,480 real June--November~2025 records, complemented by a three-repetition Linux fixture matrix to verify small-table behavior and deterministic SHA-256 output equality. Results appear in Table~\ref{tab:e02} and Figure~\ref{fig:e02}.
+
+\begin{table}[H]
+  \centering
+  \caption{Measured Apache Spark storage, join, caching, and execution optimization results.}
+  \label{tab:e02}
+  \begin{tabularx}{\textwidth}{@{}L{4.2cm}L{1.9cm}L{2.8cm}Y@{}}
+    \toprule
+    \textbf{Benchmark} & \textbf{Rows} & \textbf{Time / Size} & \textbf{Observed Outcome} \\
+    \midrule
+    Parquet Snappy vs.\ JSON & 4,040,480 & 847.66 $\rightarrow$ 27.05\,MB & 31.34$\times$ storage reduction on disk. \\
+    Single-Day Partition Pruning & 21,331 & 0.14\,s & Partition filter pushed down to scan. \\
+    Broadcast vs.\ Sort-Merge Join & 4,040,480 & 4.07\,s / 4.72\,s & Broadcast 13.7\% faster; 3-way join 3.08\,s. \\
+    Cache (\texttt{MEMORY\_AND\_DISK}) & 4,040,480 & 7.91\,s $\rightarrow$ 0.39\,s & 20.3$\times$ warm speedup. \\
+    Cache (\texttt{MEMORY\_ONLY}) & 4,040,480 & 6.85\,s $\rightarrow$ 0.30\,s & 23.2$\times$ warm speedup. \\
+    Pivot / Unpivot Round-Trip & 4,040,480 & 7.15\,s & Exact row-count preservation. \\
+    Native SQL vs.\ Python UDF & 200,000 & 0.14\,s vs.\ 1.01\,s & Native 7.07$\times$ faster; exact parity. \\
+    Native SQL vs.\ \texttt{combineByKey} & 200,000 & 0.38\,s vs.\ 2.72\,s & Native 7.07$\times$ faster; 0.0 difference (788 groups). \\
+    Bucketing \& CBO Statistics & 200,000 & 8 buckets, 499\,KB stats & Shuffle \texttt{Exchange} eliminated from plan. \\
+    Small-Fixture Control (3 reps) & 19--20 & 0.60\,s vs.\ 0.44\,s cache & Caching hurt on 19 rows; native 2.09$\times$ vs.\ UDF. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+On the 19-row control fixture, caching slowed execution from 0.44\,s to 0.60\,s because cache materialization overhead exceeded reuse savings. At 4.04~million rows, however, caching cut repeated scan latency by over twentyfold, and replacing Python row logic with native Spark SQL expressions consistently avoided JVM--Python serialization bottlenecks.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{03_spark_optimizations_e02.png}
+  \caption{Apache Spark~3.5.7 benchmarks over 4,040,480 real PORTAL rows: joins and single-day partition pruning (left), cold versus warm caching (center), and native Spark SQL versus Python UDF and \texttt{combineByKey} (right).}
+  \label{fig:e02}
+\end{figure}
+
+\subsubsection{Short-Horizon Speed and Congestion Onset Forecasting}
+Forecasting pipelines trained Spark MLlib models using a strict chronological split---June--September~2025 for training (2,562,903 rows), October~2025 for validation (699,605 rows), and November~2025 for testing (626,625 rows)---with exact 300\,s, 600\,s, and 900\,s timestamp spacing verified prior to constructing lags and targets. Results are reported in Table~\ref{tab:mllib} and Figure~\ref{fig:a03}.
+
+\begin{table}[H]
+  \centering
+  \caption{Chronological November~2025 Spark MLlib forecasting results.}
+  \label{tab:mllib}
+  {\small
+  \begin{tabularx}{\textwidth}{@{}L{3.9cm}L{2.3cm}L{2.6cm}L{2.1cm}Y@{}}
+    \toprule
+    \textbf{Prediction Task} & \textbf{Model} & \textbf{Primary Metric} & \textbf{Secondary} & \textbf{Notes} \\
+    \midrule
+    15-min speed (626,625 rows) & Persistence & MAE 3.76\,mph & RMSE 6.95 & Copy current speed \\
+    15-min speed (626,625 rows) & Linear Reg. & \textbf{MAE 3.36\,mph} & \textbf{RMSE 6.14} & Val: 3.65 / 6.65 \\
+    15-min speed (626,625 rows) & GBT Regressor & MAE 3.49\,mph & RMSE 6.20 & Val: 3.77 / 6.68 \\
+    \midrule
+    New jam onset (542,541 rows) & Base Rate & PR-AUC 0.036 & --- & 19,705 jams (3.63\%) \\
+    New jam onset (542,541 rows) & Logistic Reg. & PR-AUC 0.336 & ROC 0.887 & 9.3$\times$ base rate \\
+    New jam onset (542,541 rows) & GBT Classifier & \textbf{PR-AUC 0.369} & \textbf{ROC 0.913} & \textbf{10.2$\times$ base rate} \\
+    \midrule
+    Already-jammed state & LR / GBT & 0.861 / 0.871 & --- & Persistent-state contrast \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+Evaluating \emph{new congestion onset}---restricted to windows currently moving at or above 40\,mph on both the current and preceding slots, targeting three consecutive slots below 40\,mph 15 minutes ahead---separates genuine early-warning skill from trivial state persistence. By contrast, predicting whether traffic is simply \emph{already or still} congested achieves 0.871 PR-AUC because jams persist across consecutive intervals.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{04_mllib_forecasting_a03.png}
+  \caption{Chronological November~2025 MLlib test performance: 15-minute speed forecast error (left) and new congestion onset PR-AUC among currently free-flowing records (right).}
+  \label{fig:a03}
+\end{figure}
+
+\subsubsection{Streaming Semantics, Watermarking, and Batch Parity}
+On the deterministic verification fixture, all 15 shared batch and streaming features agreed within $10^{-9}$. The bounded-state streaming processor verified \texttt{append} (4 finalized windows), \texttt{update} (9 modified windows), and bounded \texttt{complete} (18 windows, 5 bounded drops), dropping 1 duplicate revision and 6 late records past the 10-minute watermark; advancing event time by 3 hours evicted dormant state ($3 \rightarrow 1$ active detectors), and the end-to-end contract suite passed 40 of 40 assertions.
+
+Direct PySpark~3.5.7 Structured Streaming verification (\texttt{readStream}/\texttt{writeStream}, 10-minute watermark) confirmed the same semantics across checkpoint restarts: \texttt{append} held the open \texttt{08:00} window (0 rows on batch~1), emitted the finalized window (55.0\,mph, $n=2$) once the watermark advanced, and dropped a late \texttt{07:40} event (4.42\,s); \texttt{update} emitted immediately (1 row), resumed from checkpoint on batch~2 (1 new row), and dropped the late \texttt{07:40} event (0.97\,s); and \texttt{complete} emitted full aggregate state across restart ($1 \rightarrow 3$ rows, 0.60\,s, retaining historical rows per Spark semantics).
+
+\subsubsection{Kubernetes Deployment, Backup, and Fault-Recovery Drills}
+Operational resilience was tested directly against the single-node local Kubernetes cluster (\texttt{kind} v0.33.0, Kubernetes v1.37.0) with persistent volumes attached to Kafka, HDFS, and MongoDB. Table~\ref{tab:k8s} and Figure~\ref{fig:k8s} present the observed timings and outcomes.
+
+\begin{table}[H]
+  \centering
+  \caption{Measured Kubernetes deployment, backup/restore, access-control, and crash-recovery results.}
+  \label{tab:k8s}
+  \begin{tabularx}{\textwidth}{@{}L{3.7cm}L{2.5cm}Y@{}}
+    \toprule
+    \textbf{Verification Drill} & \textbf{Measured Value} & \textbf{Observed Outcome} \\
+    \midrule
+    Cluster Readiness & 4/4 pods, 3 PVCs & Kafka, HDFS, MongoDB, and Streamlit ready (9\,GiB bound); Kafka round-trip matched 2/2 payloads. \\
+    Backup Export & 2.10\,s & \texttt{mongodump} and HDFS archive exported with SHA-256 checksums. \\
+    Backup Restore & 10.28\,s & Restored into isolated database and path; 2/2 rows, 2/2 indexes, and checksums matched. \\
+    Access Control & Read denied & Unauthenticated MongoDB read was rejected. \\
+    MongoDB Pod Kill & 2.84\,s ready & Replacement pod mounted the persistent volume intact. \\
+    HDFS Pod Kill & 58.125\,s ready & Readiness waited until NameNode exited safe mode so writes succeeded. \\
+    Mid-Write Crash Retry & 41.18\,s total & Worker exited with code~42 after 1 row; retry pod completed 3/3 rows with 0 duplicates and rejected 3/3 stale stream writes. \\
+    2-DataNode HDFS Failover & 1.73\,s read & Isolated Hadoop~3.4.1 stack (\code{replication=2}): verified 2 live replicas, killed \texttt{datanode1}, read back exact SHA-256; dead node detected in 21.14\,s. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+To complement single-replica Kubernetes pod recovery (58.125\,s downtime while NameNode exited safe mode), an isolated one-NameNode, two-DataNode Docker Compose stack (\code{dfs.replication=2}) started in 8.55\,s and placed a 1\,MiB payload on two distinct DataNodes (confirmed via \texttt{hdfs fsck}). Immediately after killing \texttt{datanode1}, the surviving replica served the complete file in \textbf{1.73\,s} with an exact SHA-256 checksum match, and the NameNode flagged 1 live and 1 dead DataNode in 21.14\,s. Because both DataNodes shared one host, this drill proves DataNode-crash failover rather than physical host-loss recovery.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{05_k8s_recovery_p03_e03.png}
+  \caption{Measured Kubernetes backup, restore, pod-replacement, crash-retry, and isolated two-DataNode HDFS failover durations.}
+  \label{fig:k8s}
+\end{figure}
+
+\subsubsection{Live Multi-Corridor Serving Deployment}
+Complementing the detector-level offline evaluations, the Streamlit serving application operates live on the shared 32\,GB host exposed over Tailscale Funnel HTTPS (Figure~\ref{fig:live-ui}). The sidebar automatically discovers three datasets (\code{portal-2025-jun-nov}, \code{portal-2026-jan-nov}, and \code{synthetic-phase03}) spanning three Portland corridors (\texttt{I-205N}, \texttt{I-5N}, and \texttt{I-84E}). On \code{portal-2025-jun-nov}, the overview reports 57.3\,mph average speed, 6,366 congested windows out of 157,429 corridor windows, 96.3\% sensor coverage, and all windows held by the authoritative batch layer (0 provisional streaming windows remaining after batch override). The forecast tab serves an online persistence baseline (\code{persistence-anchor-v1}), distinct from the offline Spark MLlib regression and tree models evaluated above. All pipeline status indicators (\texttt{kafka}, \texttt{mongodb}, and \texttt{spark\_streaming}) report \texttt{healthy} with zero errors.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{07_live_dashboard_tailscale.png}
+  \caption{Live Streamlit dashboard served over Tailscale HTTPS across three Portland corridors with separate \emph{Replay Clock} and \emph{Wall Clock} indicators.}
+  \label{fig:live-ui}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% SECTION 4: LESSONS LEARNED
+% ----------------------------------------------------------------------------
+\section{Lessons Learned}
+
+The eleven lessons below address the required engineering categories using concrete incidents and measured evidence from FreewayPulse.
+
+\subsection{Lesson 1: Data Ingestion --- Monolithic JSON, Duplicates, and Malformed Rows}
+\paragraph{Problem Description.} The six-month PORTAL feed packs 4,040,480 records (847.66\,MB) onto a single JSON array line. Loading the entire file into memory risks out-of-memory failures, while Daylight Saving Time offsets, duplicate deliveries, and malformed rows corrupt downstream windows.
+\paragraph{Approaches Tried.} \emph{Approach~1:} Full in-memory parsing with standard JSON loaders---simple on small fixtures, unsafe at 847\,MB. \emph{Approach~2:} Incremental 64\,KB chunk scanning paired with UTC normalization, deterministic SHA-256 revision identifiers, and a dedicated Kafka quarantine topic.
+\paragraph{Final Solution.} The streaming producer processed all 4,040,480 records safely without exhausting memory and isolated malformed records on the quarantine topic rather than halting ingestion.
+\paragraph{Key Takeaways.} Parse monolithic raw feeds incrementally in bounded chunks, convert event timestamps to UTC at ingestion, and separate transport quarantine from analytical quality flags.
+
+\subsection{Lesson 2: Data Processing with Spark --- Native SQL, Statistics, and Shuffles}
+\paragraph{Problem Description.} Default Spark driver heap sizing (1\,GB) and single-line JSON constrained read parallelism, while Python user-defined functions and custom RDD aggregations incurred substantial JVM--Python serialization overhead.
+\paragraph{Approaches Tried.} \emph{Approach~1:} Execute Python UDFs and custom \texttt{combineByKey} directly over raw JSON under default memory settings. \emph{Approach~2:} Convert inputs to splittable Parquet, assign 4\,GB driver memory, enable adaptive query execution and cost-based optimization (CBO) statistics, and express row logic in native Spark SQL.
+\paragraph{Final Solution.} Across 200,000 rows, native Spark SQL ran 7.07$\times$ faster than both the Python UDF (0.14\,s vs.\ 1.01\,s) and custom \texttt{combineByKey} (0.38\,s vs.\ 2.72\,s, 0.0 difference). With 8 buckets and CBO table statistics (499,354 bytes), the executed bucketed plan eliminated the shuffle \texttt{Exchange} operator.
+\paragraph{Key Takeaways.} Favor built-in Spark SQL expressions over Python row logic, convert monolithic JSON to Parquet prior to analytics, and verify shuffle removal directly in physical execution plans.
+
+\subsection{Lesson 3: Stream Processing --- Watermarks, Output Modes, and Bounded State}
+\paragraph{Problem Description.} Late sensor readings cross 5-minute window boundaries. Maintaining unbounded historical aggregation state causes steady memory growth over long replays.
+\paragraph{Approaches Tried.} \emph{Approach~1:} Unbounded \texttt{complete} aggregations without eviction. \emph{Approach~2:} Apply a 10-minute event-time watermark, match output mode to query intent (\texttt{append} for finalized windows, \texttt{update} for provisional revisions, bounded \texttt{complete} for fixed detector sets), and archive raw payloads to HDFS for batch repair.
+\paragraph{Final Solution.} The bounded-state processor verified all three modes (4, 9, and 18 emissions), dropped 6 late records past the watermark, and evicted idle detector state ($3 \rightarrow 1$) after a 3-hour clock advance. Direct PySpark~3.5.7 \texttt{writeStream} tests additionally confirmed checkpoint restart across \texttt{append} (finalized 55.0\,mph window), \texttt{update}, and \texttt{complete} modes, with late \texttt{07:40} records dropped in \texttt{append} and \texttt{update}.
+\paragraph{Key Takeaways.} Always bound streaming state with watermarks, and pair idempotent sinks with Lambda batch recomputation rather than over-claiming cross-system exactly-once delivery.
+
+\subsection{Lesson 4: Data Storage --- Cold Partitioned Parquet vs.\ Hot NoSQL}
+\paragraph{Problem Description.} Repeatedly scanning 847.66\,MB of uncompressed JSON slowed batch jobs, whereas placing full historical archives inside MongoDB would bloat the hot serving database.
+\paragraph{Approaches Tried.} \emph{Approach~1:} Query raw JSON directly or consolidate cold history and live serving into a single engine. \emph{Approach~2:} Separate cold immutable history into UTC date-partitioned Snappy Parquet on HDFS from indexed recent summaries in MongoDB.
+\paragraph{Final Solution.} Parquet Snappy reduced disk usage from 847.66\,MB to 27.05\,MB (31.34$\times$ compression), and a single-day pruned scan read 21,331 rows in 0.14\,s.
+\paragraph{Key Takeaways.} Match storage formats to access patterns: date-partitioned columnar Parquet for analytical scans and indexed NoSQL collections for low-latency serving queries.
+
+\subsection{Lesson 5: System Integration --- Service Discovery and Writeable Readiness}
+\paragraph{Problem Description.} Coordinating services across machines broke on hardcoded \texttt{localhost} ports and an HDFS pod that reported running while NameNode safe mode blocked all writes.
+\paragraph{Approaches Tried.} \emph{Approach~1:} Hardcode local addresses and probe only container process liveness. \emph{Approach~2:} Use Kubernetes DNS service names and extend the HDFS readiness probe to verify both a live DataNode and safe mode turned off.
+\paragraph{Final Solution.} All four services resolved cleanly via internal DNS, and HDFS pod recovery (58.125\,s) marked the pod ready only once writes succeeded.
+\paragraph{Key Takeaways.} A running process is not necessarily writeable. Readiness probes should test the real operational blocker, such as HDFS exiting safe mode.
+
+\subsection{Lesson 6: Performance Optimization --- Caching Pays Off Only at Scale}
+\paragraph{Problem Description.} Repeated window queries over 4,040,480 rows recomputed upstream stages from disk on each action, wasting seconds per pass.
+\paragraph{Approaches Tried.} \emph{Approach~1:} Cache intermediate tables indiscriminately regardless of size. \emph{Approach~2:} Compare \texttt{MEMORY\_AND\_DISK} and \texttt{MEMORY\_ONLY} caching on 4.04~million rows alongside a 19-row control fixture.
+\paragraph{Final Solution.} At 4.04~million rows, \texttt{MEMORY\_AND\_DISK} achieved 20.3$\times$ speedup (7.91\,s $\rightarrow$ 0.39\,s) and \texttt{MEMORY\_ONLY} achieved 23.2$\times$ (6.85\,s $\rightarrow$ 0.30\,s). On 19 rows, caching degraded runtime (0.60\,s vs.\ 0.44\,s).
+\paragraph{Key Takeaways.} Persist only reused large DataFrames, release cached memory when finished, and benchmark small datasets rather than assuming caching always accelerates execution.
+
+\subsection{Lesson 7: Monitoring and Debugging --- Explicit Missing Telemetry}
+\paragraph{Problem Description.} Displaying unmeasured Kafka lag as zero masked stalled pipelines, while scattered container logs obscured failure origins during integration.
+\paragraph{Approaches Tried.} \emph{Approach~1:} Default absent telemetry fields to zero. \emph{Approach~2:} Record structured status documents, pod UIDs, exit codes, and step timings, rendering unmeasured dashboard counters explicitly as \emph{unavailable}.
+\paragraph{Final Solution.} The dashboard separates \emph{Replay Clock} from \emph{Wall Clock} and displays unmeasured metrics as \emph{unavailable}. Automated drills capture exact exit codes (code~42), pod UIDs, and recovery latencies.
+\paragraph{Key Takeaways.} Never disguise missing telemetry as zero. Persist structured execution records linking every reported metric to a concrete run and timestamp.
+
+\subsection{Lesson 8: Scaling --- Isolating Offline Compute from Serving Pods}
+\paragraph{Problem Description.} Running Kafka, HDFS, MongoDB, Spark batch training, and Streamlit concurrently on a single host stresses available RAM (one host inventory recorded 31.82\,GiB total RAM with 2.86\,GiB free at snapshot and 9.36\,GiB free on the system drive).
+\paragraph{Approaches Tried.} \emph{Approach~1:} Co-locate online serving and uncapped batch jobs continuously. \emph{Approach~2:} Execute Spark batch and MLlib training as standalone jobs and enforce explicit CPU/RAM limits in Kubernetes overlays.
+\paragraph{Final Solution.} Online serving pods are bounded at roughly 3.8\,GiB combined limit with 9\,GiB of persistent storage. Multi-node horizontal scaling and autoscaling remain outside the verified single-node setup.
+\paragraph{Key Takeaways.} Separate heavy offline computation from always-on serving services and define explicit resource budgets before scaling horizontally.
+
+\subsection{Lesson 9: Data Quality and Testing --- Leakage and Gap Blindness}
+\paragraph{Problem Description.} Early forecasting experiments highlighted two subtle time-series pitfalls: random train/test splits (leaking future months into training) and row-index offsets (jumping across missing 5-minute intervals).
+\paragraph{Approaches Tried.} \emph{Approach~1:} Random splitting and row-count \texttt{lead(3)} labels. \emph{Approach~2:} Strict calendar splits (June--September train, October validation, November test), exact 300/600/900-second timestamp checks, and distinct evaluation of new congestion onset versus persistent state.
+\paragraph{Final Solution.} On 626,625 November test rows, Linear Regression lowered speed MAE from 3.76 to 3.36\,mph. Across 542,541 free-flowing rows, GBT warned of new jams at 0.369 PR-AUC (10.2$\times$ random), versus 0.871 PR-AUC for persistent congested state.
+\paragraph{Key Takeaways.} Always partition time-series evaluations chronologically, verify exact timestamp spacing before creating lag/lead targets, and evaluate rare onset transitions independently from persistent states.
+
+\subsection{Lesson 10: Security and Governance --- Least-Privilege Database Access}
+\paragraph{Problem Description.} Exposing unauthenticated database ports or granting the dashboard administrative write privileges risks accidental modification, while committing secrets or large archives pollutes version control.
+\paragraph{Approaches Tried.} \emph{Approach~1:} Hardcode connection strings and share one privileged credential. \emph{Approach~2:} Isolate secrets in Kubernetes Secrets, exclude data and environment files via \texttt{.gitignore}, and provision a read-only MongoDB user for Streamlit.
+\paragraph{Final Solution.} Recovery drills confirmed unauthenticated MongoDB reads are denied, and the dashboard connects strictly through its read-only role. Internal cluster TLS and credential rotation are not enabled in the local development overlay.
+\paragraph{Key Takeaways.} Apply least-privilege access control even in development environments, keep secrets and bulk data outside Git, and state missing production hardening explicitly.
+
+\subsection{Lesson 11: Fault Tolerance --- Idempotent Writes, Backups, and Crash Drills}
+\paragraph{Problem Description.} A mid-write worker crash creates duplicate records under naive inserts, while container restarts discard ephemeral local files.
+\paragraph{Approaches Tried.} \emph{Approach~1:} Plain inserts, ephemeral container storage, and live-server-only demonstrations. \emph{Approach~2:} Deterministic document IDs with atomic batch-over-stream upserts, PersistentVolumeClaims, executable backup/restore drills, crash-retry testing, and an offline HTML fallback.
+\paragraph{Final Solution.} A worker forced to exit with code~42 after writing one row recovered all three expected batch rows in 41.18\,s with zero duplicates and rejected three stale stream writes. Backup export (2.10\,s), restore (10.28\,s), MongoDB pod replacement (2.84\,s), and single-node HDFS replacement (58.125\,s) all succeeded with verified checksums. In an isolated two-DataNode drill (\code{dfs.replication=2}), killing \texttt{datanode1} left reads intact in 1.73\,s with exact SHA-256 parity.
+\paragraph{Key Takeaways.} Design every write path to be safe on retry, test pod kills and restores empirically, and recognize that single-node persistent disks survive pod restarts rather than physical host loss.
+
+% ----------------------------------------------------------------------------
+% SECTION 5: CONCLUSION
+% ----------------------------------------------------------------------------
+\clearpage
+\section{Conclusion}
+FreewayPulse delivers an end-to-end Lambda Architecture for real-world freeway traffic monitoring and short-horizon forecasting using PORTAL loop-detector data. The platform integrates chunked Kafka ingestion with quarantine isolation, validated Spark batch and watermarked streaming layers, compressed date-partitioned Parquet storage on HDFS, authenticated MongoDB serving with atomic batch-over-stream precedence, a four-tab Streamlit dashboard reachable over Tailscale HTTPS, and verified Kubernetes backup and crash-recovery procedures.
+
+Measured evaluations quantify the core engineering trade-offs. Real loop detectors produce 22.64\% incomplete readings and naive carry-forward imputation doubles its error during congestion; Snappy Parquet compresses storage by 31.34$\times$; caching yields up to 23.2$\times$ speedup at 4.04~million rows while degrading 19-row execution; native Spark SQL outperforms both Python UDFs and custom \texttt{combineByKey} by 7.07$\times$; PySpark Structured Streaming verifies watermarked \texttt{append}, \texttt{update}, and \texttt{complete} checkpoint restarts; an isolated two-DataNode HDFS drill sustains immediate failover reads in 1.73\,s; and exact-grid chronological models improve 15-minute speed MAE over persistence while warning of new congestion onset at 10.2$\times$ the random baseline. Explicit boundaries remain documented: historical replay rather than live sensor sockets, omission of GraphFrames due to absent road-link metadata, single-host deployment (no physical host-loss protection), and absence of Prometheus/Grafana alerting or internal cluster TLS.
+
+% ----------------------------------------------------------------------------
+% REFERENCES
+% ----------------------------------------------------------------------------
+\begin{thebibliography}{9}
+\bibitem{portal} Portland State University, \emph{PORTAL: Portland Oregon Regional Transportation Archive Listing}, \url{https://portal.its.pdx.edu/}.
+\bibitem{spark} Apache Software Foundation, \emph{Apache Spark 3.5.7 Documentation: Spark SQL, Structured Streaming, and MLlib}, \url{https://spark.apache.org/docs/3.5.7/}.
+\bibitem{kafka} Apache Software Foundation, \emph{Apache Kafka 3.9 Documentation}, \url{https://kafka.apache.org/39/documentation.html}.
+\bibitem{hdfs} Apache Software Foundation, \emph{Apache Hadoop 3.4.1 HDFS Architecture Guide}, \url{https://hadoop.apache.org/docs/r3.4.1/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html}.
+\bibitem{mongo} MongoDB, Inc., \emph{MongoDB 8.0 Manual: Atomic Operations and Role-Based Access Control}, \url{https://www.mongodb.com/docs/v8.0/}.
+\bibitem{k8s} Cloud Native Computing Foundation, \emph{Kubernetes Documentation: StatefulSets, Persistent Volumes, and Probes}, \url{https://kubernetes.io/docs/}.
+\bibitem{lambda} N.\ Marz and J.\ Warren, \emph{Big Data: Principles and Best Practices of Scalable Real-Time Data Systems}, Manning Publications, 2015.
+\end{thebibliography}
+
+% ----------------------------------------------------------------------------
+% APPENDIX A: SPARK TECHNICAL CHECKLIST (TRACEABILITY)
+% ----------------------------------------------------------------------------
+\clearpage
+\appendix
+\section{Apache Spark Technical Checklist}
+\label{app:spark}
+Table~\ref{tab:spark-checklist} provides source-level traceability from each IT4043E Spark requirement to its repository implementation and verified outcome.
+
+{\footnotesize
+\begin{longtable}{@{}L{3.2cm}L{5.1cm}L{6.7cm}@{}}
+\caption{Spark checklist traceability from source location to verified result.}
+\label{tab:spark-checklist} \\
+\toprule
+\textbf{Requirement} & \textbf{Code Location} & \textbf{Verified Result} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Requirement} & \textbf{Code Location} & \textbf{Verified Result} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Windows \& rolling stats & \code{src/freewaypulse/batch/aggregates.py:387} & Exact 300/600/900\,s lags; $\le 10^{-9}$ batch/stream parity. \\
+Pivot \& Unpivot & \code{src/freewaypulse/batch/aggregates.py:480} & 4,040,480 == 4,040,480 round-trip in 7.15\,s. \\
+Custom aggregation (\texttt{combineByKey}) & \code{src/freewaypulse/batch/aggregates.py:547,:506} & 200k rows, 788 groups: native 0.38\,s vs.\ custom 2.72\,s (7.07$\times$, 0.0 diff). \\
+Multi-stage chained transforms & \code{src/freewaypulse/batch/job.py}; \code{weather_join.py:78} & Validation $\rightarrow$ join $\rightarrow$ quality grid $\rightarrow$ features. \\
+Custom UDF vs.\ Native SQL & \code{src/freewaypulse/batch/aggregates.py:60,:38} & 200k rows: native 0.14\,s vs.\ UDF 1.01\,s (7.07$\times$, exact parity). \\
+Broadcast, Sort-Merge \& Multi-Join & \code{src/freewaypulse/batch/benchmarks.py:21}; \code{scripts/run_spark_rubric.py:86} & 4.04M rows: broadcast 4.07\,s, sort-merge 4.72\,s, 3-way 3.08\,s. \\
+Partition pruning \& compression & \code{src/freewaypulse/batch/benchmarks.py:60} & Partition filter pushed down; 1-day 21,331 rows in 0.14\,s; 31.34$\times$ Parquet Snappy. \\
+Bucketing & \code{src/freewaypulse/batch/benchmarks.py:123} & Supported (Spark 3.5.7), 8 buckets, 200k rows. \\
+Caching \& persistence & \code{src/freewaypulse/batch/benchmarks.py:99}; \code{scripts/run_spark_rubric.py:86} & 4.04M rows: \code{MEMORY_AND_DISK} 20.3$\times$, \code{MEMORY_ONLY} 23.2$\times$; 19-row negative (0.60 vs.\ 0.44\,s). \\
+Query plans, AQE \& CBO & \code{src/freewaypulse/batch/benchmarks.py:16}; \code{scripts/run_spark_rubric.py:292} & CBO enabled, 499,354\,B / 200k rows; zero shuffle \texttt{Exchange} in bucketed plan. \\
+Structured Streaming, modes \& watermark & \code{src/freewaypulse/streaming/portal_streaming.py:68,:634,:654}; \code{engine.py:145,:298}; \code{scripts/run_spark_streaming_evidence.py} & Simulator modes verified (4/9/18), +3\,h eviction ($3\rightarrow 1$). PySpark~3.5.7 \texttt{writeStream} verified \texttt{append} (0$\rightarrow$1 finalized 55.0\,mph, late \texttt{07:40} dropped), \texttt{update} (1$\rightarrow$1 restart, late dropped), and \texttt{complete} (1$\rightarrow$3). \\
+Spark MLlib & \code{scripts/run_spark_rubric.py:336}; \code{analytics/models.py} & Chronological 4.04M run: LR MAE 3.36 vs.\ 3.76\,mph; onset GBT PR-AUC 0.369 (10.2$\times$ base), ROC 0.913. \\
+GraphFrames & --- & Omitted: PORTAL metadata has 0 verified directed road links. \\
+Statistical \& time-series analysis & \code{batch/aggregates.py:387}; \code{experiments/quality.py} & Rolling stats and 569,940-row quality audit (22.64\% incomplete, 2.72 vs.\ 5.63\,mph jam MAE). \\
+\end{longtable}
+}
+
+% ----------------------------------------------------------------------------
+% APPENDIX B: FAULT-TOLERANCE & REPLICATION COVERAGE
+% ----------------------------------------------------------------------------
+\clearpage
+\section{Fault-Tolerance and Replication Coverage}
+\label{app:ft}
+\textbf{Replication is not backup.} Replication preserves service availability when a process or node fails, whereas backups recover deleted or corrupted data. Table~\ref{tab:ft-coverage} records exactly what is verified in the single-node local Kubernetes deployment and what remains unprotected.
+
+\begin{table}[H]
+  \centering
+  \caption{Fault-tolerance, replication, backup, and disaster-recovery coverage.}
+  \label{tab:ft-coverage}
+  \begin{tabularx}{\textwidth}{@{}L{2.8cm}L{2.5cm}L{4.8cm}Y@{}}
+    \toprule
+    \textbf{Area} & \textbf{Current State} & \textbf{Verified Evidence} & \textbf{Explicit Limit} \\
+    \midrule
+    Crash Recovery & Verified & Exit-42 worker retry completed 3/3 rows in 41.18\,s with 0 duplicates and 3/3 stale writes blocked. & Publisher Job tested; broker crash not tested. \\
+    Pod Replacement & Verified & MongoDB (2.84\,s) and HDFS (58.125\,s, safe mode exit) replacement pods preserved persistent volumes. & Survives pod kill, not host disk failure. \\
+    Replication & \texttt{replication=2} (isolated); \texttt{1} (K8s dev) & Isolated 1-NameNode/2-DataNode drill: 2 live replicas via \texttt{fsck}, failover read in 1.73\,s (SHA-256 match), dead node detected in 21.14\,s. & Both DataNodes share one host; K8s \code{dev} remains \code{replicas=1}. \\
+    Backup \& Restore & Verified & Export 2.10\,s, restore 10.28\,s, SHA-256 and 2/2 indexes matched. & Manual drill on small fixture; no scheduled off-host backup. \\
+    Host-Loss DR & Not covered & Single-node local \texttt{kind} cluster with local persistent volumes. & Whole-host loss loses unexported volume data. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\end{document}

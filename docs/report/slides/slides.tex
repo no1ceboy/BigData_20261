@@ -1,0 +1,326 @@
+% ============================================================================
+% FreewayPulse — IT4043E Big Data Storage and Processing Presentation
+% Classic university-course Beamer template (16:9, Madrid + navy palette).
+% Compatible with Tectonic / XeLaTeX and Overleaf (pdfLaTeX).
+% Edit the metadata macros below before defense.
+% ============================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+  \usepackage{lmodern}
+\fi
+
+\usetheme{Madrid}
+\definecolor{HustNavy}{RGB}{27,54,93}
+\definecolor{HustBlue}{RGB}{46,111,158}
+\definecolor{SoftTint}{RGB}{241,245,249}
+
+\usecolortheme[named=HustNavy]{structure}
+\setbeamercolor{palette primary}{bg=HustNavy,fg=white}
+\setbeamercolor{palette secondary}{bg=HustBlue,fg=white}
+\setbeamercolor{palette tertiary}{bg=HustNavy!88!black,fg=white}
+\setbeamercolor{titlelike}{parent=palette primary}
+\setbeamercolor{block title}{bg=HustNavy,fg=white}
+\setbeamercolor{block body}{bg=SoftTint,fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{footline}{
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.33\paperwidth,ht=2.4ex,dp=1ex,left,leftskip=1.2em]{author in head/foot}%
+      \usebeamerfont{author in head/foot}IT4043E --- \GroupNumber
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.44\paperwidth,ht=2.4ex,dp=1ex,center]{title in head/foot}%
+      \usebeamerfont{title in head/foot}FreewayPulse
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.23\paperwidth,ht=2.4ex,dp=1ex,right,rightskip=1.2em]{date in head/foot}%
+      \usebeamerfont{date in head/foot}\insertframenumber{} / \inserttotalframenumber
+    \end{beamercolorbox}%
+  }\vskip0pt%
+}
+
+\usepackage{graphicx}
+\graphicspath{{../figures/}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{amsmath}
+\usepackage{url}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+
+% Editable team metadata
+\newcommand{\GroupNumber}{Group XX}
+\newcommand{\StudentIDOne}{[TBD]}
+\newcommand{\StudentIDTwo}{20235555}
+\newcommand{\StudentIDThree}{[TBD]}
+\newcommand{\StudentIDFour}{[TBD]}
+\newcommand{\StudentIDFive}{[TBD]}
+
+\title[FreewayPulse]{FreewayPulse}
+\subtitle{Freeway Traffic Monitoring, Sensor Data Quality Auditing,\\and 15-Minute Congestion Forecasting}
+\author[\GroupNumber]{%
+  Dang Thinh Tuong Minh (\StudentIDOne) \quad Le Anh Son (\StudentIDTwo)\\
+  Nguyen Tuan Minh (\StudentIDThree) \quad Hoang Nguyen Long (\StudentIDFour) \quad Nguyen Tat Thanh (\StudentIDFive)%
+}
+\institute[HUST SoICT]{%
+  Hanoi University of Science and Technology --- School of Information and Communication Technology\\
+  IT4043E Big Data Storage and Processing \quad|\quad Lecturer: Dr.\ Tran Viet Trung%
+}
+\date{Hanoi, December 2026}
+
+\begin{document}
+
+% ----------------------------------------------------------------------------
+% Slide 1: Title
+% ----------------------------------------------------------------------------
+\begin{frame}[plain]
+  \titlepage
+  \vspace{-1.0em}
+  \begin{center}
+    {\scriptsize\color{HustNavy}\textbf{Repository:} \url{https://github.com/no1ceboy/BigData_20261}}
+  \end{center}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% Slide 2: Agenda
+% ----------------------------------------------------------------------------
+\begin{frame}{Agenda}
+  \begin{enumerate}\setlength{\itemsep}{0.75em}
+    \item \textbf{Problem \& Architecture} --- Big Data fit, Lambda design, and reconciliation rule
+    \item \textbf{Data Quality \& Gap-Filling} --- Real PORTAL sensor defect audit and carry-forward error
+    \item \textbf{Spark Optimizations \& Streaming} --- Storage, joins, caching, native SQL, and watermarking
+    \item \textbf{Kubernetes Recovery \& Live Demo} --- Backup/restore, pod kills, and Tailscale HTTPS dashboard
+    \item \textbf{15-Min Forecasting, Lessons \& Limits} --- Spark MLlib results, key takeaways, and Q\&A
+  \end{enumerate}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% Slide 3: Problem & Big Data Fit
+% ----------------------------------------------------------------------------
+\begin{frame}{Problem Statement \& Big Data Fit}
+  \begin{columns}[T]
+    \begin{column}{0.43\textwidth}
+      \begin{block}{Three Operational Questions}
+        \begin{enumerate}\setlength{\itemsep}{0.45em}
+          \item \textbf{Where is traffic slow?}\\
+                Classify 5-min detector windows while keeping quality flags explicit.
+          \item \textbf{How long do jams last?}\\
+                Detect episodes ($\ge 3$ consecutive slots $< 40$\,mph) and audit failures.
+          \item \textbf{What happens next?}\\
+                Forecast speed and new jam onset 15 minutes ahead chronologically.
+        \end{enumerate}
+      \end{block}
+      \vspace{0.3em}
+      {\small\emph{Key rule:} Missing speeds stay \texttt{null} (\emph{unavailable}), never imputed as \texttt{0\,mph}.}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \small
+      \begin{tabular}{@{}lp{5.1cm}@{}}
+        \toprule
+        \textbf{Dimension} & \textbf{Measured Evidence (PORTAL)} \\
+        \midrule
+        \textbf{Volume}   & 847.66\,MB single-line JSON, \textbf{4,040,480 rows} (Jun--Nov 2025, 87 detectors); 569,940 Nov 2026 rows (72 detectors). \\
+        \textbf{Velocity} & Continuous 5-min stream replayed via Kafka with 10-min event-time watermark. \\
+        \textbf{Variety}  & Traffic JSON, detector/station metadata, and airport weather CSVs in UTC. \\
+        \textbf{Veracity} & \textbf{22.64\%} incomplete ($<15$ polls), \textbf{0.94\%} missing speed, 968 invalid occupancy, 16 invalid speed. \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% Slide 4: System Architecture
+% ----------------------------------------------------------------------------
+\begin{frame}{Overall System Architecture (Lambda)}
+  \centering
+  \includegraphics[height=0.69\textheight,keepaspectratio]{01_system_architecture.png}
+  \vspace{0.3em}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \centering\small\textbf{Speed Layer (\texttt{rank = 0}):} Kafka $\rightarrow$ Spark Streaming for fast provisional 5-min windows.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering\small\textbf{Batch Layer (\texttt{rank = 1}):} HDFS Parquet $\rightarrow$ Spark Batch \& MLlib for authoritative history.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% Slide 5: Data Flow & Reconciliation Rule
+% ----------------------------------------------------------------------------
+\begin{frame}{Data Flow \& Atomic Reconciliation}
+  \centering
+  \includegraphics[height=0.60\textheight,keepaspectratio]{06_data_flow_contracts.png}
+  \vspace{0.3em}
+  \begin{block}{}
+    \centering\small
+    $\bigl(\text{layer\_rank}_{\text{new}},\,\text{revision}_{\text{new}}\bigr) > \bigl(\text{layer\_rank}_{\text{stored}},\,\text{revision}_{\text{stored}}\bigr)$
+    \quad with \quad $\text{Batch}=1 > \text{Stream}=0$
+    \quad $\Longrightarrow$ \quad \textbf{0 double-counting, stale retries rejected, bad JSON quarantined.}
+  \end{block}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% Slide 6: Sensor Data Quality & Gap-Filling
+% ----------------------------------------------------------------------------
+\begin{frame}{Sensor Data Quality \& Gap-Filling}
+  \centering
+  \includegraphics[height=0.50\textheight,keepaspectratio]{02_data_quality_e01.png}
+  \vspace{0.35em}
+  {\footnotesize\raggedright
+  \begin{itemize}\setlength{\itemsep}{0.2em}
+    \item \textbf{Real defects (569,940 rows, 30 days):} 22.64\% incomplete readings ($<$15 polls); 0.94\% missing speed; 968 invalid occupancy.
+    \item \textbf{Synthetic sanity check:} 5\% injected faults (28,394) caught at Precision = 1.0, Recall = 1.0.
+    \item \textbf{1-step carry-forward:} Coverage rises 94.97\% $\rightarrow$ 96.56\%, but error \textbf{doubles in jams} (5.63 vs.\ 2.72\,mph MAE); kept separate from raw truth.
+  \end{itemize}}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% Slide 7: Apache Spark Optimizations
+% ----------------------------------------------------------------------------
+\begin{frame}{Apache Spark Optimizations (4.04M Real Rows)}
+  \centering
+  \includegraphics[height=0.50\textheight,keepaspectratio]{03_spark_optimizations_e02.png}
+  \vspace{0.35em}
+  {\footnotesize\raggedright
+  \begin{itemize}\setlength{\itemsep}{0.2em}
+    \item \textbf{Storage \& pruning:} Snappy Parquet shrinks 847.66\,MB $\rightarrow$ 27.05\,MB (\textbf{31.34$\times$}); single-day scan finishes in \textbf{0.14\,s}.
+    \item \textbf{Caching trade-off:} Up to \textbf{23.2$\times$} faster at 4.04M rows (\texttt{MEMORY\_ONLY}), but \emph{slower} on 19 rows (0.60\,s vs.\ 0.44\,s).
+    \item \textbf{SQL \& optimizer:} Native Spark SQL beats UDF and \texttt{combineByKey} by \textbf{7.07$\times$}; 8 buckets + CBO eliminate shuffle \texttt{Exchange}.
+  \end{itemize}}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% Slide 8: Streaming Semantics & Batch Parity
+% ----------------------------------------------------------------------------
+\begin{frame}{Streaming Semantics, Watermarking \& Parity}
+  \begin{columns}[T]
+    \begin{column}{0.43\textwidth}
+      \begin{block}{Design Principles}
+        {\small
+        \begin{itemize}\setlength{\itemsep}{0.35em}
+          \item Archive raw events to HDFS \emph{before} stateful operators run.
+          \item \textbf{10-min event-time watermark} bounds memory and drops stragglers.
+          \item Choose mode intentionally: \texttt{append}, \texttt{update}, or bounded \texttt{complete}.
+          \item Checkpoint state for safe restart; rely on idempotent batch repair.
+        \end{itemize}}
+      \end{block}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      {\footnotesize\setlength{\tabcolsep}{4pt}
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        \textbf{Verification Check (PySpark 3.5.7)} & \textbf{Result} \\
+        \midrule
+        Batch vs.\ stream parity & 15/15 ($\le 10^{-9}$) \\
+        \texttt{append} (10-min watermark) & 0 $\rightarrow$ 1 (55.0\,mph) \\
+        \texttt{update} (checkpoint restart) & 1 $\rightarrow$ 1 (0.97\,s) \\
+        \texttt{complete} (full state retained) & 1 $\rightarrow$ 3 windows \\
+        Late \texttt{07:40} event (\texttt{append}/\texttt{update}) & Dropped \\
+        +3\,h eviction (simulator) & $3 \rightarrow 1$ detectors \\
+        In-memory contract checks & 40 / 40 passed \\
+        \bottomrule
+      \end{tabular}}\par\vspace{0.55em}
+      {\footnotesize\color{HustNavy}\emph{Note:} \texttt{complete} mode retains all windows by Spark design; \texttt{append}/\texttt{update} enforce watermark drops.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% Slide 9: Kubernetes Operations & Fault Recovery
+% ----------------------------------------------------------------------------
+\begin{frame}{Kubernetes Recovery \& HDFS Failover Drills}
+  \centering
+  \includegraphics[height=0.50\textheight,keepaspectratio]{05_k8s_recovery_p03_e03.png}
+  \vspace{0.35em}
+  {\footnotesize\raggedright
+  \begin{itemize}\setlength{\itemsep}{0.2em}
+    \item \textbf{2-DataNode HDFS failover:} Isolated Hadoop~3.4.1 (\code{replication=2}) served exact SHA-256 in \textbf{1.73\,s} after killing \texttt{datanode1} (vs.\ 58.1\,s single-node restart).
+    \item \textbf{Backup \& security:} Export 2.10\,s / restore 10.28\,s (SHA-256 + 2/2 indexes matched); unauthenticated MongoDB read \textbf{denied}.
+    \item \textbf{Crash recovery:} K8s 4/4 pods ready (9\,GiB PVCs); exit-42 retry finished in 41.2\,s (\textbf{0 dupes}, 3/3 stale blocked).
+  \end{itemize}}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% Slide 10: Live Multi-Corridor Deployment
+% ----------------------------------------------------------------------------
+\begin{frame}{Live Multi-Corridor Serving Dashboard}
+  \centering
+  \includegraphics[height=0.50\textheight,keepaspectratio]{07_live_dashboard_tailscale.png}
+  \vspace{0.3em}
+  {\footnotesize\raggedright
+  \begin{itemize}\setlength{\itemsep}{0.2em}
+    \item \textbf{Public HTTPS demo:} Shared 32\,GB host via Tailscale Funnel; auto-discovers 3 datasets across \textbf{I-205N, I-5N, I-84E}.
+    \item \textbf{Corridor view:} 157,429 windows, 57.3\,mph avg speed, 96.3\% coverage; batch finalized overlaps; separate \emph{Replay} vs.\ \emph{Wall Clock}.
+    \item \textbf{Fallback \& scope:} Serves \texttt{persistence-anchor-v1} online (MLlib evaluated offline); static 4.04M-row HTML backup ready.
+  \end{itemize}}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% Slide 11: Spark MLlib Forecasting
+% ----------------------------------------------------------------------------
+\begin{frame}{15-Minute Forecasting (Spark MLlib)}
+  \centering
+  \includegraphics[height=0.50\textheight,keepaspectratio]{04_mllib_forecasting_a03.png}
+  \vspace{0.35em}
+  {\footnotesize\raggedright
+  \begin{itemize}\setlength{\itemsep}{0.2em}
+    \item \textbf{No leakage:} Chronological split (Jun--Sep train, Oct val, Nov test) with exact 300/600/900\,s grid spacing.
+    \item \textbf{Speed forecast (626,625 rows):} Linear Regression beats persistence (\textbf{3.36} vs.\ 3.76\,mph MAE; RMSE 6.14 vs.\ 6.95).
+    \item \textbf{New jam warning (542,541 free-flowing rows):} GBT achieves \textbf{0.369 PR-AUC (10.2$\times$ base)}, ROC 0.913 (vs.\ 0.871 persistent state).
+  \end{itemize}}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% Slide 12: Key Lessons Learned
+% ----------------------------------------------------------------------------
+\begin{frame}{Key Engineering Lessons Learned}
+  \small
+  \begin{tabularx}{\textwidth}{@{}L{3.6cm}Y@{}}
+    \toprule
+    \textbf{Area} & \textbf{Lesson Backed by Measured Evidence} \\
+    \midrule
+    \textbf{Ingestion} & Stream monolithic JSON in 64\,KB chunks, normalize timestamps to UTC, and isolate bad rows in Kafka quarantine. \\
+    \addlinespace[0.4em]
+    \textbf{Spark SQL \& Caching} & Native SQL beat UDF and \texttt{combineByKey} by 7.07$\times$; caching helped 23.2$\times$ at 4.04M rows but hurt on 19 rows. \\
+    \addlinespace[0.4em]
+    \textbf{Time-Series ML} & Split chronologically, verify exact 300\,s spacing before lags/leads, and evaluate \emph{new} jam onset apart from persistent jams. \\
+    \addlinespace[0.4em]
+    \textbf{Kubernetes Readiness} & A running HDFS container is not writeable until NameNode exits safe mode; readiness probes must check writeability. \\
+    \addlinespace[0.4em]
+    \textbf{Reliability \& Security} & \textbf{Replication is not backup.} Enforce idempotent \texttt{batch > stream} upserts, read-only UI roles, and tested checksum restores. \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% Slide 13: Limitations & Closing
+% ----------------------------------------------------------------------------
+\begin{frame}{Scope, Limitations \& Questions}
+  \begin{block}{Honest System Boundaries}
+    {\small
+    \begin{itemize}\setlength{\itemsep}{0.25em}
+      \item \textbf{Historical replay:} Archived PORTAL data replayed faster than real time; not a live freeway sensor socket.
+      \item \textbf{No verified road graph:} Source metadata lacks directed edges between detectors; GraphFrames was omitted and detectors are predicted independently.
+      \item \textbf{Single-host scope:} K8s \code{dev} runs 1 replica per service; isolated 2-DataNode failover verified on one host --- multi-machine cloud protects against host loss.
+      \item \textbf{Observability \& TLS:} External HTTPS via Tailscale Funnel; Prometheus/Grafana alerting and internal cluster TLS are not configured.
+    \end{itemize}}
+  \end{block}
+  \vspace{0.55em}
+  \begin{center}
+    {\Large\bfseries\color{HustNavy}Thank You! Questions?}\\[0.45em]
+    {\small\textbf{GitHub:} \url{https://github.com/no1ceboy/BigData_20261}}\\[0.15em]
+    {\small\textbf{Live Demo:} \url{https://desktop-sanjtjs.tail8b392d.ts.net/}}
+  \end{center}
+\end{frame}
+
+\end{document}

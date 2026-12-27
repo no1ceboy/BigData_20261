@@ -1,0 +1,40 @@
+{
+  "task_id": "S03-SPARK",
+  "engine": "pyspark-structured-streaming",
+  "spark_version": "3.5.7",
+  "watermark": "10 minutes",
+  "generated_at_utc": "2026-12-27T12:32:12Z",
+  "modes": {
+    "append": {
+      "batch1_emitted_rows": 0,
+      "after_restart_emitted_rows": 2,
+      "late_0750_dropped": false,
+      "elapsed_seconds": 4.459,
+      "finalized_0800_window_mean_mph": 55.0,
+      "finalized_0800_obs_count": 2
+    },
+    "update": {
+      "batch1_emitted_rows": 1,
+      "after_restart_emitted_rows": 2,
+      "late_0750_dropped": false,
+      "elapsed_seconds": 1.047
+    },
+    "complete": {
+      "batch1_emitted_rows": 1,
+      "after_restart_emitted_rows": 3,
+      "late_0750_dropped": false,
+      "elapsed_seconds": 0.579
+    }
+  },
+  "append_held_before_watermark": true,
+  "append_finalized_after_watermark": true,
+  "late_event_dropped": false,
+  "checkpoint_restart_verified": false,
+  "unittest": {
+    "passed": false,
+    "exit_code": 1,
+    "summary": "Ran 3 tests in 12.254s",
+    "elapsed_seconds": 13.295
+  },
+  "total_elapsed_seconds": 22.216
+}

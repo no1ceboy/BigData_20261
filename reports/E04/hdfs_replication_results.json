@@ -1,0 +1,22 @@
+{
+  "task_id": "E04",
+  "scope": "single-host Docker Compose (1 NameNode + 2 DataNodes; survives DataNode crash, not physical host loss)",
+  "hadoop_image": "apache/hadoop:3.4.1",
+  "replication_factor": 2,
+  "generated_at_utc": "2026-12-27T12:32:51Z",
+  "sample_source": "synthetic-1mb-fallback",
+  "sample_size_bytes": 1048576,
+  "source_sha256": "032b3cff46ca42233397cf61532ca208e063db863d208b49086411aa43a4c0a5",
+  "cluster_startup_seconds": 9.207,
+  "live_datanodes_before_kill": 2,
+  "fsck_live_replicas": 2,
+  "fsck_distinct_datanodes": 2,
+  "killed_node": "datanode1",
+  "failover_read_seconds": 9.542,
+  "failover_read_sha256": "9888f6d693858f9e4ce2a166880f82881bf6f36f153297ff61680057e1315944",
+  "failover_sha256_match": false,
+  "live_datanodes_after_kill": 1,
+  "dead_datanodes_after_kill": 1,
+  "dead_detection_seconds": 21.742,
+  "total_elapsed_seconds": 38.196
+}

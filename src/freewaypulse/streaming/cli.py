@@ -7,7 +7,9 @@ import argparse
 import json
 import logging
 from pathlib import Path
+import signal
 import sys
+import threading
 import time
 from typing import List, Optional
 
@@ -120,6 +122,18 @@ def main(argv: Optional[List[str]] = None) -> int:
     logger.info("Trigger mode: %s", args.trigger)
 
     spark = None
+    stop_event = threading.Event()
+    received_signal: List[int] = []
+
+    def _handle_stop(signum: int, _frame: object) -> None:
+        received_signal.append(signum)
+        stop_event.set()
+        logger.info("Received signal %d; initiating graceful streaming shutdown...", signum)
+
+    prev_sigterm = signal.getsignal(signal.SIGTERM) if hasattr(signal, "SIGTERM") else None
+    if hasattr(signal, "SIGTERM"):
+        signal.signal(signal.SIGTERM, _handle_stop)
+
     try:
         configuration = {
             "source": "kafka",
@@ -153,6 +167,13 @@ def main(argv: Optional[List[str]] = None) -> int:
 
         start_time = time.time()
         while True:
+            if stop_event.is_set():
+                logger.info("Stopping active streaming queries cleanly...")
+                for name, q in pipeline.items():
+                    if name.startswith("query_") and q.isActive:
+                        q.stop()
+                return 0
+
             # Check query status
             active = False
             for name, q in pipeline.items():
@@ -174,7 +195,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                         q.stop()
                 return 124
 
-            time.sleep(2)
+            stop_event.wait(timeout=2.0)
 
         summary = {
             "status": "passed",
@@ -226,6 +247,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         logger.exception("Streaming pipeline encountered an error: %s", e)
         return 1
     finally:
+        if prev_sigterm is not None and hasattr(signal, "SIGTERM"):
+            signal.signal(signal.SIGTERM, prev_sigterm)
         if spark is not None:
             spark.stop()
 

@@ -1,0 +1,94 @@
+# Optional continuous PORTAL v1 Spark Structured Streaming daemon for Kubernetes.
+# Apply separately when running continuous live/replay streaming alongside the 4 base pods:
+#   kubectl -n <namespace> apply -f deployment/ops/streaming-daemon.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: freewaypulse-streaming-checkpoints
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: freewaypulse-streaming-daemon
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: freewaypulse-streaming-daemon
+  template:
+    metadata:
+      labels:
+        app: freewaypulse-streaming-daemon
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: streaming-daemon
+          image: freewaypulse-worker:ops
+          imagePullPolicy: IfNotPresent
+          command: [python, -m, freewaypulse.streaming.portal_daemon]
+          envFrom:
+            - configMapRef:
+                name: freewaypulse-config
+          env:
+            - name: STREAM_SOURCE
+              value: "kafka"
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "freewaypulse-kafka:9092"
+            - name: KAFKA_TOPIC
+              value: "freewaypulse.portal.events.v1"
+            - name: STREAM_OUTPUT_MODE
+              value: "update"
+            - name: STREAM_TRIGGER_MODE
+              value: "processing_time"
+            - name: STREAM_TRIGGER_INTERVAL
+              value: "5 seconds"
+            - name: SPARK_WATERMARK
+              value: "10 minutes"
+            - name: SPARK_MASTER
+              value: "local[2]"
+            - name: SPARK_SHUFFLE_PARTITIONS
+              value: "2"
+            - name: CHECKPOINT_ROOT
+              value: "/var/lib/freewaypulse/checkpoints/portal-stream-daemon"
+            - name: STREAM_HEALTH_FILE
+              value: "/tmp/freewaypulse-streaming-healthy"
+            - name: MONGO_ADMIN_USER
+              valueFrom:
+                secretKeyRef:
+                  name: freewaypulse-mongo-admin
+                  key: username
+            - name: MONGO_ADMIN_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: freewaypulse-mongo-admin
+                  key: password
+            - name: MONGODB_URI
+              value: "mongodb://$(MONGO_ADMIN_USER):$(MONGO_ADMIN_PASS)@freewaypulse-mongo:27017/freewaypulse?authSource=admin"
+          readinessProbe:
+            exec:
+              command: [test, -f, /tmp/freewaypulse-streaming-healthy]
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: [test, -f, /tmp/freewaypulse-streaming-healthy]
+            initialDelaySeconds: 30
+            periodSeconds: 15
+          resources:
+            requests: {cpu: 250m, memory: 768Mi}
+            limits: {cpu: "2", memory: 2Gi}
+          volumeMounts:
+            - name: checkpoints
+              mountPath: /var/lib/freewaypulse/checkpoints
+      volumes:
+        - name: checkpoints
+          persistentVolumeClaim:
+            claimName: freewaypulse-streaming-checkpoints
